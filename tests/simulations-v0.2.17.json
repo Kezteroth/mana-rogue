@@ -1,0 +1,380 @@
+[
+  {
+    "character": "doom",
+    "tier": 1,
+    "winner": 0,
+    "turns": 9,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "doom",
+    "tier": 2,
+    "winner": 1,
+    "turns": 14,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "doom",
+    "tier": 3,
+    "winner": 0,
+    "turns": 9,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "ghalta",
+    "tier": 1,
+    "winner": 0,
+    "turns": 14,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "ghalta",
+    "tier": 2,
+    "winner": 0,
+    "turns": 14,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "ghalta",
+    "tier": 3,
+    "winner": 1,
+    "turns": 17,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "grimgrin",
+    "tier": 1,
+    "winner": 0,
+    "turns": 13,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "grimgrin",
+    "tier": 2,
+    "winner": 0,
+    "turns": 9,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "grimgrin",
+    "tier": 3,
+    "winner": 0,
+    "turns": 11,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "arahbo",
+    "tier": 1,
+    "winner": 1,
+    "turns": 15,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "arahbo",
+    "tier": 2,
+    "winner": 0,
+    "turns": 14,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "arahbo",
+    "tier": 3,
+    "winner": 1,
+    "turns": 11,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "namor",
+    "tier": 1,
+    "winner": 0,
+    "turns": 16,
+    "why": "La biblioteca rival se agotó."
+  },
+  {
+    "character": "namor",
+    "tier": 2,
+    "winner": 0,
+    "turns": 13,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "namor",
+    "tier": 3,
+    "winner": 0,
+    "turns": 9,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "smaug",
+    "tier": 1,
+    "winner": 0,
+    "turns": 10,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "smaug",
+    "tier": 2,
+    "winner": 0,
+    "turns": 12,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "smaug",
+    "tier": 3,
+    "winner": 0,
+    "turns": 10,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "thorin",
+    "tier": 1,
+    "winner": 0,
+    "turns": 7,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "thorin",
+    "tier": 2,
+    "winner": 0,
+    "turns": 13,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "thorin",
+    "tier": 3,
+    "winner": 0,
+    "turns": 11,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "timothar",
+    "tier": 1,
+    "winner": 0,
+    "turns": 14,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "timothar",
+    "tier": 2,
+    "winner": 0,
+    "turns": 14,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "timothar",
+    "tier": 3,
+    "winner": 0,
+    "turns": 12,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "vivi",
+    "tier": 1,
+    "winner": 1,
+    "turns": 12,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "vivi",
+    "tier": 2,
+    "winner": 0,
+    "turns": 9,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "vivi",
+    "tier": 3,
+    "winner": 0,
+    "turns": 15,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "beorn",
+    "tier": 1,
+    "winner": 0,
+    "turns": 10,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "beorn",
+    "tier": 2,
+    "winner": 0,
+    "turns": 12,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "beorn",
+    "tier": 3,
+    "winner": 1,
+    "turns": 17,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "ashling",
+    "tier": 1,
+    "winner": 0,
+    "turns": 9,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "ashling",
+    "tier": 2,
+    "winner": 0,
+    "turns": 11,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "ashling",
+    "tier": 3,
+    "winner": 0,
+    "turns": 15,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "thranduil",
+    "tier": 1,
+    "winner": 0,
+    "turns": 10,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "thranduil",
+    "tier": 2,
+    "winner": 0,
+    "turns": 12,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "thranduil",
+    "tier": 3,
+    "winner": 0,
+    "turns": 15,
+    "why": "La biblioteca rival se agotó."
+  },
+  {
+    "character": "bard",
+    "tier": 1,
+    "winner": 0,
+    "turns": 11,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "bard",
+    "tier": 2,
+    "winner": 0,
+    "turns": 13,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "bard",
+    "tier": 3,
+    "winner": 0,
+    "turns": 15,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "krenko",
+    "tier": 1,
+    "winner": 0,
+    "turns": 14,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "krenko",
+    "tier": 2,
+    "winner": 0,
+    "turns": 12,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "krenko",
+    "tier": 3,
+    "winner": 0,
+    "turns": 18,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "ironman",
+    "tier": 1,
+    "winner": 0,
+    "turns": 9,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "ironman",
+    "tier": 2,
+    "winner": 0,
+    "turns": 13,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "ironman",
+    "tier": 3,
+    "winner": 0,
+    "turns": 13,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "ultron",
+    "tier": 1,
+    "winner": 0,
+    "turns": 10,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "ultron",
+    "tier": 2,
+    "winner": 0,
+    "turns": 14,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "ultron",
+    "tier": 3,
+    "winner": 0,
+    "turns": 10,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "davinci",
+    "tier": 1,
+    "winner": 0,
+    "turns": 11,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "davinci",
+    "tier": 2,
+    "winner": 0,
+    "turns": 9,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "davinci",
+    "tier": 3,
+    "winner": 0,
+    "turns": 13,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "pantlaza",
+    "tier": 1,
+    "winner": 1,
+    "turns": 21,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "pantlaza",
+    "tier": 2,
+    "winner": 0,
+    "turns": 10,
+    "why": "Las vidas del rival llegaron a 0."
+  },
+  {
+    "character": "pantlaza",
+    "tier": 3,
+    "winner": 1,
+    "turns": 15,
+    "why": "Las vidas del rival llegaron a 0."
+  }
+]

@@ -1,0 +1,13 @@
+# Fichas del sobre B2 para tools/generar_sobre.py:  id | nombre | línea de tipo | texto | F/R
+b2t_knight | Caballero | Ficha de criatura — Caballero | Vigilancia. | 2/2
+b2t_human | Humano | Ficha de criatura — Humano |  | 1/1
+b2t_soldier | Humano Soldado | Ficha de criatura — Humano Soldado |  | 1/1
+b2t_elemental | Elemental | Ficha de criatura — Elemental |  | 1/1
+b2t_rat_nb | Rata | Ficha de criatura — Rata | No puede bloquear. | 1/1
+b2t_rat | Rata | Ficha de criatura — Rata |  | 1/1
+b2t_mercenary | Mercenario | Ficha de criatura — Mercenario | Girar: una criatura propia obtiene +1/+0 hasta fin de turno. Solo como conjuro. | 1/1
+b2t_bear | Oso | Ficha de criatura — Oso |  | 2/2
+b2t_dragon | Dragón | Ficha de criatura — Dragón | Vuelo. | 5/5
+b2t_bird_illusion | Ave Ilusión | Ficha de criatura — Ave Ilusión | Vuelo. | 1/1
+b2t_bird | Ave | Ficha de criatura — Ave | Vuelo. | 1/1
+b2t_army | Ejército Zombi | Ficha de criatura — Ejército Zombi |  | 0/0

@@ -1,0 +1,381 @@
+[
+  {
+    "id": "pradera",
+    "name": "Pradera",
+    "type": "land",
+    "cost": "",
+    "r": 0,
+    "el": "S",
+    "g": "🌾",
+    "basic": true,
+    "landTypes": [
+      "Plains"
+    ],
+    "faceImage": "art/cards/demo/pradera.png",
+    "faceKind": "demo"
+  },
+  {
+    "id": "arrecife",
+    "name": "Arrecife",
+    "type": "land",
+    "cost": "",
+    "r": 0,
+    "el": "M",
+    "g": "🏝️",
+    "basic": true,
+    "landTypes": [
+      "Island"
+    ],
+    "faceImage": "art/cards/demo/arrecife.png",
+    "faceKind": "demo"
+  },
+  {
+    "id": "cienaga",
+    "name": "Ciénaga",
+    "type": "land",
+    "cost": "",
+    "r": 0,
+    "el": "N",
+    "g": "🥀",
+    "basic": true,
+    "landTypes": [
+      "Swamp"
+    ],
+    "faceImage": "art/cards/demo/cienaga.png",
+    "faceKind": "demo"
+  },
+  {
+    "id": "volcan",
+    "name": "Volcán",
+    "type": "land",
+    "cost": "",
+    "r": 0,
+    "el": "F",
+    "g": "🌋",
+    "basic": true,
+    "landTypes": [
+      "Mountain"
+    ],
+    "faceImage": "art/cards/demo/volcan.png",
+    "faceKind": "demo"
+  },
+  {
+    "id": "arboleda",
+    "name": "Arboleda",
+    "type": "land",
+    "cost": "",
+    "r": 0,
+    "el": "V",
+    "g": "🌳",
+    "basic": true,
+    "landTypes": [
+      "Forest"
+    ],
+    "faceImage": "art/cards/demo/arboleda.png",
+    "faceKind": "demo"
+  },
+  {
+    "id": "s_recluta",
+    "name": "Recluta del alba",
+    "type": "creature",
+    "cost": "S",
+    "r": 1,
+    "sub": "Soldado",
+    "p": 2,
+    "t": 1,
+    "g": "🗡️",
+    "el": "S",
+    "kw": [],
+    "faceImage": "art/cards/demo/s_recluta.png",
+    "faceKind": "demo"
+  },
+  {
+    "id": "s_halcon",
+    "name": "Halcón mensajero",
+    "type": "creature",
+    "cost": "1S",
+    "r": 1,
+    "sub": "Ave",
+    "p": 2,
+    "t": 1,
+    "kw": [
+      "flying"
+    ],
+    "g": "🐦",
+    "el": "S",
+    "faceImage": "art/cards/demo/s_halcon.png",
+    "faceKind": "demo"
+  },
+  {
+    "id": "s_raptor",
+    "name": "Raptor compañero",
+    "type": "creature",
+    "cost": "1S",
+    "r": 1,
+    "sub": "Dinosaurio",
+    "p": 3,
+    "t": 1,
+    "g": "🦖",
+    "el": "S",
+    "kw": [],
+    "faceImage": "art/cards/demo/s_raptor.png",
+    "faceKind": "demo"
+  },
+  {
+    "id": "s_capitana",
+    "name": "Capitana de la madriguera",
+    "type": "creature",
+    "cost": "2S",
+    "r": 2,
+    "sub": "Conejo",
+    "p": 2,
+    "t": 2,
+    "g": "🐰",
+    "tx": "Tus otros Conejos obtienen +1/+1.",
+    "st": {
+      "anthem": {
+        "f": {
+          "sub": "Conejo",
+          "other": true
+        },
+        "p": 1,
+        "t": 1
+      }
+    },
+    "el": "S",
+    "kw": [],
+    "faceImage": "art/cards/demo/s_capitana.png",
+    "faceKind": "demo"
+  },
+  {
+    "id": "s_grifo",
+    "name": "Grifo dorado",
+    "type": "creature",
+    "cost": "3S",
+    "r": 2,
+    "sub": "Bestia",
+    "p": 3,
+    "t": 3,
+    "kw": [
+      "flying",
+      "vigilance"
+    ],
+    "g": "🦅",
+    "el": "S",
+    "faceImage": "art/cards/demo/s_grifo.png",
+    "faceKind": "demo"
+  },
+  {
+    "id": "s_estandarte",
+    "name": "Estandarte de unidad",
+    "type": "enchantment",
+    "cost": "1SS",
+    "r": 3,
+    "g": "🚩",
+    "tx": "Tus criaturas obtienen +1/+1.",
+    "st": {
+      "anthem": {
+        "f": {},
+        "p": 1,
+        "t": 1
+      }
+    },
+    "el": "S",
+    "faceImage": "art/cards/demo/s_estandarte.png",
+    "faceKind": "demo"
+  },
+  {
+    "id": "n_caminante",
+    "name": "Caminante de fosa",
+    "type": "creature",
+    "cost": "1N",
+    "r": 1,
+    "sub": "Zombi",
+    "p": 2,
+    "t": 2,
+    "g": "⚰️",
+    "el": "N",
+    "kw": [],
+    "faceImage": "art/cards/demo/n_caminante.png",
+    "faceKind": "demo"
+  },
+  {
+    "id": "f_berserker",
+    "name": "Berserker volcánico",
+    "type": "creature",
+    "cost": "2F",
+    "r": 2,
+    "sub": "Guerrero",
+    "p": 4,
+    "t": 2,
+    "kw": [
+      "trample"
+    ],
+    "g": "⚒️",
+    "el": "F",
+    "faceImage": "art/cards/demo/f_berserker.png",
+    "faceKind": "demo"
+  },
+  {
+    "id": "f_toro",
+    "name": "Toro de lava",
+    "type": "creature",
+    "cost": "3F",
+    "r": 1,
+    "sub": "Elemental",
+    "p": 4,
+    "t": 3,
+    "g": "🐂",
+    "el": "F",
+    "kw": [],
+    "faceImage": "art/cards/demo/f_toro.png",
+    "faceKind": "demo"
+  },
+  {
+    "id": "f_chispazo",
+    "name": "Chispazo",
+    "type": "instant",
+    "cost": "F",
+    "r": 1,
+    "g": "⚡",
+    "tg": "any",
+    "tx": "Hace 2 daños a cualquier objetivo.",
+    "fx": [
+      {
+        "k": "dmg",
+        "n": 2,
+        "w": "t"
+      }
+    ],
+    "el": "F",
+    "faceImage": "art/cards/demo/f_chispazo.png",
+    "faceKind": "demo"
+  },
+  {
+    "id": "f_carga",
+    "name": "Carga temeraria",
+    "type": "sorcery",
+    "cost": "2F",
+    "r": 2,
+    "g": "🔥",
+    "tx": "Tus criaturas obtienen +2/+0 y Prisa hasta el final del turno.",
+    "fx": [
+      {
+        "k": "pump",
+        "p": 2,
+        "t": 0,
+        "w": "own",
+        "kw": [
+          "haste"
+        ]
+      }
+    ],
+    "el": "F",
+    "faceImage": "art/cards/demo/f_carga.png",
+    "faceKind": "demo"
+  },
+  {
+    "id": "v_oso",
+    "name": "Oso de la arboleda",
+    "type": "creature",
+    "cost": "1V",
+    "r": 1,
+    "sub": "Oso",
+    "p": 2,
+    "t": 3,
+    "g": "🐻",
+    "el": "V",
+    "kw": [],
+    "faceImage": "art/cards/demo/v_oso.png",
+    "faceKind": "demo"
+  },
+  {
+    "id": "x_diablo",
+    "name": "Diablo de ceniza",
+    "type": "creature",
+    "cost": "FN",
+    "r": 2,
+    "sub": "Diablillo",
+    "p": 3,
+    "t": 2,
+    "g": "😈",
+    "tx": "Al morir, hace 2 daños al rival.",
+    "dies": [
+      {
+        "k": "dmg",
+        "n": 2,
+        "w": "opp"
+      }
+    ],
+    "el": "FN",
+    "kw": [],
+    "faceImage": "art/cards/demo/x_diablo.png",
+    "faceKind": "demo"
+  },
+  {
+    "id": "t_soldado",
+    "name": "Soldado",
+    "type": "creature",
+    "cost": "",
+    "r": 0,
+    "el": "S",
+    "sub": "Soldado",
+    "p": 1,
+    "t": 1,
+    "g": "🗡️",
+    "kw": [],
+    "token": true,
+    "faceImage": "art/cards/demo/t_soldado.png",
+    "faceKind": "demo"
+  },
+  {
+    "id": "t_zombi",
+    "name": "Zombi",
+    "type": "creature",
+    "cost": "",
+    "r": 0,
+    "el": "N",
+    "sub": "Zombi",
+    "p": 2,
+    "t": 2,
+    "g": "🧟",
+    "kw": [],
+    "token": true,
+    "faceImage": "art/cards/demo/t_zombi.png",
+    "faceKind": "demo"
+  },
+  {
+    "id": "f_saqueadora",
+    "name": "Saqueadora de nidos",
+    "type": "creature",
+    "cost": "1F",
+    "r": 1,
+    "sub": "Dinosaurio",
+    "p": 2,
+    "t": 1,
+    "kw": [
+      "haste"
+    ],
+    "g": "🦎",
+    "el": "F",
+    "faceImage": "art/cards/demo/f_saqueadora.png",
+    "faceKind": "demo"
+  },
+  {
+    "id": "v_fauces",
+    "name": "Fauces colosales",
+    "type": "creature",
+    "cost": "4VV",
+    "r": 1,
+    "sub": "Dinosaurio",
+    "p": 6,
+    "t": 6,
+    "kw": [
+      "trample"
+    ],
+    "g": "🦖",
+    "el": "V",
+    "faceImage": "art/cards/demo/v_fauces.png",
+    "faceKind": "demo"
+  }
+]

@@ -1,0 +1,145 @@
+/* Mana Rogue · Entrega 4: Expedición viva y música (pulido-e4.css)
+ * 100% GPU (transform/opacity), 100% offline, dentro de #app. */
+
+/* 4.1 Viaje por el mapa */
+.map-path-lit {
+  stroke: #ffd35a !important;
+  stroke-width: 3.5 !important;
+  opacity: 1 !important;
+  transition: opacity 220ms ease;
+}
+.map-fog-clear {
+  animation: e4-fog-clear 340ms ease-out both;
+}
+@keyframes e4-fog-clear {
+  from { opacity: 0.25; transform: scale(0.88); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* 4.2 Pantalla VS (<= 900 ms, saltable) */
+#app #vs-screen-e4 {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 20px;
+  background: radial-gradient(circle at center, rgba(22, 28, 44, 0.94), rgba(8, 10, 16, 0.98));
+  color: #f4efe6;
+  cursor: pointer;
+  animation: e4-vs-in 220ms ease-out both;
+}
+@keyframes e4-vs-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+#app #vs-screen-e4 .vs-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+#app #vs-screen-e4 .vs-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  max-width: 140px;
+  text-align: center;
+}
+#app #vs-screen-e4 .vs-badge {
+  font-size: 28px;
+  font-weight: 900;
+  color: #ffd35a;
+  letter-spacing: 0.08em;
+}
+#app #vs-screen-e4 .vs-meta {
+  font-size: 12px;
+  color: #c8d3e6;
+}
+
+/* 4.3 Transición suave entre pantallas (<= 250 ms) */
+.scr-fade-e4 {
+  animation: e4-scr-fade 220ms ease-out both;
+}
+@keyframes e4-scr-fade {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 4.4 Recompensas con anticipación y halos por rareza */
+.reward-flip-e4 {
+  animation: e4-flip-in 320ms cubic-bezier(.2, .85, .25, 1) both;
+}
+@keyframes e4-flip-in {
+  from { opacity: 0; transform: rotateY(82deg) scale(0.9); }
+  to { opacity: 1; transform: rotateY(0deg) scale(1); }
+}
+.reward-halo-rare {
+  box-shadow: 0 0 18px rgba(255, 211, 90, 0.72) !important;
+}
+.reward-halo-mythic {
+  box-shadow: 0 0 22px rgba(255, 118, 72, 0.85) !important;
+}
+.roulette-flash-e4 {
+  animation: e4-prize-flash 420ms ease-out both;
+}
+@keyframes e4-prize-flash {
+  30% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* 4.5 Barra de expedición viva */
+.rb-pulse-e4 {
+  animation: e4-rb-pulse 340ms ease-out;
+}
+@keyframes e4-rb-pulse {
+  35% { transform: scale(1.16); color: #ffd35a; }
+  100% { transform: scale(1); }
+}
+.rb-heart-lost-e4 {
+  animation: e4-heart-lost 480ms ease-out;
+}
+@keyframes e4-heart-lost {
+  0% { transform: scale(1.25); opacity: 1; }
+  30% { transform: translateX(-4px) scale(1.1); color: #ff5b6e; }
+  65% { transform: translateX(4px) scale(0.85); opacity: 0.55; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-fog-clear,
+  #app #vs-screen-e4,
+  .scr-fade-e4,
+  .reward-flip-e4,
+  .roulette-flash-e4,
+  .rb-pulse-e4,
+  .rb-heart-lost-e4 {
+    animation: none !important;
+  }
+}
+
+/* Revisión · viaje por el mapa: marcador que recorre la arista y nodo destino */
+.map .map-traveler-e4 {
+  position: absolute; left: 0; top: 0; z-index: 6; width: 34px; height: 34px; pointer-events: none;
+  display: grid; place-items: center; color: #ffd35a; font-size: 20px;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .8)) drop-shadow(0 0 8px rgba(255, 211, 90, .6));
+  will-change: transform;
+}
+.map .map-traveler-e4 img { width: 100%; height: 100%; object-fit: contain; }
+.map .node.map-target-e4 { animation: e4-target-pulse .45s ease-out 2; }
+@keyframes e4-target-pulse { 50% { transform: translate(-50%, -50%) scale(1.18); filter: brightness(1.5); } }
+
+/* Revisión · retratos enfrentados en la pantalla VS */
+#app #vs-screen-e4 .vs-face {
+  width: 86px; height: 86px; border-radius: 50%; object-fit: cover; display: grid; place-items: center; font-size: 42px;
+  box-shadow: 0 0 0 3px #ffd35a, 0 0 22px rgba(255, 211, 90, .55);
+  animation: e4-vs-face .32s cubic-bezier(.2, 1.4, .4, 1) both;
+}
+#app #vs-screen-e4 .vs-face.foe { box-shadow: 0 0 0 3px #ff8a6c, 0 0 22px rgba(239, 90, 72, .6); animation-delay: .08s; }
+@keyframes e4-vs-face { from { opacity: 0; transform: scale(.4); } }
+@media (prefers-reduced-motion: reduce) {
+  .map .node.map-target-e4, #app #vs-screen-e4 .vs-face { animation: none !important; }
+}

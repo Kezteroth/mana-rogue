@@ -1,0 +1,4 @@
+{
+  "tracks": ["_test_silence"],
+  "_nota": "Añade aquí el nombre (sin .ogg) de cada pista que pongas en esta carpeta: menu, map_act1, map_act2, map_act3, duel, duel_tension, elite, boss, shop, rest, ... Solo se cargan las pistas de esta lista."
+}

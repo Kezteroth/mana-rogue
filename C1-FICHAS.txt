@@ -1,0 +1,6 @@
+# Fichas del sobre C1 para tools/generar_sobre.py:  id | nombre | línea de tipo | texto | F/R | color | palabras clave
+c1t_villain | Villano | Ficha de criatura — Villano | Amenaza. | 2/1 | B | menace
+c1t_illusion | Ilusión | Ficha de criatura — Ilusión Villano | | 3/3 | U |
+c1t_ape | Simio | Ficha de criatura — Simio Villano | Prisa. | 3/3 | R | haste
+c1t_robot03 | Ficha C1-Robot-03 | Ficha de artefacto criatura — Robot Villano | | 3/3
+c1t_robot | Robot | Ficha de artefacto criatura — Robot Villano | | 2/2

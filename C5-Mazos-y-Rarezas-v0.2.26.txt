@@ -1,0 +1,175 @@
+MANAROGUE 0.2.26 — C5, PANTLAZA Y GHALTA
+
+C5 · Pantlaza: 50 cartas distintas.
+Catálogo: 16 comunes, 20 poco comunes, 10 raras y 4 míticas.
+Cada apertura: 8 cartas (5 comunes, 2 poco comunes y 1 rara/mítica).
+Peso de cada mítica: 0,5 frente a 1 de cada rara; probabilidad nominal de mítica en la ranura premium: 1/6.
+Las rarezas son propias de C5: no cambian los otros sobres ni los efectos de cartas compartidas.
+
+La lista original repetía Kinjalli's Sunwing (XLN y LCC). Se conserva la versión LCC; Flaming Tyrannosaurus completa las 50 cartas y aparece en la portada con Wakening Sun's Avatar.
+
+MÍTICAS (4)
+1 Gishath, Sun's Avatar
+1 Pantlaza, Sun-Favored
+1 Sauron, Dino Devotee
+1 Zacama, Primal Calamity
+
+RARAS (10)
+1 Apex Altisaur
+1 Atla Palani, Nest Tender
+1 Devil Dinosaur
+1 Etali, Primal Storm
+1 Ghalta, Primal Hunger
+1 Quartzwood Crasher
+1 Regisaur Alpha
+1 Wayta, Trainer Prodigy
+1 Wrathful Raptors
+1 Xenagos, God of Revels
+
+POCO COMUNES (20)
+1 Bellowing Aegisaur
+1 Curious Altisaur
+1 Deathgorge Scavenger
+1 Descendants' Path
+1 Dinosaur Egg
+1 Hulking Raptor
+1 Kinjalli's Sunwing
+1 Lifecrafter's Bestiary
+1 Poetic Ingenuity
+1 Ripjaw Raptor
+1 Runic Armasaur
+1 Scion of Calamity
+1 Sunfrill Imitator
+1 Temple Altisaur
+1 Thundering Spineback
+1 Trapjaw Tyrant
+1 Verdant Sun's Avatar
+1 Wakening Sun's Avatar
+1 Wayward Swordtooth
+1 Flaming Tyrannosaurus
+
+COMUNES (16)
+1 Atzocan Seer
+1 Commune with Dinosaurs
+1 Gert and Old Lace, Runaways
+1 Itzquinth, Firstborn of Gishath
+1 Ixalli's Lorekeeper
+1 Jungle Shrine
+1 Kinjalli's Caller
+1 Migration Path
+1 Otepec Huntmaster
+1 Pounce
+1 Raging Regisaur
+1 Raging Swordtooth
+1 Ranging Raptors
+1 Savage Stomp
+1 Thunderherd Migration
+1 Topiary Stomper
+
+MAZOS DE AVENTURA
+Nivel 1: 20 cartas, 10 vidas, dos raras y sin míticas.
+Nivel 2: 25 cartas, 20 vidas, al menos dos míticas distintas.
+Nivel 3: 30 cartas, 20 vidas; hechizos raros y míticos. Las tierras quedan exentas.
+Se mantiene la progresión por victorias 1/2/2/3/3. Las tres listas son independientes.
+
+GHALTA — NIVEL 1 — 10 VIDAS
+2 Ixalli's Lorekeeper
+2 Rampant Growth
+2 Savage Stomp
+1 Ravenous Sailback
+1 Savage Land Dinosaur
+1 Balamb T-Rexaur
+1 Colossal Dreadmaw
+1 Topiary Stomper
+1 Ghalta, Primal Hunger
+8 Forest
+
+GHALTA — NIVEL 2 — 20 VIDAS
+2 Ixalli's Lorekeeper
+2 Rampant Growth
+1 Cultivate
+1 Savage Stomp
+1 Earthshaker Dreadmaw
+1 Topiary Stomper
+1 Curious Altisaur
+1 Ghalta, Primal Hunger
+1 Descendants' Path
+1 Urza's Incubator
+1 Selvala, Heart of the Wilds
+1 Chronicle of Victory
+1 Scavenging Ooze
+10 Forest
+
+GHALTA — NIVEL 3 — 20 VIDAS
+2 Topiary Stomper
+2 Curious Altisaur
+2 Ghalta, Primal Hunger
+2 Descendants' Path
+1 Urza's Incubator
+2 Selvala, Heart of the Wilds
+1 Chronicle of Victory
+1 Doubling Season
+2 Dinosaur Egg
+1 Scavenging Ooze
+2 Adaptive Automaton
+12 Forest
+
+PANTLAZA — NIVEL 1 — 10 VIDAS
+2 Ixalli's Lorekeeper
+1 Kinjalli's Caller
+1 Otepec Huntmaster
+1 Atzocan Seer
+1 Commune with Dinosaurs
+1 Savage Stomp
+1 Ranging Raptors
+1 Raging Regisaur
+1 Dinosaur Egg
+1 Atla Palani, Nest Tender
+1 Regisaur Alpha
+4 Forest
+2 Mountain
+1 Plains
+1 Jungle Shrine
+
+PANTLAZA — NIVEL 2 — 20 VIDAS
+1 Kinjalli's Caller
+1 Otepec Huntmaster
+1 Ixalli's Lorekeeper
+1 Atzocan Seer
+1 Thunderherd Migration
+1 Savage Stomp
+1 Ripjaw Raptor
+1 Ranging Raptors
+1 Temple Altisaur
+1 Lifecrafter's Bestiary
+1 Wayta, Trainer Prodigy
+1 Regisaur Alpha
+1 Wrathful Raptors
+1 Pantlaza, Sun-Favored
+1 Sauron, Dino Devotee
+4 Forest
+2 Mountain
+2 Plains
+2 Jungle Shrine
+
+PANTLAZA — NIVEL 3 — 20 VIDAS
+1 Pantlaza, Sun-Favored
+1 Sauron, Dino Devotee
+1 Gishath, Sun's Avatar
+1 Zacama, Primal Calamity
+1 Atla Palani, Nest Tender
+1 Wayta, Trainer Prodigy
+2 Regisaur Alpha
+1 Wrathful Raptors
+1 Xenagos, God of Revels
+1 Devil Dinosaur
+1 Quartzwood Crasher
+2 Ghalta, Primal Hunger
+1 Etali, Primal Storm
+1 Apex Altisaur
+1 Urza's Incubator
+1 Chronicle of Victory
+5 Forest
+3 Mountain
+2 Plains
+2 Jungle Shrine

@@ -1,0 +1,15 @@
+{
+  "name": "mana-rogue",
+  "version": "0.2.70",
+  "private": true,
+  "description": "Roguelike de cartas offline para Android (WebView). Motor, contenido e interfaz en assets/.",
+  "scripts": {
+    "validar": "node tools/validar.cjs",
+    "test": "node tools/validar.cjs && node tests/test_expedicion_029.cjs && node tests/test_dinosaurios_026.cjs && node tests/test_dinosaurios_026_dom.cjs && node tests/test_characters_024.cjs && node tests/test_cards_smoke_024.cjs && node tests/test_ui_024.cjs && node tests/test_animaciones_023.cjs && node tests/test_decks_022.cjs && node tests/test_relic_menu_021_dom.cjs && node tests/test_shop_020.cjs && node tests/test_shop_020_dom.cjs && node tests/test_endstep_019.cjs && node tests/test_endstep_019_dom.cjs && node tests/test_art_integration.cjs && node tests/test_roster_017.cjs && node tests/test_update_016.cjs && node tests/test_pantlaza.cjs && node tests/test_grimgrin.cjs && node tests/test_mana_ui.cjs && node tests/test_full_cards.cjs && node tests/test_collection.cjs && node tests/test_b1.cjs && node tests/test_b2.cjs && node tests/test_b3.cjs && node tests/test_c1.cjs && node tests/test_mecanicas.cjs && node tests/test_sobres.cjs && node tests/test_reliquias.cjs && node tests/test_roster_017_dom.cjs && node tests/test_update_016_dom.cjs && node tests/test_pending_018_dom.cjs && python3 tests/test_importar_cartas.py && node --test tests/test_heroes_034.cjs",
+    "test:e2e": "node tests/e2e.cjs",
+    "test:ui": "node tests/test_relic_menu_021_dom.cjs && node tests/test_shop_020_dom.cjs && node tests/test_endstep_019_dom.cjs && node tests/test_pending_018_dom.cjs && node tests/test_update_016_dom.cjs && node tests/test_roster_017_dom.cjs && node tests/test_pulido_063_dom.cjs"
+  },
+  "devDependencies": {
+    "linkedom": "0.18.12"
+  }
+}

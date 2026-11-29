@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0c1216">
+<title>Mana Rogue</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/hud.css">
+<link rel="stylesheet" href="css/pulido-063.css">
+<link rel="stylesheet" href="css/pulido-e1.css">
+<link rel="stylesheet" href="css/pulido-e2.css">
+<link rel="stylesheet" href="css/pulido-e3.css">
+<link rel="stylesheet" href="css/pulido-e4.css">
+  <link rel="stylesheet" href="css/fx-070.css">
+  <link rel="stylesheet" href="css/themes-070.css">
+</head>
+<body>
+<div id="app"><div class="startup-splash" role="status" aria-label="Cargando Mana Rogue"><img src="art/mtrogue/splash.webp" alt="" fetchpriority="high"></div></div>
+<div id="fx" aria-hidden="true"></div>
+<div id="overlay" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="js/ns.js"></script>
+<script src="js/cards.js"></script>
+<!-- Contenido: para incorporar un archivo nuevo, añade aquí su <script> (ver GUIA-INCORPORACION.md) -->
+<script src="content/pantlaza.js"></script>
+<script src="content/grimgrin.js"></script>
+<script src="content/reliquias.js"></script>
+<script src="content/sobres.js"></script>
+<script src="content/importadas.js"></script>
+<script src="content/card-faces.js"></script>
+<script src="content/coleccion.js"></script>
+<script src="content/b1.js"></script>
+<script src="content/b1-tokens.js"></script>
+<script src="content/reglas-ayudas.js"></script>
+<script src="content/b2-rules.js"></script>
+<script src="content/b2.js"></script>
+<script src="content/b3-rules.js"></script>
+<script src="content/b3.js"></script>
+<script src="content/c1-rules.js"></script>
+<script src="content/c1.js"></script>
+<script src="content/mazos-022.js"></script>
+<script src="content/artifices-024.js"></script>
+<script src="content/c5.js"></script>
+<script src="content/c6-c7-heroes.js"></script>
+<script src="content/personajes.js"></script>
+<script src="content/personajes-artifices.js"></script>
+<script src="content/personajes-dinosaurios-026.js"></script>
+<script src="content/personajes-heroes-034.js"></script>
+<script src="content/rutas.js"></script>
+<script src="content/tiendas.js"></script>
+<script src="content/economia.js"></script>
+  <script src="content/presentacion-oficial.js"></script>
+<script src="content/arte-artifices-025.js"></script>
+<script src="content/arte-dinosaurios-026.js"></script>
+<script src="content/c8-c19-packs.js"></script>
+<script src="content/doom-loki-037.js"></script>
+<script src="content/reestructura-035.js"></script>
+<script src="content/c21-disa.js"></script>
+  <script src="content/moxfield-c1-c15-041.js"></script>
+  <script src="content/moxfield-c15-c21-041.js"></script>
+  <script src="content/perfiles-personajes-041.js"></script>
+  <script src="content/sincro-mazos-poda-041.js"></script>
+  <script src="content/mazos-rivales-rush-041.js"></script>
+<script src="content/tierras-personajes-037.js"></script>
+<script src="content/sobres-color.js"></script>
+<script src="content/tierras-duales-20.js"></script>
+<script src="content/sobres-20.js"></script>
+<script src="content/c22-hulk.js"></script>
+<script src="content/catalogo-politica-042.js"></script>
+<script src="content/fase2-alias-042.js"></script>
+<script src="content/fase3-reglas-042.js"></script>
+<script src="content/revision-cartas-047.js"></script>
+<script src="content/revision-cartas-048.js"></script>
+<script src="content/revision-cartas-049.js"></script>
+<script src="content/fichas-scryfall-cache.js"></script>
+<script src="content/fichas-050.js"></script>
+<script src="content/revision-cartas-051.js"></script>
+<script src="content/revision-cartas-052.js"></script>
+<script src="content/revision-cartas-053.js"></script>
+<script src="content/revision-cartas-054.js"></script>
+<script src="content/revision-cartas-055.js"></script>
+<script src="content/revision-cartas-056.js"></script>
+<script src="content/revision-cartas-057.js"></script>
+<script src="content/revision-cartas-058.js"></script>
+<script src="content/revision-cartas-059.js"></script>
+<script src="content/revision-cartas-060.js"></script>
+<script src="content/revision-cartas-061.js"></script>
+<script src="content/revision-cartas-062.js"></script>
+<script src="content/revision-cartas-063.js"></script>
+<script src="content/revision-cartas-064.js"></script>
+<script src="content/revision-cartas-065.js"></script>
+<script src="content/revision-cartas-066.js"></script>
+<script src="content/revision-cartas-067.js"></script>
+<script src="content/revision-cartas-068.js"></script>
+<script src="content/revision-cartas-069.js"></script>
+<script src="content/rarezas-personalizadas.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/engine-mtg.js"></script>
+<script src="js/engine-zombies.js"></script>
+<script src="js/engine-collection.js"></script>
+<script src="js/engine-b1.js"></script>
+<script src="js/engine-mecanicas.js"></script>
+<script src="js/engine-efectos.js"></script>
+<script src="js/engine-avanzado.js"></script>
+<script src="js/engine-cartas-022.js"></script>
+<script src="js/engine-artifices-024.js"></script>
+<script src="js/engine-dinosaurios-026.js"></script>
+<script src="js/engine-heroes-034.js"></script>
+<script src="js/engine-c8-c19-035.js"></script>
+<script src="js/engine-tierras-duales.js"></script>
+<script src="js/engine-disa-040.js"></script>
+<script src="js/engine-hulk-043.js"></script>
+<script src="js/engine-causas.js"></script>
+<script src="js/engine-expedicion-029.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/ai-artifices-024.js"></script>
+<script src="js/engine-consultas.js"></script>
+<script src="js/engine-reglas-tribales.js"></script>
+<script src="js/engine-revision-cartas.js"></script>
+<script src="js/engine-fichas-052.js"></script>
+<script src="js/engine-vampiros-053.js"></script>
+<script src="js/engine-zombis-054.js"></script>
+<script src="js/engine-cementerio-055.js"></script>
+<script src="js/engine-disa-056.js"></script>
+<script src="js/engine-lote-057.js"></script>
+<script src="js/engine-lote-058.js"></script>
+<script src="js/engine-lote-059.js"></script>
+<script src="js/engine-lote-060.js"></script>
+<script src="js/engine-lote-061.js"></script>
+<script src="js/engine-lote-062.js"></script>
+<script src="js/engine-lote-063.js"></script>
+<script src="js/engine-lote-064.js"></script>
+<script src="js/engine-lote-065.js"></script>
+<script src="js/engine-lote-066.js"></script>
+<script src="js/engine-lote-067.js"></script>
+<script src="js/engine-lote-068.js"></script>
+<script src="js/engine-lote-069.js"></script>
+  <script src="js/engine-fx-070.js"></script>
+<script src="js/run.js"></script>
+<script src="js/run-expediciones-20.js"></script>
+  <script src="js/run-tienda-070.js"></script>
+<script src="js/ui-core.js"></script>
+<script src="js/ui-perf.js"></script>
+<script src="js/arte.js"></script>
+<script src="js/ui-duel.js"></script>
+<script src="js/ui-hud.js"></script>
+<script src="js/ui-audio.js"></script>
+<script src="js/ui-anim-063.js"></script>
+<script src="js/ui-present.js"></script>
+<script src="js/ui-dev.js"></script>
+<script src="js/ui-stack.js"></script>
+<script src="js/ui-combat-preview.js"></script>
+<script src="js/ui-drag.js"></script>
+<script src="js/ui-fx-bus.js"></script>
+  <script src="js/ui-fx-070.js"></script>
+  <script src="js/ui-themes-070.js"></script>
+<script src="js/ui-expedition-fx.js"></script>
+<script src="js/ui-deck.js"></script>
+<script src="js/ui-packs.js"></script>
+<script src="js/ui-run.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

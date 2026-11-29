@@ -1,0 +1,155 @@
+C2 Iron Man
+1 Abstract Performance (SOC) 17
+1 Ambulatory Reactor (TRC) 35
+1 Arc Reactor (MSH) 243
+1 Basalt Monolith (LTC) 274
+1 Brudiclad, Telchor Engineer (SOC) 299
+1 Castle Doom (MSH) 263
+1 Chrome Dome (TMT) 172
+1 Co-Option Adjutant (TRC) 39
+1 Creative Technique (SOC) 241
+1 Dance with Calamity (SOC) 243
+1 Darksteel Angel (FRC) 13
+1 Darksteel Juggernaut (FDC) 252
+1 Descendants' Fury (ECC) 93
+1 Donatello, Gadget Master (TMT) 35
+1 Emry, Lurker of the Loch (EOC) 71
+1 Enthusiastic Mechanaut (EOC) 114
+1 Etherium Sculptor (FDC) 62
+1 Foundry Inspector (CMM) 385
+1 Galactus, Devourer of Worlds (MSC) 8
+1 Getaway Barrel (HOB) 98
+1 Impossible Man (MSC) 625
+1 Improvisation Capstone (SOS) 120
+1 Iron Man, Bleeding Edge (MSC) 626
+1 Iron Man, Master of Machines (MSH) 216
+1 Iron Man, Titan of Innovation (SLD) 1731
+1 Krang, Utrom Warlord (TMT) 175
+1 Lady Octopus, Inspired Inventor (SPM) 35
+1 Metalwork Colossus (MSC) 204
+1 Mirage Mirror (M3C) 300
+1 Molecule Man (MSC) 9
+1 Moonlit Meditation (EOE) 69
+1 Myr Battlesphere (TDC) 322
+1 Padeem, Consul of Innovation (KLD) 59
+1 Panharmonicon (DRC) 135
+1 Planet Killer (TRC) 117
+1 Planetarium of Wan Shi Tong (TLA) 259
+1 Quicksilver Amulet (BRR) 45
+1 Replicator (TRK) 267
+1 Riddlesmith (DDU) 39
+1 Sewer-veillance Cam (TMT) 53
+1 Shuri, Wakandan Inventor (MSH) 75
+1 Sky Diamond (CLB) 337
+1 Sneak Attack (DMR) 139
+1 Spire of Industry (FIC) 426
+1 Talisman of Creativity (40K) 253
+1 Tony Stark / The Invincible Iron Man (MSH) 80
+1 Transit Mage (DFT) 70
+1 Triplicate Titan (C21) 79
+1 Sol Ring (MSC) 211
+1 Vibranium Dynamo (MSC) 290
+
+C3 Ultron
+1 Ambulatory Reactor (TRC) 35
+1 Arc Reactor (MSH) 243
+1 Astral Cornucopia (TRC) 486
+1 Basalt Monolith (LTC) 274
+1 Big Wheel (MSC) 679
+1 Boosted Sloop (DFT) 190
+1 Borg Scout Sphere (TRC) 36
+1 Captain America's Motorcycle (MSC) 681
+1 Chief Miles O'Brien (TRC) 37
+1 Chrome Dome (TMT) 172
+1 Class-4 Tactical Cube (TRC) 110
+1 Co-Option Adjutant (TRC) 39
+1 Cyberdrive Awakener (EOC) 69
+1 Darksteel Reactor (EOC) 134
+1 Dynamite Diver (DFT) 123
+1 Emry, Lurker of the Loch (EOC) 71
+1 Enthusiastic Mechanaut (EOC) 114
+1 Etherium Sculptor (FDC) 62
+1 Everflowing Chalice (LTC) 278
+1 Fire Diamond (CLB) 313
+1 Foundry Inspector (CMM) 385
+1 Gavel of the Righteous (EOC) 55
+1 Golem Foundry (EOC) 138
+1 Iron Man, Master of Machines (MSH) 216
+1 Iron Man, Titan of Innovation (SLD) 1731
+1 Lt. Cmdr. Geordi La Forge (TRK) 70
+1 Mirage Mirror (M3C) 300
+1 Optimization Annex (TRC) 48
+1 Padeem, Consul of Innovation (KLD) 59
+1 Panharmonicon (DRC) 135
+1 Peter Parker's Camera (SPM) 171
+1 Replicator (TRK) 267
+1 Riddlesmith (DDU) 39
+1 Rimefire Torque (ECL) 65
+1 Sewer-veillance Cam (TMT) 53
+1 Shimmer Myr (CMM) 409
+1 Sky Cycle (MSC) 704
+1 Sky Diamond (CLB) 337
+1 Synthesizer Labship (EOE) 81
+1 Talisman of Creativity (40K) 253
+1 The Regalia (FIN) 267
+1 The Thanos-Copter (MSC) 753
+1 Transit Mage (DFT) 70
+1 Ultron, Artificial Malevolence (MSH) 252
+1 Unwinding Clock (TRC) 510
+1 Vibranium Mining Mech (MSC) 117
+1 Vision Quest (MSH) 237
+1 War Balloon (TLA) 159 *F*
+1 Worn Powerstone (LTC) 293
+1 Zefram Cochrane, Warp Pioneer (TRK) 90
+
+C4 Da Vinci
+1 Ambulatory Reactor (TRC) 35
+1 Big Mother Mouser (TMC) 37
+1 Brudiclad, Telchor Engineer (SOC) 299
+1 Castle Doom (MSH) 263
+1 Chief Miles O'Brien (TRC) 37
+1 Co-Option Adjutant (TRC) 39
+1 Cyberdrive Awakener (EOC) 69
+1 Darksteel Juggernaut (FDC) 252
+1 Donatello, Mutant Mechanic (TMT) 36
+1 Draconic Visitor (FRA) 80
+1 Efficient Construction (CMM) 88
+1 Emry, Lurker of the Loch (EOC) 71
+1 Enthusiastic Mechanaut (EOC) 114
+1 Etherium Sculptor (FDC) 62
+1 Fire Diamond (CLB) 313
+1 Foundry Inspector (CMM) 385
+1 Gavel of the Righteous (EOC) 55
+1 Hangarback Walker (EOC) 139
+1 Iron Man, Tony Stark (MSC) 851
+1 Iron Spider, Stark Upgrade (SPM) 166
+1 Krang, Utrom Warlord (TMT) 175
+1 Lady Octopus, Inspired Inventor (SPM) 35
+1 Leonardo da Vinci (ACR) 20
+1 Mechanized Production (MKC) 109
+1 Mm'menon, the Right Hand (EOE) 68
+1 Mm'menon, Uthros Exile (EOE) 221
+1 Myr Battlesphere (TDC) 322
+1 Pia, Determined Rebuilder (FRA) 250
+1 Rapid Augmenter (BLC) 38
+1 Ravenous Robots (TMT) 106
+1 Riddlesmith (DDU) 39
+1 Saheeli, Jewel of Avishkar (FRA) 275
+1 Sai, Master Thopterist (J25) 63
+1 Sewer-veillance Cam (TMT) 53
+1 Shimmer Myr (CMM) 409
+1 Sky Diamond (CLB) 337
+1 Spire of Industry (FIC) 426
+1 Surge Conductor (EOC) 19
+1 Talisman of Creativity (40K) 253
+1 Teo, Spirited Glider (TLA) 74
+1 The Mechanist, Aerial Artisan (TLA) 64
+1 Third Path Iconoclast (BRO) 223
+1 Thirst for Knowledge (MSH) 79
+1 Thopter Fabricator (FDC) 78
+1 Thopter Spy Network (DRC) 83
+1 Thought Monitor (MKC) 121
+1 Ultron, Artificial Malevolence (MSH) 252
+1 Vision Quest (MSH) 237
+1 Worn Powerstone (LTC) 293
+1 Zefram Cochrane, Warp Pioneer (TRK) 90

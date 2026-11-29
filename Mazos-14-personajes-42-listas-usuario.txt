@@ -1,0 +1,776 @@
+MANAROGUE — 14 PERSONAJES, 42 LISTAS COMPLETAS
+
+Cada bloque se copia por separado. Nivel 1: 20 cartas/10 vidas. Nivel 2: 25 cartas/20 vidas. Nivel 3: 30 cartas/20 vidas. Rarezas y explicación en el plan principal. Todas las listas usan cartas ya disponibles en 0.2.16.
+
+01. Doctor Doom — NIVEL 1 — 10 VIDAS — 20 CARTAS
+================================================
+1 Common Crook
+1 Agents of HYDRA
+1 Merciless Enforcers
+1 Mob Lookout
+1 Red Room Recruit
+1 Swarm, Being of Bees
+1 Raging Goblinoids
+1 Baron Strucker, HYDRA Overlord
+1 Collector's Vault
+1 Doom Blade
+1 Doom Reigns Supreme
+1 Crimson Cowl, Master of Evil
+3 Swamp
+2 Island
+1 Mountain
+1 Dismal Backwater
+1 Bloodfell Caves
+
+
+01. Doctor Doom — NIVEL 2 — 20 VIDAS — 25 CARTAS
+================================================
+1 Arnim Zola, Bio-Fanatic (MSH) 86
+1 Baron Strucker, HYDRA Overlord (MSH) 88
+1 Bullseye, Death Dealer (MSH) 209
+1 Criminal Enterprise (MSC) 652
+1 Doctor Doom, King of Latveria (MSC) 6
+1 Doom Blade (MSC) 576
+1 Dragonskull Summit (MSC) 238
+1 Drowned Catacomb (MSC) 239
+1 Iron Monger, Sadistic Tycoon (MSC) 45
+2 Island (MSH) 290
+1 Loki's Scepter (MSC) 56
+1 Mob Lookout (SPM) 136
+2 Mountain (MSH) 294
+1 Mysterio, Master of Illusion (SPM) 37
+1 Mysterio's Mirage (MSC) 630
+1 Prowler, Clawed Thief (SPM) 138
+1 Red Room Recruit (MSH) 110
+1 Sulfur Falls (MSC) 269
+3 Swamp (MSH) 292
+1 Swarm, Being of Bees (SPM) 69
+1 Tombstone, Career Criminal (MSC) 160
+
+
+01. Doctor Doom — NIVEL 3 — 20 VIDAS — 30 CARTAS
+================================================
+1 Baron Strucker, HYDRA Overlord (MSH) 88
+1 Chameleon, Master of Disguise (MSC) 148
+1 Construct a Cosmic Cube (MSH) 90
+1 Crimson Cowl, Master of Evil (MSC) 653
+1 Damnation (SLD) 2000
+1 Doctor Doom (MSH) 95 *F*
+1 Doctor Doom, King of Latveria (MSC) 6
+1 Dragonskull Summit (MSC) 238
+1 Drowned Catacomb (MSC) 239
+1 Iron Monger, Sadistic Tycoon (MSC) 45
+2 Island (MSH) 290
+1 Leader, Super-Genius (MSH) 64
+1 Loki, the Deceiver (MSC) 86
+1 Loki's Scepter (MSC) 56
+1 M.O.D.O.K. (MSH) 106
+1 M.O.D.O.K., Evil Intellect (MSC) 509
+2 Mountain (MSH) 294
+1 Mysterio's Mirage (MSC) 630
+1 Norman Osborn / Green Goblin (SPM) 39
+1 Oscorp Industries (SPM) 182
+4 Swamp (MSH) 292
+1 The Squadron Sinister (MSC) 96
+1 Thunderbolts Conspiracy (MSH) 117
+1 Tombstone, Career Criminal (MSC) 160
+1 Villainous Hideout (MSH) 276
+
+
+02. Pantlaza — NIVEL 1 — 10 VIDAS — 20 CARTAS
+=============================================
+2 Ixalli's Lorekeeper
+2 Rampant Growth
+2 Savage Stomp
+1 Ravenous Sailback
+1 Itzquinth, Firstborn of Gishath
+1 Savage Land Dinosaur
+1 Balamb T-Rexaur
+1 Topiary Stomper
+1 Pantlaza, Sun-Favored
+3 Forest
+2 Mountain
+1 Plains
+2 Jungle Shrine
+
+
+02. Pantlaza — NIVEL 2 — 20 VIDAS — 25 CARTAS
+=============================================
+2 Ixalli's Lorekeeper
+2 Rampant Growth
+1 Cultivate
+1 Savage Stomp
+1 Earthshaker Dreadmaw
+1 Pantlaza, Sun-Favored
+1 Topiary Stomper
+1 Curious Altisaur
+1 Bronzebeak Foragers
+1 Ghalta, Primal Hunger
+1 Descendants' Path
+1 Selvala, Heart of the Wilds
+1 Chronicle of Victory
+4 Forest
+2 Mountain
+1 Plains
+2 Jungle Shrine
+1 Cinder Glade
+
+
+02. Pantlaza — NIVEL 3 — 20 VIDAS — 30 CARTAS
+=============================================
+2 Pantlaza, Sun-Favored
+2 Topiary Stomper
+2 Curious Altisaur
+2 Bronzebeak Foragers
+1 Kinjalli's Sunwing
+2 Ghalta, Primal Hunger
+1 Descendants' Path
+1 Urza's Incubator
+1 Dromoka's Command
+2 Selvala, Heart of the Wilds
+1 Chronicle of Victory
+1 Aurelia, the Warleader
+5 Forest
+2 Mountain
+2 Plains
+1 Jungle Shrine
+1 Cinder Glade
+1 Clifftop Retreat
+
+
+03. Grimgrin — NIVEL 1 — 10 VIDAS — 20 CARTAS
+=============================================
+2 Shambling Ghast
+2 Butcher Ghoul
+1 Hungry Ghoul
+1 Last Gasp
+1 Archghoul of Thraben
+1 Undead Augur
+1 Diregraf Captain
+1 Sign in Blood
+1 Champion of the Perished
+1 Grimgrin, Corpse-Born
+4 Swamp
+2 Island
+2 Dismal Backwater
+
+
+03. Grimgrin — NIVEL 2 — 20 VIDAS — 25 CARTAS
+=============================================
+2 Butcher Ghoul
+1 Stitcher's Supplier
+1 Undead Augur
+1 Diregraf Captain
+1 Noxious Ghoul
+1 Doom Blade
+1 Champion of the Perished
+1 Cemetery Reaper
+1 Headless Rider
+1 Grimgrin, Corpse-Born
+1 Persist
+1 Necroduality
+1 Grave Titan
+1 The Scarab God
+5 Swamp
+3 Island
+1 Dismal Backwater
+1 Drowned Catacomb
+
+
+03. Grimgrin — NIVEL 3 — 20 VIDAS — 30 CARTAS
+=============================================
+2 Champion of the Perished
+2 Headless Rider
+2 Cemetery Reaper
+1 Lost Monarch of Ifnir
+1 Zul Ashur, Lich Lord
+1 Grimgrin, Corpse-Born
+1 Midnight Reaper
+1 Necroduality
+1 Endless Ranks of the Dead
+1 Persist
+1 Damnation
+2 Grave Titan
+1 The Scarab God
+1 Phyrexian Arena
+6 Swamp
+3 Island
+1 Drowned Catacomb
+1 Underground River
+1 Tainted Isle
+
+
+04. Arahbo — NIVEL 1 — 10 VIDAS — 20 CARTAS
+===========================================
+1 Ajani's Pridemate (PLST) FDN-135
+1 Arahbo, the First Fang (FDN) 2
+1 Felidar Cub (FDN) 573
+2 Helpful Hunter (FDN) 16
+1 Intangible Virtue (INR) 29
+1 Leonin Vanguard (FDN) 499
+8 Plains (LTR) 262
+1 Prideful Parent (FDN) 21
+2 Savannah Lions (FDN) 146
+1 Skyknight Squire (FDN) 23
+1 Stroke of Midnight (FDN) 148
+
+
+04. Arahbo — NIVEL 2 — 20 VIDAS — 25 CARTAS
+===========================================
+2 Ajani's Pridemate (PLST) FDN-135
+2 Arahbo, the First Fang (FDN) 2
+1 Caretaker's Talent (BLB) 6
+1 Felidar Retreat (FDN) 574
+2 Helpful Hunter (FDN) 16
+2 Leonin Vanguard (FDN) 499
+1 Ocelot Pride (MH3) 38
+10 Plains (LTR) 262
+1 Qala, Ajani's Pridemate (J25) 32
+1 Regal Caracal (FDN) 579
+1 Skyknight Squire (FDN) 23
+1 Stroke of Midnight (FDN) 148
+
+
+04. Arahbo — NIVEL 3 — 20 VIDAS — 30 CARTAS
+===========================================
+2 Ajani's Pridemate (FDN) 135
+2 Arahbo, the First Fang (FDN) 2
+2 Caretaker's Talent (BLB) 6
+1 Chronicle of Victory (ECL) 253
+1 Dawn of Hope (LTC) 164
+1 Daxos, Blessed by the Sun (PLST) THB-9
+1 Felidar Retreat (FDN) 574
+1 Leonin Vanguard (M19) 22
+3 Ocelot Pride (MH3) 38
+12 Plains (LTR) 262
+1 Regal Caracal (FDN) 579
+2 Skyknight Squire (FDN) 23
+1 Stroke of Midnight (FDN) 148
+
+05. Namor — NIVEL 1 — 10 VIDAS — 20 CARTAS
+==========================================
+2 Caller of Gales
+2 Coralhelm Guide
+1 Coral Commando
+1 Library Larcenist
+1 Merfolk Looter
+1 Brineborn Cutthroat
+1 Attuma, Atlantean Warlord
+1 Unsummon
+1 Emperor Mihail II
+1 Seafloor Oracle
+8 Island
+
+
+05. Namor — NIVEL 2 — 20 VIDAS — 25 CARTAS
+==========================================
+2 Brineborn Cutthroat
+1 Merfolk Trickster
+1 Attuma, Atlantean Warlord
+1 Tempest Caller
+1 Augur of Bolas
+1 Consider
+1 Unsummon
+1 Negate
+1 Emperor Mihail II
+1 Seafloor Oracle
+1 Deeproot Pilgrimage
+1 Rite of Replication
+1 Namor the Sub-Mariner
+1 Brazen Borrower // Petty Theft
+10 Island
+
+
+05. Namor — NIVEL 3 — 20 VIDAS — 30 CARTAS
+==========================================
+2 Namor the Sub-Mariner
+2 Brazen Borrower // Petty Theft
+2 Emperor Mihail II
+3 Seafloor Oracle
+2 Deeproot Pilgrimage
+2 Rite of Replication
+1 Mirrormade
+1 Chronicle of Victory
+2 Adaptive Automaton
+1 Maskwood Nexus
+12 Island
+
+
+06. Smaug — NIVEL 1 — 10 VIDAS — 20 CARTAS
+==========================================
+1 Descendants' Fury (ECC) 93
+1 Dragon Egg (EMA) 126
+1 Dragon's Fire (AFR) 139
+1 Ganax, Astral Hunter (CLB) 176
+1 Lathliss, Dragon Queen (FDN) 627
+8 Mountain (LTR) 268
+1 Patron of the Arts (CLB) 191
+1 Rapacious Dragon (M20) 153
+1 Reckless Barbarian (PLST) CLB-193
+1 Red Dragon (AFR) 160
+1 Smaug, the Great Calamity / Spew Flame (HOB) 109
+1 Stormshriek Feral / Flush Out (TDM) 124
+1 Swashbuckler Extraordinaire (CLB) 198
+
+
+06. Smaug — NIVEL 2 — 20 VIDAS — 25 CARTAS
+==========================================
+1 Atsushi, the Blazing Sky (NEO) 134
+1 Descendants' Fury (ECC) 93
+1 Desolation of Smaug (HOB) 93
+1 Dragon Tempest (TDC) 94
+1 Dragon's Fire (AFR) 139
+1 Ganax, Astral Hunter (CLB) 176
+1 Lathliss, Dragon Queen (FDN) 627
+10 Mountain (LTR) 268
+1 Orb of Dragonkind (FDC) 168
+1 Patron of the Arts (CLB) 191
+1 Rapacious Dragon (M20) 153
+1 Smaug the Magnificent (HOB) 110
+1 Stormshriek Feral / Flush Out (TDM) 124
+1 Swashbuckler Extraordinaire (CLB) 198
+1 Twinflame Tyrant (FDN) 97
+1 Wrathful Red Dragon (CLB) 207
+
+
+06. Smaug — NIVEL 3 — 20 VIDAS — 30 CARTAS
+==========================================
+1 Atsushi, the Blazing Sky (NEO) 134
+1 Descendants' Fury (ECC) 93
+1 Desolation of Smaug (HOB) 93
+1 Dragon Tempest (TDC) 94
+1 Fury of the Horde (MAR) 71
+1 Gadrak, the Crown-Scourge (TDC) 214
+1 Lathliss, Dragon Queen (FDN) 627
+12 Mountain (LTR) 268
+2 Nova Hellkite (EOE) 148
+2 Orb of Dragonkind (FDC) 168
+2 Smaug the Magnificent (HOB) 110
+1 Sneak Attack (DMR) 139
+1 Subterranean Tremors (SOA) 48
+1 Twinflame Tyrant (FDN) 97
+1 Urza's Incubator (MH3) 297
+1 Wrathful Red Dragon (CLB) 207
+
+
+07. Thorin — NIVEL 1 — 10 VIDAS — 20 CARTAS
+===========================================
+2 Axgard Cavalry
+2 Dori, Bearer of Friends
+1 Insufferable Balladeer
+1 Goldvein Pick
+1 Bearded Axe
+1 Dwarven Mattock
+1 Dwarven Mauler
+1 Lightning Strike
+1 Gimli of the Glittering Caves
+1 Maul of the Skyclaves
+4 Mountain
+3 Plains
+1 Wind-Scarred Crag
+
+
+07. Thorin — NIVEL 2 — 20 VIDAS — 25 CARTAS
+===========================================
+2 Dwarven Mauler
+2 Axgard Cavalry
+1 Storm-Kiln Artist
+1 Dwarven Mattock
+1 Bearded Axe
+1 Lightning Strike
+1 Gimli of the Glittering Caves
+1 Magda, the Hoardmaster
+1 Maul of the Skyclaves
+1 Darksteel Plate
+1 Outpost Siege
+1 Thorin, Company's Leader
+1 Aurelia, the Warleader
+5 Mountain
+3 Plains
+2 Wind-Scarred Crag
+
+
+07. Thorin — NIVEL 3 — 20 VIDAS — 30 CARTAS
+===========================================
+2 Gimli of the Glittering Caves
+2 Magda, the Hoardmaster
+2 Torbran, Thane of Red Fell
+2 Adaptive Automaton
+2 Maul of the Skyclaves
+2 Darksteel Plate
+1 Great Train Heist
+1 Relentless Assault
+1 Outpost Siege
+1 Chronicle of Victory
+1 Thorin, Company's Leader
+1 Aurelia, the Warleader
+6 Mountain
+4 Plains
+2 Wind-Scarred Crag
+
+
+08. Timothar — NIVEL 1 — 10 VIDAS — 20 CARTAS
+=============================================
+2 Vampire Interloper
+2 Skymarch Bloodletter
+1 Markov Patrician
+1 Vampire Champion
+1 Vampire Nighthawk
+1 Vengeful Bloodwitch
+1 Malakir Cullblade
+1 Sign in Blood
+1 Cordial Vampire
+1 Captivating Vampire
+8 Swamp
+
+
+08. Timothar — NIVEL 2 — 20 VIDAS — 25 CARTAS
+=============================================
+1 Vampire Interloper
+1 Skymarch Bloodletter
+1 Sign in Blood
+1 Vampire Nighthawk
+1 Falkenrath Noble
+1 Vengeful Bloodwitch
+1 Thirsting Bloodlord
+1 Captivating Vampire
+1 Cordial Vampire
+1 Crossway Troublemakers
+1 Evereth, Viceroy of Plunder
+1 Persist
+1 Phyrexian Arena
+1 Timothar, Baron of Bats
+1 Chronicle of Victory
+10 Swamp
+
+
+08. Timothar — NIVEL 3 — 20 VIDAS — 30 CARTAS
+=============================================
+3 Cordial Vampire
+3 Captivating Vampire
+2 Crossway Troublemakers
+2 Evereth, Viceroy of Plunder
+2 Timothar, Baron of Bats
+1 Phyrexian Arena
+1 Persist
+1 Damnation
+1 Doom Whisperer
+1 Chronicle of Victory
+1 Adaptive Automaton
+12 Swamp
+
+
+09. Vivi Ornitier — NIVEL 1 — 10 VIDAS — 20 CARTAS
+==================================================
+2 Consider
+1 Sleight of Hand
+2 Lightning Strike
+1 Unsummon
+1 Goblin Electromancer
+1 Thermo-Alchemist
+1 Third Path Iconoclast
+1 Izzet Charm
+1 Kaza, Roil Chaser
+1 Archmage Emeritus
+3 Island
+3 Mountain
+2 Swiftwater Cliffs
+
+
+09. Vivi Ornitier — NIVEL 2 — 20 VIDAS — 25 CARTAS
+==================================================
+2 Consider
+1 Sleight of Hand
+2 Lightning Strike
+1 Goblin Electromancer
+1 Third Path Iconoclast
+1 Guttersnipe
+1 Izzet Charm
+1 Archmage Emeritus
+1 Snapcaster Mage
+1 Kaza, Roil Chaser
+1 Rite of Replication
+1 Vivi Ornitier
+1 Galazeth Prismari
+4 Island
+4 Mountain
+2 Swiftwater Cliffs
+
+
+09. Vivi Ornitier — NIVEL 3 — 20 VIDAS — 30 CARTAS
+==================================================
+2 Vivi Ornitier
+1 Galazeth Prismari
+1 Kitsa, Otterball Elite
+2 Archmage Emeritus
+2 Snapcaster Mage
+1 Sea Gate Stormcaller
+2 Hell to Pay
+2 Great Train Heist
+2 Rite of Replication
+1 Outpost Siege
+1 Shadow of the Goblin
+1 Mirrormade
+5 Island
+5 Mountain
+2 Swiftwater Cliffs
+
+
+10. Beorn — NIVEL 1 — 10 VIDAS — 20 CARTAS
+==========================================
+2 Bear Cub (FDN) 552
+1 Beorn's Hospitality (HOB) 120
+1 Bosco, Just a Bear (TLE) 132
+8 Forest (LTR) 270
+1 Little Bear (HOB) 128
+1 Mother Bear (MH1) 171
+1 Ordinary Bear (HOB) 133
+1 Rampaging Yao Guai (PIP) 82
+1 Rampant Growth (TDC) 265
+1 Tail Swipe (DMU) 182
+1 Werebear (DMR) 182
+1 Wilson, Refined Grizzly (CLB) 261
+
+
+10. Beorn — NIVEL 2 — 20 VIDAS — 25 CARTAS
+==========================================
+2 Mother Bear
+1 Rampant Growth
+1 Werebear
+1 Wilson, Refined Grizzly
+1 Goreclaw, Terror of Qal Sisma
+1 Bosco, Just a Bear
+1 Cultivate
+1 Ayula, Queen Among Bears
+1 Ruxa, Patient Professor
+1 Surrak and Goreclaw
+1 Rampaging Yao Guai
+1 Descendants' Path
+1 Beorn the Fierce
+1 Doubling Season
+10 Forest
+
+
+10. Beorn — NIVEL 3 — 20 VIDAS — 30 CARTAS
+==========================================
+2 Ayula, Queen Among Bears
+3 Rampaging Yao Guai
+2 Surrak and Goreclaw
+2 Beorn the Fierce
+2 Adaptive Automaton
+1 Maskwood Nexus
+1 Descendants' Path
+1 Doubling Season
+1 Selvala, Heart of the Wilds
+1 Urza's Incubator
+1 Chronicle of Victory
+1 Scavenging Ooze
+12 Forest
+
+
+11. Ashling — NIVEL 1 — 10 VIDAS — 20 CARTAS
+============================================
+2 Smokebraider
+2 Brighthearth Banneret
+1 Scorch Spitter
+1 Generator Servant
+1 Flame-Chain Mauler
+1 Flamebraider
+1 Incandescent Soulstoke
+1 Living Lightning
+1 Thunderkin Awakener
+1 Champion of the Path
+8 Mountain
+
+
+11. Ashling — NIVEL 2 — 20 VIDAS — 25 CARTAS
+============================================
+2 Smokebraider
+1 Brighthearth Banneret
+2 Flamebraider
+1 Incandescent Soulstoke
+1 Living Lightning
+1 Scampering Scorcher
+1 Thunderkin Awakener
+1 Champion of the Path
+1 Chandra's Incinerator
+1 Outpost Siege
+1 Hell to Pay
+1 Ashling, the Limitless
+1 Chronicle of Victory
+10 Mountain
+
+
+11. Ashling — NIVEL 3 — 20 VIDAS — 30 CARTAS
+============================================
+3 Thunderkin Awakener
+3 Champion of the Path
+2 Chandra's Incinerator
+2 Living Laser
+2 Ashling, the Limitless
+1 Urza's Incubator
+2 Adaptive Automaton
+1 Outpost Siege
+1 Hell to Pay
+1 Chronicle of Victory
+12 Mountain
+
+
+12. Thranduil — NIVEL 1 — 10 VIDAS — 20 CARTAS
+==============================================
+2 Llanowar Elves
+2 Dwynen's Elite
+1 Thornweald Archer
+1 Essence Warden
+1 Dawn's Light Archer
+1 Imperious Perfect
+1 Mirkwood Pathmaker
+1 Reclamation Sage
+1 Arwen, Weaver of Hope
+1 Beast Whisperer
+8 Forest
+
+
+12. Thranduil — NIVEL 2 — 20 VIDAS — 25 CARTAS
+==============================================
+2 Llanowar Elves
+1 Dwynen's Elite
+1 Essence Warden
+1 Imperious Perfect
+1 Mirkwood Pathmaker
+1 Reclamation Sage
+1 Tireless Provisioner
+1 Arwen, Weaver of Hope
+1 Beast Whisperer
+1 Cantankerous Keepers
+1 Descendants' Path
+1 Adaptive Automaton
+1 Selvala, Heart of the Wilds
+1 Doubling Season
+10 Forest
+
+
+12. Thranduil — NIVEL 3 — 20 VIDAS — 30 CARTAS
+==============================================
+2 Arwen, Weaver of Hope
+3 Beast Whisperer
+2 Cantankerous Keepers
+2 Selvala, Heart of the Wilds
+2 Adaptive Automaton
+1 Descendants' Path
+1 Doubling Season
+1 Maskwood Nexus
+1 Urza's Incubator
+1 Chronicle of Victory
+1 Scavenging Ooze
+1 Rampaging Yao Guai
+12 Forest
+
+
+13. Bard, King of Dale — NIVEL 1 — 10 VIDAS — 20 CARTAS
+=======================================================
+2 Thraben Inspector
+2 Doomed Traveler
+1 Steadfast Sentry
+1 Patient Instructor
+1 Coppercoat Vanguard
+1 Dauntless Veteran
+1 Tidus, Blitzball Star
+1 Consider
+1 Champion of the Parish
+1 Bard's Company
+3 Plains
+3 Island
+2 Tranquil Cove
+
+
+13. Bard, King of Dale — NIVEL 2 — 20 VIDAS — 25 CARTAS
+=======================================================
+1 Thraben Inspector
+1 Doomed Traveler
+1 Consider
+2 Coppercoat Vanguard
+1 Dauntless Veteran
+1 Tidus, Blitzball Star
+1 Azorius Signet
+1 Champion of the Parish
+1 Bard's Company
+1 Precinct Captain
+1 Caretaker's Talent
+1 Felidar Retreat
+1 Bard, King of Dale
+1 Greymond, Avacyn's Stalwart
+4 Plains
+4 Island
+2 Tranquil Cove
+
+
+13. Bard, King of Dale — NIVEL 3 — 20 VIDAS — 30 CARTAS
+=======================================================
+2 Champion of the Parish
+2 Precinct Captain
+2 Bard's Company
+2 Greymond, Avacyn's Stalwart
+1 Bard, King of Dale
+1 Beregond of the Guard
+1 Gatta and Luzzu
+2 Adaptive Automaton
+1 Caretaker's Talent
+1 Felidar Retreat
+1 Dawn of Hope
+1 Chronicle of Victory
+1 Mirrormade
+6 Plains
+4 Island
+2 Tranquil Cove
+
+
+14. Krenko — NIVEL 1 — 10 VIDAS — 20 CARTAS
+===========================================
+2 Goblin Javelineer
+2 Goblin Instigator
+1 Swab Goblin
+1 Raging Redcap
+1 Dragon Fodder
+1 Goblin Warchief
+1 Beetleback Chief
+1 Volley Veteran
+1 Searslicer Goblin
+1 Goblin Chieftain
+8 Mountain
+
+
+14. Krenko — NIVEL 2 — 20 VIDAS — 25 CARTAS
+===========================================
+2 Goblin Instigator
+1 Dragon Fodder
+1 Lightning Strike
+1 Goblin Warchief
+1 Beetleback Chief
+1 Volley Veteran
+1 Impact Tremors
+1 Searslicer Goblin
+1 Goblin Chieftain
+1 Siege-Gang Commander
+1 Hell to Pay
+1 Great Train Heist
+1 Warren Instigator
+1 Chronicle of Victory
+10 Mountain
+
+
+14. Krenko — NIVEL 3 — 20 VIDAS — 30 CARTAS
+===========================================
+3 Searslicer Goblin
+3 Goblin Chieftain
+3 Siege-Gang Commander
+2 Warren Instigator
+2 Adaptive Automaton
+1 Hell to Pay
+1 Great Train Heist
+1 Outpost Siege
+1 Relentless Assault
+1 Chronicle of Victory
+12 Mountain
+
+

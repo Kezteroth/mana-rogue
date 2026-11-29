@@ -1,0 +1,112 @@
+/* Mana Rogue · Entrega 1: Cimientos, ritmo y entrada (pulido-e1.css)
+ * Animaciones 100% GPU (transform/opacity), 100% offline. */
+
+/* 1.5 Feedback inmediato al tocar (<=16ms) */
+.pressed {
+  transform: scale(0.95) !important;
+  transition: transform 60ms ease-out;
+}
+
+/* 1.3 Indicador discreto de aceleración x3 al mantener pulsado */
+#duel .ff-badge-e1 {
+  position: absolute;
+  top: 52px;
+  right: 12px;
+  z-index: 75;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(16, 20, 30, 0.86);
+  border: 1px solid rgba(255, 211, 90, 0.65);
+  color: #ffd35a;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+#duel .ff-badge-e1.on {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* 1.6 Burbuja de motivo sobre carta no jugable + sacudida .nope */
+@keyframes e1-nope-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px) rotate(-1.5deg); }
+  45% { transform: translateX(6px) rotate(1.5deg); }
+  70% { transform: translateX(-4px); }
+}
+.card.nope {
+  animation: e1-nope-shake 280ms ease-out;
+}
+#duel .card-why-bubble {
+  position: absolute;
+  z-index: 82;
+  max-width: 230px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(18, 22, 32, 0.94);
+  border: 1px solid rgba(255, 118, 102, 0.72);
+  color: #fff4ef;
+  font-size: 12px;
+  line-height: 1.3;
+  text-align: center;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+  animation: e1-bubble-in 160ms ease-out both;
+}
+@keyframes e1-bubble-in {
+  from { opacity: 0; transform: translate(-50%, -86%) scale(0.94); }
+  to { opacity: 1; transform: translate(-50%, -100%) scale(1); }
+}
+
+/* 1.8 Botón discreto de ordenar mano + vista rápida deslizante */
+#duel .hand-sort-btn {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  z-index: 38;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: rgba(14, 18, 28, 0.82);
+  border: 1px solid rgba(214, 192, 146, 0.38);
+  color: #e6d8bd;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#duel .hand-zoom-preview {
+  position: absolute;
+  left: 50%;
+  bottom: 132px;
+  z-index: 80;
+  pointer-events: none;
+  transform: translateX(-50%) scale(1);
+  animation: e1-zoom-in 110ms ease-out both;
+}
+@keyframes e1-zoom-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(10px) scale(0.92); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+}
+
+/* 1.7 Modal de confirmación ante errores caros */
+.confirm-e1-opt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+  font-size: 13px;
+  color: #c8d2e2;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card.nope,
+  #duel .card-why-bubble,
+  #duel .hand-zoom-preview {
+    animation: none !important;
+  }
+}

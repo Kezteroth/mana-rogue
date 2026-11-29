@@ -1,0 +1,686 @@
+[
+  {
+    "id": "upd022_msc_238",
+    "name": "Dragonskull Summit",
+    "type": "land",
+    "cost": "",
+    "r": 3,
+    "el": "NF",
+    "cardTypes": [
+      "land"
+    ],
+    "types": [],
+    "sub": "",
+    "tx": "This land enters tapped unless you control a Swamp or a Mountain.\n{T}: Add {B} or {R}.",
+    "faceImage": "art/cards/deck-update/msc-238.jpg",
+    "faceKind": "official",
+    "printing": {
+      "set": "MSC",
+      "number": "238"
+    },
+    "scryfallId": "d20e433a-eb62-4301-bc20-bfe27468b033",
+    "oracleId": "63398c02-6fb1-481d-9d9f-81063532fbc0",
+    "sourceUrl": "https://scryfall.com/card/msc/238/dragonskull-summit?utm_source=api",
+    "artist": "Jonas De Ro",
+    "img": "art/cards/deck-update/msc-238.jpg",
+    "tappedUnlessTypes": [
+      "Swamp",
+      "Mountain"
+    ]
+  },
+  {
+    "id": "upd022_msc_269",
+    "name": "Sulfur Falls",
+    "type": "land",
+    "cost": "",
+    "r": 3,
+    "el": "MF",
+    "cardTypes": [
+      "land"
+    ],
+    "types": [],
+    "sub": "",
+    "tx": "This land enters tapped unless you control an Island or a Mountain.\n{T}: Add {U} or {R}.",
+    "faceImage": "art/cards/deck-update/msc-269.jpg",
+    "faceKind": "official",
+    "printing": {
+      "set": "MSC",
+      "number": "269"
+    },
+    "scryfallId": "c762f475-7e58-4477-839b-b3c55434b88f",
+    "oracleId": "6a6c5e17-6465-4a1f-9d63-8a3ce2edc522",
+    "sourceUrl": "https://scryfall.com/card/msc/269/sulfur-falls?utm_source=api",
+    "artist": "Piotr Dura",
+    "img": "art/cards/deck-update/msc-269.jpg",
+    "tappedUnlessTypes": [
+      "Island",
+      "Mountain"
+    ]
+  },
+  {
+    "id": "upd022_ecc_93",
+    "name": "Descendants' Fury",
+    "type": "enchantment",
+    "cost": "3F",
+    "r": 3,
+    "el": "F",
+    "cardTypes": [
+      "enchantment"
+    ],
+    "types": [],
+    "sub": "",
+    "tx": "Whenever one or more creatures you control deal combat damage to a player, you may sacrifice one of them. If you do, reveal cards from the top of your library until you reveal a creature card that shares a creature type with the sacrificed creature. Put that card onto the battlefield and the rest on the bottom of your library in a random order.",
+    "faceImage": "art/cards/deck-update/ecc-93.jpg",
+    "faceKind": "official",
+    "printing": {
+      "set": "ECC",
+      "number": "93"
+    },
+    "scryfallId": "55af97c0-3377-4a77-8a8a-5bc894d7d678",
+    "oracleId": "97079964-7a2e-42c5-ad4a-9015c18a1e97",
+    "sourceUrl": "https://scryfall.com/card/ecc/93/descendants-fury?utm_source=api",
+    "artist": "Aldo Domínguez",
+    "img": "art/cards/deck-update/ecc-93.jpg",
+    "mech": {
+      "descendantsFury": true
+    }
+  },
+  {
+    "id": "upd022_ema_126",
+    "name": "Dragon Egg",
+    "type": "creature",
+    "cost": "2F",
+    "r": 1,
+    "el": "F",
+    "cardTypes": [
+      "creature"
+    ],
+    "types": [
+      "Dragón",
+      "Huevo"
+    ],
+    "sub": "Dragón Huevo",
+    "tx": "Defender\nWhen this creature dies, create a 2/2 red Dragon creature token with flying and \"{R}: This token gets +1/+0 until end of turn.\"",
+    "faceImage": "art/cards/deck-update/ema-126.jpg",
+    "faceKind": "official",
+    "printing": {
+      "set": "EMA",
+      "number": "126"
+    },
+    "scryfallId": "4cdad3f3-7009-4b8b-9105-263b454217c8",
+    "oracleId": "8f561498-66e7-4cbf-8cb9-e6fd4717993d",
+    "sourceUrl": "https://scryfall.com/card/ema/126/dragon-egg?utm_source=api",
+    "artist": "Jack Wang",
+    "img": "art/cards/deck-update/ema-126.jpg",
+    "p": 0,
+    "t": 2,
+    "kw": [
+      "flying",
+      "defender"
+    ],
+    "dies": [
+      {
+        "k": "mech",
+        "a": "tokens",
+        "id": "upd022_dragon",
+        "n": 1
+      }
+    ]
+  },
+  {
+    "id": "upd022_afr_139",
+    "name": "Dragon's Fire",
+    "type": "instant",
+    "cost": "1F",
+    "r": 1,
+    "el": "F",
+    "cardTypes": [
+      "instant"
+    ],
+    "types": [],
+    "sub": "",
+    "tx": "As an additional cost to cast this spell, you may reveal a Dragon card from your hand or choose a Dragon you control.\nDragon's Fire deals 3 damage to target creature or planeswalker. If you revealed a Dragon card or chose a Dragon as you cast this spell, Dragon's Fire deals damage equal to the power of that card or creature instead.",
+    "faceImage": "art/cards/deck-update/afr-139.jpg",
+    "faceKind": "official",
+    "printing": {
+      "set": "AFR",
+      "number": "139"
+    },
+    "scryfallId": "9666987a-5267-46d3-9b00-31baa92a9cbc",
+    "oracleId": "7237d607-2613-4786-96d6-55792c2e02b9",
+    "sourceUrl": "https://scryfall.com/card/afr/139/dragons-fire?utm_source=api",
+    "artist": "Campbell White",
+    "img": "art/cards/deck-update/afr-139.jpg",
+    "tg": "c",
+    "fx": [
+      {
+        "k": "mech",
+        "a": "dragonFireDamage"
+      }
+    ],
+    "mech": {
+      "dragonFire": true
+    }
+  },
+  {
+    "id": "upd022_afr_160",
+    "name": "Red Dragon",
+    "type": "creature",
+    "cost": "4FF",
+    "r": 2,
+    "el": "F",
+    "cardTypes": [
+      "creature"
+    ],
+    "types": [
+      "Dragón"
+    ],
+    "sub": "Dragón",
+    "tx": "Flying\nFire Breath — When this creature enters, it deals 4 damage to each opponent.",
+    "faceImage": "art/cards/deck-update/afr-160.jpg",
+    "faceKind": "official",
+    "printing": {
+      "set": "AFR",
+      "number": "160"
+    },
+    "scryfallId": "7cf57369-b8e2-481c-89d4-c83c617499a3",
+    "oracleId": "ff6e4346-463c-445d-8f72-11cb35dd99ee",
+    "sourceUrl": "https://scryfall.com/card/afr/160/red-dragon?utm_source=api",
+    "artist": "Andrey Kuzinskiy",
+    "img": "art/cards/deck-update/afr-160.jpg",
+    "p": 4,
+    "t": 4,
+    "kw": [
+      "flying"
+    ],
+    "etb": [
+      {
+        "k": "dmg",
+        "w": "opp",
+        "n": 4
+      }
+    ]
+  },
+  {
+    "id": "upd022_hob_109",
+    "name": "Smaug, the Great Calamity // Spew Flame",
+    "type": "creature",
+    "cost": "5FF",
+    "r": 1,
+    "el": "F",
+    "cardTypes": [
+      "creature"
+    ],
+    "types": [
+      "Dragón"
+    ],
+    "sub": "Dragón",
+    "tx": "Smaug, the Great Calamity: Flying\n\nSpew Flame: Spew Flame deals 5 damage to target creature. (Then exile this card. You may cast the creature later from exile.)",
+    "faceImage": "art/cards/deck-update/hob-109.jpg",
+    "faceKind": "official",
+    "printing": {
+      "set": "HOB",
+      "number": "109"
+    },
+    "scryfallId": "419ca9e5-8413-4378-a4ef-eda5a1024218",
+    "oracleId": "fc75cfec-e1f6-4cb5-8a3c-2f7b2c39c03f",
+    "sourceUrl": "https://scryfall.com/card/hob/109/smaug-the-great-calamity-spew-flame?utm_source=api",
+    "artist": "Chris Cold",
+    "img": "art/cards/deck-update/hob-109.jpg",
+    "legendary": true,
+    "p": 5,
+    "t": 5,
+    "kw": [
+      "flying"
+    ],
+    "mech": {
+      "adventure": {
+        "cost": "4R",
+        "label": "Spew Flame · 5 de daño a una criatura",
+        "sorcery": true,
+        "tg": "c",
+        "ops": [
+          {
+            "k": "dmg",
+            "w": "t",
+            "n": 5
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "upd022_tdm_124",
+    "name": "Stormshriek Feral // Flush Out",
+    "type": "creature",
+    "cost": "4F",
+    "r": 1,
+    "el": "F",
+    "cardTypes": [
+      "creature"
+    ],
+    "types": [
+      "Dragón"
+    ],
+    "sub": "Dragón",
+    "tx": "Stormshriek Feral: Flying, haste\n{1}{R}: This creature gets +1/+0 until end of turn.\n\nFlush Out: Discard a card. If you do, draw two cards. (Then shuffle this card into its owner's library.)",
+    "faceImage": "art/cards/deck-update/tdm-124.jpg",
+    "faceKind": "official",
+    "printing": {
+      "set": "TDM",
+      "number": "124"
+    },
+    "scryfallId": "0ec92c44-7cf0-48a5-a3ca-bc633496d887",
+    "oracleId": "e24916ff-7566-4f27-8e31-732311a4a88c",
+    "sourceUrl": "https://scryfall.com/card/tdm/124/stormshriek-feral-flush-out?utm_source=api",
+    "artist": "Joshua Raphael",
+    "img": "art/cards/deck-update/tdm-124.jpg",
+    "p": 3,
+    "t": 3,
+    "kw": [
+      "flying",
+      "haste"
+    ],
+    "mech": {
+      "omen": true,
+      "adventure": {
+        "cost": "1R",
+        "label": "Flush Out · descarta una, roba dos y baraja",
+        "ops": [
+          {
+            "k": "mech",
+            "a": "flushOut"
+          }
+        ]
+      },
+      "abilities": [
+        {
+          "label": "1R: +1/+0 hasta el final del turno",
+          "cost": "1R",
+          "ops": [
+            {
+              "k": "pump",
+              "w": "self",
+              "p": 1,
+              "t": 0
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "upd022_hob_93",
+    "name": "Desolation of Smaug",
+    "type": "sorcery",
+    "cost": "2FF",
+    "r": 3,
+    "el": "F",
+    "cardTypes": [
+      "sorcery"
+    ],
+    "types": [],
+    "sub": "",
+    "tx": "Desolation of Smaug deals 3 damage to each non-Dragon creature.\nAdd four mana in any combination of colors. Spend this mana only to cast Dragon spells.",
+    "faceImage": "art/cards/deck-update/hob-93.jpg",
+    "faceKind": "official",
+    "printing": {
+      "set": "HOB",
+      "number": "93"
+    },
+    "scryfallId": "2462358b-52c8-49b2-8d97-d65a9188f8f7",
+    "oracleId": "c9634afc-4a5b-4cf6-b63d-0ff9909dd5a7",
+    "sourceUrl": "https://scryfall.com/card/hob/93/desolation-of-smaug?utm_source=api",
+    "artist": "Irvin Rodriguez",
+    "img": "art/cards/deck-update/hob-93.jpg",
+    "fx": [
+      {
+        "k": "mech",
+        "a": "dmgEach",
+        "n": 3,
+        "f": {
+          "notSub": "Dragón"
+        }
+      },
+      {
+        "k": "mech",
+        "a": "dragonMana"
+      }
+    ]
+  },
+  {
+    "id": "upd022_clb_207",
+    "name": "Wrathful Red Dragon",
+    "type": "creature",
+    "cost": "3FF",
+    "r": 3,
+    "el": "F",
+    "cardTypes": [
+      "creature"
+    ],
+    "types": [
+      "Dragón"
+    ],
+    "sub": "Dragón",
+    "tx": "Flying\nWhenever a Dragon you control is dealt damage, it deals that much damage to any target that isn't a Dragon.",
+    "faceImage": "art/cards/deck-update/clb-207.jpg",
+    "faceKind": "official",
+    "printing": {
+      "set": "CLB",
+      "number": "207"
+    },
+    "scryfallId": "acd207de-eec3-4d82-b8b9-b1e60a7bad12",
+    "oracleId": "17c2a962-994a-49f1-8c4e-ebcc43c3c92a",
+    "sourceUrl": "https://scryfall.com/card/clb/207/wrathful-red-dragon?utm_source=api",
+    "artist": "Dan Murayama Scott",
+    "img": "art/cards/deck-update/clb-207.jpg",
+    "p": 5,
+    "t": 5,
+    "kw": [
+      "flying"
+    ],
+    "mech": {
+      "wrathfulDragon": true
+    }
+  },
+  {
+    "id": "upd022_mar_71",
+    "name": "Fury of the Horde",
+    "type": "sorcery",
+    "cost": "5FF",
+    "r": 3,
+    "el": "F",
+    "cardTypes": [
+      "sorcery"
+    ],
+    "types": [],
+    "sub": "",
+    "tx": "You may exile two red cards from your hand rather than pay this spell's mana cost.\nUntap all creatures that attacked this turn. After this main phase, there is an additional combat phase followed by an additional main phase.",
+    "faceImage": "art/cards/deck-update/mar-71.jpg",
+    "faceKind": "official",
+    "printing": {
+      "set": "MAR",
+      "number": "71"
+    },
+    "scryfallId": "5eaaca68-47e1-49f8-bf2e-c0eaad721e86",
+    "oracleId": "c90e2db7-6973-4243-9645-265fd3bc8546",
+    "sourceUrl": "https://scryfall.com/card/mar/71/fury-of-the-horde?utm_source=api",
+    "artist": "Leinil Francis Yu",
+    "img": "art/cards/deck-update/mar-71.jpg",
+    "mythic": true,
+    "mech": {
+      "exileTwoRed": true
+    },
+    "fx": [
+      {
+        "k": "mech",
+        "a": "untapAll",
+        "which": "attacked"
+      },
+      {
+        "k": "mech",
+        "a": "extraCombat",
+        "afterMain": true
+      }
+    ]
+  },
+  {
+    "id": "upd022_tdc_214",
+    "name": "Gadrak, the Crown-Scourge",
+    "type": "creature",
+    "cost": "2F",
+    "r": 3,
+    "el": "F",
+    "cardTypes": [
+      "creature"
+    ],
+    "types": [
+      "Dragón"
+    ],
+    "sub": "Dragón",
+    "tx": "Flying\nGadrak can't attack unless you control four or more artifacts.\nAt the beginning of your end step, create a Treasure token for each nontoken creature that died this turn. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+    "faceImage": "art/cards/deck-update/tdc-214.jpg",
+    "faceKind": "official",
+    "printing": {
+      "set": "TDC",
+      "number": "214"
+    },
+    "scryfallId": "249bf4b2-9239-4303-9c5d-81d06f6b7fb1",
+    "oracleId": "42d7ec93-0943-43e2-9b65-b7edc3349410",
+    "sourceUrl": "https://scryfall.com/card/tdc/214/gadrak-the-crown-scourge?utm_source=api",
+    "artist": "Daarken",
+    "img": "art/cards/deck-update/tdc-214.jpg",
+    "legendary": true,
+    "p": 5,
+    "t": 4,
+    "kw": [
+      "flying"
+    ],
+    "mech": {
+      "fourArtifactsAttack": true,
+      "on": [
+        {
+          "when": "yourEnd",
+          "ops": [
+            {
+              "k": "mech",
+              "a": "gadrakTreasures"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "upd022_eoe_148",
+    "name": "Nova Hellkite",
+    "type": "creature",
+    "cost": "3FF",
+    "r": 3,
+    "el": "F",
+    "cardTypes": [
+      "creature"
+    ],
+    "types": [
+      "Dragón"
+    ],
+    "sub": "Dragón",
+    "tx": "Flying, haste\nWhen this creature enters, it deals 1 damage to target creature an opponent controls.\nWarp {2}{R} (You may cast this card from your hand for its warp cost. Exile this creature at the beginning of the next end step, then you may cast it from exile on a later turn.)",
+    "faceImage": "art/cards/deck-update/eoe-148.jpg",
+    "faceKind": "official",
+    "printing": {
+      "set": "EOE",
+      "number": "148"
+    },
+    "scryfallId": "424af0d0-398c-4d78-9ad5-2171bf1bcbd1",
+    "oracleId": "9635d79e-62ec-4d80-ae37-2793489cc13b",
+    "sourceUrl": "https://scryfall.com/card/eoe/148/nova-hellkite?utm_source=api",
+    "artist": "Raymond Swanland",
+    "img": "art/cards/deck-update/eoe-148.jpg",
+    "p": 4,
+    "t": 5,
+    "kw": [
+      "flying",
+      "haste"
+    ],
+    "mech": {
+      "warp": "2R",
+      "on": [
+        {
+          "when": "enter",
+          "ops": [
+            {
+              "k": "mech",
+              "a": "target",
+              "tg": "opp",
+              "then": [
+                {
+                  "k": "dmg",
+                  "w": "t",
+                  "n": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "upd022_dmr_139",
+    "name": "Sneak Attack",
+    "type": "enchantment",
+    "cost": "3F",
+    "r": 3,
+    "el": "F",
+    "cardTypes": [
+      "enchantment"
+    ],
+    "types": [],
+    "sub": "",
+    "tx": "{R}: You may put a creature card from your hand onto the battlefield. That creature gains haste. Sacrifice the creature at the beginning of the next end step.",
+    "faceImage": "art/cards/deck-update/dmr-139.jpg",
+    "faceKind": "official",
+    "printing": {
+      "set": "DMR",
+      "number": "139"
+    },
+    "scryfallId": "a45b4ca9-4355-4690-84c3-a7d44c367dbf",
+    "oracleId": "e7aee670-e6ac-4b3a-b3d1-7b7013db8f3d",
+    "sourceUrl": "https://scryfall.com/card/dmr/139/sneak-attack?utm_source=api",
+    "artist": "Jerry Tiritilli",
+    "img": "art/cards/deck-update/dmr-139.jpg",
+    "mythic": true,
+    "mech": {
+      "abilities": [
+        {
+          "label": "R: poner una criatura con prisa hasta el paso final",
+          "cost": "R",
+          "ops": [
+            {
+              "k": "mech",
+              "a": "sneakCreature"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "upd022_soa_48",
+    "name": "Subterranean Tremors",
+    "type": "sorcery",
+    "cost": "F",
+    "r": 3,
+    "el": "F",
+    "cardTypes": [
+      "sorcery"
+    ],
+    "types": [],
+    "sub": "",
+    "tx": "Subterranean Tremors deals X damage to each creature without flying. If X is 4 or more, destroy all artifacts. If X is 8 or more, create an 8/8 red Lizard creature token.",
+    "faceImage": "art/cards/deck-update/soa-48.jpg",
+    "faceKind": "official",
+    "printing": {
+      "set": "SOA",
+      "number": "48"
+    },
+    "scryfallId": "02a20564-90af-4dbd-bf5c-debc49e4f391",
+    "oracleId": "f0881756-de74-43b1-a9fe-c2fde93faf5a",
+    "sourceUrl": "https://scryfall.com/card/soa/48/subterranean-tremors?utm_source=api",
+    "artist": "Zuzanna Wużyk",
+    "img": "art/cards/deck-update/soa-48.jpg",
+    "mythic": true,
+    "mech": {
+      "x": {
+        "counters": false
+      }
+    },
+    "fx": [
+      {
+        "k": "mech",
+        "a": "tremors"
+      }
+    ]
+  },
+  {
+    "id": "upd022_dragon",
+    "name": "Dragon",
+    "type": "creature",
+    "cost": "",
+    "r": 0,
+    "el": "F",
+    "cardTypes": [
+      "creature"
+    ],
+    "types": [
+      "Dragón"
+    ],
+    "sub": "Dragón",
+    "tx": "Flying\n{R}: This creature gets +1/+0 until end of turn.",
+    "faceImage": "art/cards/deck-update/token-ema-126.jpg",
+    "faceKind": "official",
+    "printing": {
+      "set": "TEMA",
+      "number": "8"
+    },
+    "scryfallId": "49d37f45-e5ad-48e2-b6d4-9f39b1643f3a",
+    "oracleId": "ec6df381-5ea7-4c68-8416-093b107f0784",
+    "sourceUrl": "https://scryfall.com/card/tema/8/dragon?utm_source=api",
+    "artist": "Jack Wang",
+    "img": "art/cards/deck-update/token-ema-126.jpg",
+    "p": 2,
+    "t": 2,
+    "kw": [
+      "flying"
+    ],
+    "token": true,
+    "mech": {
+      "abilities": [
+        {
+          "label": "R: +1/+0 hasta el final del turno",
+          "cost": "R",
+          "ops": [
+            {
+              "k": "pump",
+              "w": "self",
+              "p": 1,
+              "t": 0
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "upd022_lizard",
+    "name": "Lizard",
+    "type": "creature",
+    "cost": "",
+    "r": 0,
+    "el": "F",
+    "cardTypes": [
+      "creature"
+    ],
+    "types": [
+      "Lagarto"
+    ],
+    "sub": "Lagarto",
+    "tx": "Lizard: ",
+    "faceImage": "art/cards/deck-update/token-soa-48.jpg",
+    "faceKind": "official",
+    "printing": {
+      "set": "TCN2",
+      "number": "9"
+    },
+    "scryfallId": "70345006-5cde-44f8-ab66-9d8163d4c4f6",
+    "oracleId": "49db8af8-de3b-4503-acc6-04cac2f87a2e",
+    "sourceUrl": "https://scryfall.com/card/tcn2/9/lizard?utm_source=api",
+    "artist": "Filip Burburan",
+    "img": "art/cards/deck-update/token-soa-48.jpg",
+    "p": 8,
+    "t": 8,
+    "kw": [],
+    "token": true
+  }
+]

@@ -1,0 +1,1438 @@
+{
+  "target": {
+    "v": 2,
+    "seed": 1128212669,
+    "n": 85,
+    "turn": 1,
+    "first": 0,
+    "active": 0,
+    "phase": "main2",
+    "step": null,
+    "winner": null,
+    "why": "",
+    "players": [
+      {
+        "glyph": "",
+        "img": "",
+        "ai": false,
+        "life": 20,
+        "life0": 20,
+        "handSize": 5,
+        "commander": null,
+        "relics": [],
+        "lib": [
+          {
+            "uid": 24,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 9,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 35,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 29,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 13,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 6,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 19,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 26,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 28,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 38,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 17,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 40,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 16,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 5,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 20,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 14,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 10,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 2,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 34,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 36,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 30,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 33,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 39,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 7,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 22,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 1,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 27,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 32,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 18,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 8,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 37,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 12,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 25,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 3,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 4,
+            "id": "mtg_swamp"
+          }
+        ],
+        "hand": [
+          {
+            "uid": 84,
+            "id": "c1_093"
+          }
+        ],
+        "grave": [],
+        "field": [
+          {
+            "uid": 81,
+            "id": "c1_079",
+            "pl": 0,
+            "tapped": false,
+            "sick": true,
+            "counters": 0,
+            "damage": 0,
+            "tp": 0,
+            "tt": 0,
+            "tkw": [],
+            "token": false,
+            "stun": 0,
+            "instance": 1,
+            "owner": 0,
+            "enteredTurn": 1,
+            "b1EntryTurn": 1
+          }
+        ],
+        "exile": [],
+        "landPlayed": false,
+        "manaPool": {}
+      },
+      {
+        "glyph": "",
+        "img": "",
+        "ai": true,
+        "life": 20,
+        "life0": 20,
+        "handSize": 5,
+        "commander": null,
+        "relics": [],
+        "lib": [
+          {
+            "uid": 74,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 59,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 57,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 78,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 62,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 56,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 43,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 50,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 54,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 49,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 69,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 79,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 44,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 68,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 42,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 73,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 48,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 58,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 72,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 55,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 41,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 80,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 66,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 60,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 45,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 65,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 53,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 47,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 71,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 52,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 64,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 70,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 77,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 75,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 61,
+            "id": "mtg_island"
+          }
+        ],
+        "hand": [
+          {
+            "uid": 51,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 67,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 76,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 46,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 63,
+            "id": "mtg_island"
+          }
+        ],
+        "grave": [
+          {
+            "uid": 82,
+            "id": "c1_002",
+            "owner": 1
+          }
+        ],
+        "field": [
+          {
+            "uid": 83,
+            "id": "c1t_villain",
+            "pl": 1,
+            "tapped": false,
+            "sick": true,
+            "counters": 0,
+            "damage": 0,
+            "tp": 0,
+            "tt": 0,
+            "tkw": [],
+            "token": true,
+            "stun": 0,
+            "instance": 3,
+            "owner": 1,
+            "enteredTurn": 1,
+            "chooseEtb": true,
+            "b1EntryTurn": 1
+          }
+        ],
+        "exile": [],
+        "landPlayed": false,
+        "manaPool": {}
+      }
+    ],
+    "attackers": [],
+    "blocks": {},
+    "blocked": {},
+    "pending": {
+      "type": "choice",
+      "pl": 0,
+      "title": "Scorpion, Seething Striker · objetivo",
+      "text": "Elige un objetivo.",
+      "action": {
+        "kind": "b2_target",
+        "c": {
+          "pl": 0,
+          "src": {
+            "uid": 81,
+            "id": "c1_079",
+            "instance": 1
+          },
+          "targets": [],
+          "x": 0,
+          "it": null,
+          "kicked": false
+        },
+        "o": {
+          "k": "mech",
+          "a": "target",
+          "tg": "own",
+          "then": [
+            {
+              "k": "mech",
+              "a": "connive",
+              "w": "t"
+            }
+          ],
+          "beneficial": true,
+          "if": "creatureDiedTurn"
+        },
+        "picked": []
+      },
+      "choices": [
+        {
+          "label": "Scorpion, Seething Striker",
+          "id": "c1_079",
+          "value": 81,
+          "score": 23
+        }
+      ]
+    },
+    "resume": null,
+    "log": [
+      "— Turno 1 · Tú —",
+      "Agents of HYDRA muere."
+    ],
+    "mull": [
+      0,
+      0
+    ],
+    "tally": [
+      {
+        "kill": 1
+      },
+      {
+        "token": 1
+      }
+    ],
+    "queue": [],
+    "avExtraCombats": 0,
+    "b1Graves": [
+      [],
+      [
+        82
+      ]
+    ],
+    "avGraveSnap": null,
+    "avSuspend": 1,
+    "avUpkeep": 1,
+    "avFirstMain": 1,
+    "instanceSeq": 3,
+    "b2Died": {
+      "1": true
+    },
+    "b2LeftTurn": {
+      "1": 1
+    },
+    "avDeaths": {
+      "1": 1
+    },
+    "b2EndPending": 0
+  },
+  "discard": {
+    "v": 2,
+    "seed": 1128212669,
+    "n": 85,
+    "turn": 1,
+    "first": 0,
+    "active": 0,
+    "phase": "main2",
+    "step": null,
+    "winner": null,
+    "why": "",
+    "players": [
+      {
+        "glyph": "",
+        "img": "",
+        "ai": false,
+        "life": 20,
+        "life0": 20,
+        "handSize": 5,
+        "commander": null,
+        "relics": [],
+        "lib": [
+          {
+            "uid": 9,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 35,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 29,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 13,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 6,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 19,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 26,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 28,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 38,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 17,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 40,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 16,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 5,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 20,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 14,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 10,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 2,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 34,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 36,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 30,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 33,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 39,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 7,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 22,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 1,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 27,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 32,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 18,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 8,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 37,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 12,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 25,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 3,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 4,
+            "id": "mtg_swamp"
+          }
+        ],
+        "hand": [
+          {
+            "uid": 84,
+            "id": "c1_093"
+          },
+          {
+            "uid": 24,
+            "id": "mtg_swamp"
+          }
+        ],
+        "grave": [],
+        "field": [
+          {
+            "uid": 81,
+            "id": "c1_079",
+            "pl": 0,
+            "tapped": false,
+            "sick": true,
+            "counters": 0,
+            "damage": 0,
+            "tp": 0,
+            "tt": 0,
+            "tkw": [],
+            "token": false,
+            "stun": 0,
+            "instance": 1,
+            "owner": 0,
+            "enteredTurn": 1,
+            "b1EntryTurn": 1
+          }
+        ],
+        "exile": [],
+        "landPlayed": false,
+        "manaPool": {}
+      },
+      {
+        "glyph": "",
+        "img": "",
+        "ai": true,
+        "life": 20,
+        "life0": 20,
+        "handSize": 5,
+        "commander": null,
+        "relics": [],
+        "lib": [
+          {
+            "uid": 74,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 59,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 57,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 78,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 62,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 56,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 43,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 50,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 54,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 49,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 69,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 79,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 44,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 68,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 42,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 73,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 48,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 58,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 72,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 55,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 41,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 80,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 66,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 60,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 45,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 65,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 53,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 47,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 71,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 52,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 64,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 70,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 77,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 75,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 61,
+            "id": "mtg_island"
+          }
+        ],
+        "hand": [
+          {
+            "uid": 51,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 67,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 76,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 46,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 63,
+            "id": "mtg_island"
+          }
+        ],
+        "grave": [
+          {
+            "uid": 82,
+            "id": "c1_002",
+            "owner": 1
+          }
+        ],
+        "field": [
+          {
+            "uid": 83,
+            "id": "c1t_villain",
+            "pl": 1,
+            "tapped": false,
+            "sick": true,
+            "counters": 0,
+            "damage": 0,
+            "tp": 0,
+            "tt": 0,
+            "tkw": [],
+            "token": true,
+            "stun": 0,
+            "instance": 3,
+            "owner": 1,
+            "enteredTurn": 1,
+            "chooseEtb": true,
+            "b1EntryTurn": 1
+          }
+        ],
+        "exile": [],
+        "landPlayed": false,
+        "manaPool": {}
+      }
+    ],
+    "attackers": [],
+    "blocks": {},
+    "blocked": {},
+    "pending": {
+      "type": "choice",
+      "pl": 0,
+      "title": "Scorpion, Seething Striker confabula",
+      "text": "Descarta una carta. Si no es tierra, recibe un contador +1/+1.",
+      "action": {
+        "kind": "av_connive",
+        "uid": 81
+      },
+      "choices": [
+        {
+          "label": "Descartar Ultimate Green Goblin",
+          "id": "c1_093",
+          "value": 84,
+          "score": -1
+        },
+        {
+          "label": "Descartar Swamp",
+          "id": "mtg_swamp",
+          "value": 24,
+          "score": 0
+        }
+      ]
+    },
+    "resume": null,
+    "log": [
+      "— Turno 1 · Tú —",
+      "Agents of HYDRA muere."
+    ],
+    "mull": [
+      0,
+      0
+    ],
+    "tally": [
+      {
+        "kill": 1
+      },
+      {
+        "token": 1
+      }
+    ],
+    "queue": [],
+    "avExtraCombats": 0,
+    "b1Graves": [
+      [],
+      [
+        82
+      ]
+    ],
+    "avGraveSnap": null,
+    "avSuspend": 1,
+    "avUpkeep": 1,
+    "avFirstMain": 1,
+    "instanceSeq": 3,
+    "b2Died": {
+      "1": true
+    },
+    "b2LeftTurn": {
+      "1": 1
+    },
+    "avDeaths": {
+      "1": 1
+    },
+    "b2EndPending": 0,
+    "avFirstDraw": {
+      "m0:1": true
+    },
+    "b2Draws": {
+      "0:1": 1
+    },
+    "avDraws": {
+      "0:1": 1
+    }
+  },
+  "completed": {
+    "v": 2,
+    "seed": 1128212669,
+    "n": 85,
+    "turn": 1,
+    "first": 0,
+    "active": 0,
+    "phase": "main2",
+    "step": null,
+    "winner": null,
+    "why": "",
+    "players": [
+      {
+        "glyph": "",
+        "img": "",
+        "ai": false,
+        "life": 20,
+        "life0": 20,
+        "handSize": 5,
+        "commander": null,
+        "relics": [],
+        "lib": [
+          {
+            "uid": 9,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 35,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 29,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 13,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 6,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 19,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 26,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 28,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 38,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 17,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 40,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 16,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 5,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 20,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 14,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 10,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 2,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 34,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 36,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 30,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 33,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 39,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 7,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 22,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 1,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 27,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 32,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 18,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 8,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 37,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 12,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 25,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 3,
+            "id": "mtg_swamp"
+          },
+          {
+            "uid": 4,
+            "id": "mtg_swamp"
+          }
+        ],
+        "hand": [
+          {
+            "uid": 24,
+            "id": "mtg_swamp"
+          }
+        ],
+        "grave": [
+          {
+            "uid": 84,
+            "id": "c1_093"
+          }
+        ],
+        "field": [
+          {
+            "uid": 81,
+            "id": "c1_079",
+            "pl": 0,
+            "tapped": false,
+            "sick": true,
+            "counters": 1,
+            "damage": 0,
+            "tp": 0,
+            "tt": 0,
+            "tkw": [],
+            "token": false,
+            "stun": 0,
+            "instance": 1,
+            "owner": 0,
+            "enteredTurn": 1,
+            "b1EntryTurn": 1
+          }
+        ],
+        "exile": [],
+        "landPlayed": false,
+        "manaPool": {},
+        "gravePermissions": {
+          "84": {
+            "turn": 1,
+            "flashback": false,
+            "cost": "2[NF]",
+            "land": false
+          }
+        }
+      },
+      {
+        "glyph": "",
+        "img": "",
+        "ai": true,
+        "life": 20,
+        "life0": 20,
+        "handSize": 5,
+        "commander": null,
+        "relics": [],
+        "lib": [
+          {
+            "uid": 74,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 59,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 57,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 78,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 62,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 56,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 43,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 50,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 54,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 49,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 69,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 79,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 44,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 68,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 42,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 73,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 48,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 58,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 72,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 55,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 41,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 80,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 66,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 60,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 45,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 65,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 53,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 47,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 71,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 52,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 64,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 70,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 77,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 75,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 61,
+            "id": "mtg_island"
+          }
+        ],
+        "hand": [
+          {
+            "uid": 51,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 67,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 76,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 46,
+            "id": "mtg_island"
+          },
+          {
+            "uid": 63,
+            "id": "mtg_island"
+          }
+        ],
+        "grave": [
+          {
+            "uid": 82,
+            "id": "c1_002",
+            "owner": 1
+          }
+        ],
+        "field": [
+          {
+            "uid": 83,
+            "id": "c1t_villain",
+            "pl": 1,
+            "tapped": false,
+            "sick": true,
+            "counters": 0,
+            "damage": 0,
+            "tp": 0,
+            "tt": 0,
+            "tkw": [],
+            "token": true,
+            "stun": 0,
+            "instance": 3,
+            "owner": 1,
+            "enteredTurn": 1,
+            "chooseEtb": true,
+            "b1EntryTurn": 1
+          }
+        ],
+        "exile": [],
+        "landPlayed": false,
+        "manaPool": {}
+      }
+    ],
+    "attackers": [],
+    "blocks": {},
+    "blocked": {},
+    "pending": null,
+    "resume": null,
+    "log": [
+      "— Turno 1 · Tú —",
+      "Agents of HYDRA muere."
+    ],
+    "mull": [
+      0,
+      0
+    ],
+    "tally": [
+      {
+        "kill": 1,
+        "ctr": 1
+      },
+      {
+        "token": 1
+      }
+    ],
+    "queue": [],
+    "avExtraCombats": 0,
+    "b1Graves": [
+      [
+        84
+      ],
+      [
+        82
+      ]
+    ],
+    "avGraveSnap": null,
+    "avSuspend": 1,
+    "avUpkeep": 1,
+    "avFirstMain": 1,
+    "instanceSeq": 3,
+    "b2Died": {
+      "1": true
+    },
+    "b2LeftTurn": {
+      "1": 1
+    },
+    "avDeaths": {
+      "1": 1
+    },
+    "b2EndPending": 0,
+    "avFirstDraw": {
+      "m0:1": true
+    },
+    "b2Draws": {
+      "0:1": 1
+    },
+    "avDraws": {
+      "0:1": 1
+    },
+    "avDiscUids": {
+      "0:1": [
+        84
+      ]
+    }
+  }
+}

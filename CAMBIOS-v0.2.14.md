@@ -1,0 +1,13 @@
+# Cambios 0.2.14
+
+- **Catálogo nuevo de 25 reliquias, únicas a la venta en la tienda** (`relic25_001`…`relic25_025`, 7 comunes, 10 poco comunes, 4 raras, 4 míticas; precio = multiplicador × 130 redondeado a 5). Se retiraron **todas** las reliquias anteriores: tiendas, tesoros, recompensas, personajes (incluidas la de Dinosaurios de Pantlaza, la de Zombis de Grimgrin y «Ejército de villanos» del Dr Doom), jefes y élites. Ningún personaje recibe reliquia automáticamente.
+- **001–015**: conceden una carta auxiliar (`relic25_card_001`…`015`) al empezar cada combate: 10 en el campo (sin lanzarse; luego se resuelven sus disparos de entrada) y 5 en la mano (tras los mulligans). Una vez por combate; guardar y cargar no la repite; nunca entran al mazo ni a la colección. Imágenes provisionales en `assets/art/cards/relic25/`.
+- **016–023**: mejoras continuas por color, incoloro y valor de maná (≤3 +2/+2, ≥4 +3/+3), acumulables.
+- **024 Personaje garantizado**: sobre de personaje en la tienda inicial, en cada reroll y al obtenerla con la tienda abierta, a su precio normal. No se ofrece si no hay sobres de personaje.
+- **025 Dos por uno**: cada carta suelta comprada da otra carta aleatoria del mismo conjunto; se muestra al comprar, no se repite al recargar y no la disparan sobres ni reliquias.
+- **Partidas guardadas**: se quitan solo las reliquias retiradas (inventario, tienda, recompensas, mapa y duelos en curso) y se recalculan los alientos máximos; se conservan monedas, mazo, colección y progreso.
+- **Interfaz**: rareza en tienda y recompensas; el detalle de una reliquia muestra la carta que concede (código, coste, tipo, zona y texto).
+- **Motor**: duplicar fuerza/resistencia por combate, cargas que roban 1, 2, 3…, ganar al robar con la biblioteca vacía, exiliar con ganancia de vida, Aura que reanima de cualquier cementerio, fichas reemplazadas por Ángeles 4/4, vigilancia de cementerios, objetivo «carta de criatura en cualquier cementerio».
+- **Correcciones**: declarar atacantes directamente (IA) ya dispara «al comienzo del combate»; una tierra con varias opciones de maná (p. ej. «C, o N/F con daño») cuenta como una sola fuente (antes la IA podía intentar girarla dos veces); los disparos «cuando muere otra criatura» ven las muertes simultáneas de su propia fuente.
+- Pruebas: `tests/test_reliquias.cjs` (20: las 8 comprobaciones del documento, 80 duelos IA con reliquias y la opción futura de reliquias de personaje). Las pruebas antiguas que usaban reliquias como atajo usan fichas solo de prueba (`tests/fixtures-reliquias.cjs`).
+- Android 0.2.14, versionCode 16, mismo paquete y firma. Sin prueba en Android físico.

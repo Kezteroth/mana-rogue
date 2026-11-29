@@ -1,0 +1,137 @@
+[
+  {
+    "id": "ironman",
+    "tier": 1,
+    "winner": 0,
+    "turn": 11,
+    "why": "Las vidas del rival llegaron a 0.",
+    "log": [
+      "Tú lanza Riddlesmith.",
+      "Tú ataca con 4 criaturas.",
+      "Pantlaza bloquea 2 atacantes.",
+      "Etherium Sculptor muere.",
+      "Ixalli's Lorekeeper muere.",
+      "Victoria. Las vidas del rival llegaron a 0."
+    ]
+  },
+  {
+    "id": "ironman",
+    "tier": 2,
+    "winner": 0,
+    "turn": 15,
+    "why": "Las vidas del rival llegaron a 0.",
+    "log": [
+      "Tú lanza Brudiclad, Telchor Engineer.",
+      "Tú activa Emry, Lurker of the Loch.",
+      "Tú ataca con 4 criaturas.",
+      "Pantlaza bloquea 1 atacante.",
+      "Foundry Inspector muere.",
+      "Victoria. Las vidas del rival llegaron a 0."
+    ]
+  },
+  {
+    "id": "ironman",
+    "tier": 3,
+    "winner": 0,
+    "turn": 18,
+    "why": "La biblioteca rival se agotó.",
+    "log": [
+      "Pantlaza lanza Topiary Stomper.",
+      "Pantlaza lanza Urza's Incubator.",
+      "Pantlaza ataca con 3 criaturas.",
+      "Tú bloquea 1 atacante.",
+      "Curious Altisaur muere.",
+      "Victoria. La biblioteca rival se agotó."
+    ]
+  },
+  {
+    "id": "ultron",
+    "tier": 1,
+    "winner": 1,
+    "turn": 9,
+    "why": "Las vidas del rival llegaron a 0.",
+    "log": [
+      "Arahbo lanza Ajani's Pridemate.",
+      "Arahbo ataca con 5 criaturas.",
+      "Tú bloquea 1 atacante.",
+      "Foundry Inspector muere.",
+      "Prideful Parent muere.",
+      "Derrota. Las vidas del rival llegaron a 0."
+    ]
+  },
+  {
+    "id": "ultron",
+    "tier": 2,
+    "winner": 1,
+    "turn": 11,
+    "why": "Las vidas del rival llegaron a 0.",
+    "log": [
+      "Arahbo lanza Arahbo, the First Fang.",
+      "Arahbo ataca con 10 criaturas.",
+      "Tú bloquea 2 atacantes.",
+      "Optimization Annex muere.",
+      "Chrome Dome muere.",
+      "Derrota. Las vidas del rival llegaron a 0."
+    ]
+  },
+  {
+    "id": "ultron",
+    "tier": 3,
+    "winner": 1,
+    "turn": 15,
+    "why": "Las vidas del rival llegaron a 0.",
+    "log": [
+      "Arahbo no bloquea.",
+      "— Turno 15 · Arahbo —",
+      "Arahbo lanza Ajani's Pridemate.",
+      "Arahbo ataca con 8 criaturas.",
+      "Tú bloquea 4 atacantes.",
+      "Derrota. Las vidas del rival llegaron a 0."
+    ]
+  },
+  {
+    "id": "davinci",
+    "tier": 1,
+    "winner": 0,
+    "turn": 11,
+    "why": "Las vidas del rival llegaron a 0.",
+    "log": [
+      "Tú ataca con 5 criaturas.",
+      "Grimgrin bloquea 2 atacantes.",
+      "Etherium Sculptor muere.",
+      "Foundry Inspector muere.",
+      "Shambling Ghast muere.",
+      "Victoria. Las vidas del rival llegaron a 0."
+    ]
+  },
+  {
+    "id": "davinci",
+    "tier": 2,
+    "winner": 1,
+    "turn": 16,
+    "why": "Las vidas del rival llegaron a 0.",
+    "log": [
+      "— Turno 16 · Grimgrin —",
+      "Grimgrin lanza Grimgrin, Corpse-Born.",
+      "Grimgrin, Corpse-Born muere.",
+      "Grimgrin ataca con 4 criaturas.",
+      "Tú no bloquea.",
+      "Derrota. Las vidas del rival llegaron a 0."
+    ]
+  },
+  {
+    "id": "davinci",
+    "tier": 3,
+    "winner": 1,
+    "turn": 12,
+    "why": "Las vidas del rival llegaron a 0.",
+    "log": [
+      "Grimgrin ataca con 3 criaturas.",
+      "Tú bloquea 2 atacantes.",
+      "Leonardo da Vinci muere.",
+      "Ultron, Artificial Malevolence muere.",
+      "Midnight Reaper muere.",
+      "Derrota. Las vidas del rival llegaron a 0."
+    ]
+  }
+]

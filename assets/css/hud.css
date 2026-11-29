@@ -1,0 +1,230 @@
+/* Mana Rogue — HUD y animaciones de lectura del duelo (v0.2.62). Acompaña a js/ui-hud.js.
+ * Todo funciona solo con CSS; las clases .hud-art-* (en <html>) activan el arte opcional de art/hud/. */
+
+/* ───────── contador de vida que rueda ───────── */
+#duel .life.hud-life-down { animation: hudLifeDown .5s ease-out; }
+#duel .life.hud-life-down b { color: #ffb0a2; }
+#duel .life.hud-life-up { animation: hudLifeUp .6s ease-out; }
+#duel .life.hud-life-up b { color: #c9ffd9; }
+@keyframes hudLifeDown {
+  0% { transform: none; filter: none; }
+  20% { transform: translate(-3px, 1px) scale(1.12); filter: brightness(1.8) drop-shadow(0 0 8px #ff3b2a); }
+  45% { transform: translate(3px, -1px) scale(1.04); }
+  100% { transform: none; filter: none; }
+}
+@keyframes hudLifeUp {
+  30% { transform: scale(1.14); filter: brightness(1.5) drop-shadow(0 0 10px #5dffa0); }
+}
+
+/* ───────── previsión de daño y aviso letal ───────── */
+#duel .life .hud-incoming {
+  position: absolute; z-index: 3; top: -8px; right: -24px;
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 1px 6px; border-radius: 999px; pointer-events: none; white-space: nowrap;
+  font: 800 11px/1.35 var(--sans); color: #fff;
+  background: linear-gradient(#e04838, #8d1a12);
+  box-shadow: 0 0 0 1px rgba(255, 180, 168, .7), 0 2px 6px rgba(0, 0, 0, .8);
+}
+#duel #hud1 .life .hud-incoming { top: auto; bottom: -15px; right: 50%; transform-origin: 50% 0; translate: 50% 0; }
+#duel .life .hud-incoming.preview { color: #ffdca0; background: linear-gradient(#3a4652, #1d2630); box-shadow: 0 0 0 1px rgba(240, 203, 122, .7), 0 2px 6px rgba(0, 0, 0, .8); }
+#duel .life .hud-incoming.lethal { letter-spacing: .06em; background: linear-gradient(#ff3b2a, #7a0d06); animation: hudLethalTag .8s ease-in-out infinite; }
+#duel .life .hud-incoming.hud-tag-in { animation: hudTagIn .35s cubic-bezier(.2, 1.6, .4, 1); }
+#duel .life .hud-incoming.lethal.hud-tag-in { animation: hudTagIn .35s cubic-bezier(.2, 1.6, .4, 1), hudLethalTag .8s ease-in-out .35s infinite; }
+#duel .hud-lethal-ico::before { content: '☠'; font-size: 12px; }
+.hud-art-lethal-icon #duel .hud-lethal-ico { width: 14px; height: 14px; background: var(--hud-art-lethal-icon) center / contain no-repeat; }
+.hud-art-lethal-icon #duel .hud-lethal-ico::before { content: none; }
+.hud-art-incoming-icon #duel .life .hud-incoming:not(.lethal)::before {
+  content: ''; width: 12px; height: 12px; background: var(--hud-art-incoming-icon) center / contain no-repeat;
+}
+#duel .life.hud-lethal::before {
+  content: ''; position: absolute; inset: -6px; border-radius: 40%; z-index: -1; pointer-events: none;
+  box-shadow: 0 0 16px 5px rgba(255, 59, 42, .85);
+  animation: hudLethalGlow .8s ease-in-out infinite;
+}
+@keyframes hudTagIn { from { transform: scale(.3); opacity: 0; } }
+@keyframes hudLethalTag { 50% { transform: scale(1.1); box-shadow: 0 0 0 1px #ffd1c8, 0 0 14px #ff3b2a; } }
+@keyframes hudLethalGlow { 50% { opacity: .35; transform: scale(1.12); } }
+
+/* ───────── pista contextual bajo la barra de fases ───────── */
+#duel #steps { position: relative; }
+#duel #steps[data-turn]::before {
+  content: attr(data-turn); position: absolute; left: 50%; top: -11px; transform: translateX(-50%);
+  font: 800 9px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase;
+  color: rgba(240, 203, 122, .75); text-shadow: 0 1px 3px #000; pointer-events: none; white-space: nowrap;
+}
+#duel #mid:has(> .midrow:not([hidden])) #steps[data-turn]::before { opacity: 0; }
+#hud-hint {
+  position: absolute; left: 50%; top: calc(100% + 1px); z-index: 27;
+  width: max-content; max-width: min(92vw, 520px);
+  padding: 3px 12px; border-radius: 12px;
+  font: 600 11.5px/1.3 var(--sans); color: #dbe6ec; text-align: center;
+  background: rgba(10, 16, 23, .84);
+  box-shadow: 0 0 0 1px rgba(240, 203, 122, .25), 0 4px 12px rgba(0, 0, 0, .65);
+  opacity: 0; transform: translate(-50%, -5px); pointer-events: none;
+  transition: opacity .25s ease, transform .25s ease;
+}
+#hud-hint.on { opacity: 1; transform: translate(-50%, 0); }
+#hud-hint b { color: var(--gold); }
+#hud-hint.foe { color: #ffd0c6; box-shadow: 0 0 0 1px rgba(239, 90, 72, .4), 0 4px 12px rgba(0, 0, 0, .65); }
+#hud-hint.urgent {
+  color: #fff3d6; font-weight: 700;
+  box-shadow: 0 0 0 1.5px rgba(240, 203, 122, .85), 0 0 14px rgba(240, 203, 122, .35), 0 4px 12px rgba(0, 0, 0, .65);
+  animation: hudHintGlow 1.8s ease-in-out infinite;
+}
+#hud-hint.swap span { display: inline-block; animation: hudHintSwap .3s ease-out; }
+.hud-art-hint-plate #hud-hint { background: var(--hud-art-hint-plate) center / 100% 100% no-repeat; box-shadow: none; padding: 6px 22px; }
+@keyframes hudHintGlow { 50% { box-shadow: 0 0 0 1.5px rgba(255, 228, 160, 1), 0 0 22px rgba(240, 203, 122, .6), 0 4px 12px rgba(0, 0, 0, .65); } }
+@keyframes hudHintSwap { from { opacity: 0; transform: translateY(4px); } }
+
+/* ───────── barra de fases: destello al entrar en una fase ───────── */
+#duel #steps button { position: relative; }
+#duel #steps button.hud-phase-in { animation: hudPhaseIn .55s ease-out; }
+#duel #steps button.hud-phase-in::after {
+  content: ''; position: absolute; inset: -4px; border-radius: 999px; pointer-events: none;
+  box-shadow: 0 0 0 2px rgba(255, 233, 170, .9), 0 0 18px rgba(240, 203, 122, .8);
+  animation: hudPhaseRing .55s ease-out forwards;
+}
+#duel #steps.enemy button.hud-phase-in::after { box-shadow: 0 0 0 2px rgba(255, 170, 150, .9), 0 0 18px rgba(239, 90, 72, .8); }
+.hud-art-phase-flash #duel #steps button.hud-phase-in::after {
+  inset: -60% -25%; border-radius: 0; box-shadow: none;
+  background: var(--hud-art-phase-flash) center / contain no-repeat; mix-blend-mode: screen;
+}
+@keyframes hudPhaseIn { 30% { filter: brightness(1.6) drop-shadow(0 0 10px rgba(240, 203, 122, .9)); } }
+@keyframes hudPhaseRing { from { opacity: 1; transform: scale(.85); } to { opacity: 0; transform: scale(1.35); } }
+
+/* ───────── zonas: rebote al cambiar y biblioteca en peligro ───────── */
+#duel .hud .z.hud-bump { animation: hudZoneBump .42s cubic-bezier(.2, 1.6, .4, 1); }
+#duel .hud .z.hud-danger { box-shadow: 0 0 0 1.5px rgba(239, 90, 72, .75), 0 0 10px rgba(239, 90, 72, .45) !important; animation: hudDanger 1.4s ease-in-out infinite; }
+#duel .hud .z.hud-danger b { color: #ff9a88; }
+#duel .hud .z.hud-danger.hud-bump { animation: hudZoneBump .42s cubic-bezier(.2, 1.6, .4, 1), hudDanger 1.4s ease-in-out .42s infinite; }
+@keyframes hudZoneBump { 40% { transform: scale(1.16) translateY(-2px); filter: brightness(1.5); } }
+@keyframes hudDanger { 50% { filter: brightness(1.35); } }
+
+/* ───────── maná libre ───────── */
+#duel #mana0.hud-mana { position: relative; }
+#duel #mana0.hud-mana::after {
+  content: ''; position: absolute; left: 8px; right: 8px; bottom: 1px; height: 3px; border-radius: 2px; pointer-events: none;
+  background: linear-gradient(90deg, #7fe6ff 0, #b8f3ff var(--mana-pct, 0%), rgba(255, 255, 255, .12) var(--mana-pct, 0%));
+  box-shadow: 0 0 5px rgba(127, 230, 255, .45);
+  transition: background .3s;
+}
+#duel #mana0.hud-mana-spend { animation: hudManaSpend .45s ease-out; }
+#duel #mana0.hud-mana-gain { animation: hudManaGain .6s ease-out; }
+.hud-art-mana-bar #duel #mana0.hud-mana::before {
+  content: ''; position: absolute; left: 2px; right: 2px; bottom: -4px; height: 12px; z-index: 1; pointer-events: none;
+  background: var(--hud-art-mana-bar) center / 100% 100% no-repeat;
+}
+@keyframes hudManaSpend { 30% { filter: brightness(1.7) drop-shadow(0 0 8px #7fe6ff); transform: scale(.94); } }
+@keyframes hudManaGain { 35% { filter: brightness(1.6) drop-shadow(0 0 10px #b8f3ff); transform: scale(1.08); } }
+
+/* ───────── el rival está pensando ───────── */
+#duel #av1.hud-thinking::before {
+  content: ''; position: absolute; z-index: 6; right: -14px; top: -6px; width: 28px; height: 15px; border-radius: 9px;
+  background: rgba(12, 18, 26, .94); box-shadow: 0 0 0 1px rgba(255, 170, 150, .55), 0 2px 6px rgba(0, 0, 0, .8);
+  pointer-events: none;
+}
+#duel #av1.hud-thinking::after {
+  content: ''; position: absolute; z-index: 7; right: -5px; top: 0; width: 4px; height: 4px; border-radius: 50%;
+  background: #ffd0c6; box-shadow: -7px 0 0 rgba(255, 208, 198, .35), -14px 0 0 rgba(255, 208, 198, .35);
+  animation: hudThink 1.1s steps(1) infinite; pointer-events: none;
+}
+.hud-art-thinking-bubble #duel #av1.hud-thinking::before {
+  width: 34px; height: 26px; top: -14px; right: -18px; border-radius: 0; box-shadow: none;
+  background: var(--hud-art-thinking-bubble) center / contain no-repeat;
+}
+.hud-art-thinking-bubble #duel #av1.hud-thinking::after { top: -6px; right: -6px; }
+@keyframes hudThink {
+  0% { background: rgba(255, 208, 198, .35); box-shadow: -7px 0 0 rgba(255, 208, 198, .35), -14px 0 0 #ffd0c6; }
+  33% { background: rgba(255, 208, 198, .35); box-shadow: -7px 0 0 #ffd0c6, -14px 0 0 rgba(255, 208, 198, .35); }
+  66% { background: #ffd0c6; box-shadow: -7px 0 0 rgba(255, 208, 198, .35), -14px 0 0 rgba(255, 208, 198, .35); }
+}
+
+/* ───────── viñetas: vida baja y destellos de daño o curación ───────── */
+#duel .hud-vig { position: absolute; inset: 0; z-index: 30; pointer-events: none; opacity: 0; }
+#duel.hud-low-life .hud-vig-low {
+  background: radial-gradient(ellipse 78% 64% at 50% 50%, transparent 58%, rgba(190, 18, 8, .42) 100%);
+  animation: hudLowPulse 1.35s ease-in-out infinite;
+}
+#duel.hud-crit-life .hud-vig-low { animation-duration: .8s; }
+.hud-art-vignette-low #duel.hud-low-life .hud-vig-low { background: var(--hud-art-vignette-low) center / 100% 100% no-repeat; }
+#duel .hud-vig-flash[data-kind="hurt"] { background: radial-gradient(ellipse 80% 70% at 50% 50%, transparent 42%, rgba(255, 40, 20, .75) 100%); }
+#duel .hud-vig-flash[data-kind="heal"] { background: radial-gradient(ellipse 80% 70% at 50% 50%, transparent 48%, rgba(80, 255, 150, .5) 100%); }
+#duel .hud-vig-flash.go { animation: hudVigFlash .6s ease-out; }
+@keyframes hudLowPulse { 0%, 100% { opacity: .55; } 18% { opacity: 1; } 32% { opacity: .7; } 46% { opacity: .95; } }
+@keyframes hudVigFlash { 0% { opacity: 0; } 15% { opacity: var(--flash-a, .8); } 100% { opacity: 0; } }
+
+/* ───────── golpe brutal sobre el rival ───────── */
+.hud-crit {
+  position: fixed; z-index: 91; transform: translate(-50%, 0); pointer-events: none; white-space: nowrap;
+  animation: hudCrit 1.4s cubic-bezier(.2, .8, .3, 1) both;
+}
+.hud-crit b {
+  display: block; font: italic 900 17px/1 var(--serif); letter-spacing: .06em; text-transform: uppercase;
+  color: #ffd35a; text-shadow: 0 2px 0 #5a1a06, 0 0 12px #ff6a2a, 0 0 2px #000;
+}
+@keyframes hudCrit {
+  0% { opacity: 0; transform: translate(-50%, 8px) scale(.4) rotate(-6deg); }
+  18% { opacity: 1; transform: translate(-50%, 0) scale(1.25) rotate(-3deg); }
+  30% { transform: translate(-50%, 0) scale(1) rotate(-3deg); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -18px) scale(1) rotate(-3deg); }
+}
+
+/* ───────── cinta de turno: retrato y destello ───────── */
+.banner .banner-face {
+  position: absolute; left: max(10px, calc(50% - 172px)); top: 50%; z-index: 2;
+  width: 52px; height: 52px; border-radius: 50%; object-fit: cover;
+  transform: translateY(-50%); box-shadow: 0 0 0 2px var(--gold), 0 0 16px rgba(240, 203, 122, .6);
+  animation: hudBannerFace .5s cubic-bezier(.2, 1.4, .4, 1) .05s both;
+}
+.banner.foe .banner-face { box-shadow: 0 0 0 2px #ff8a6c, 0 0 16px rgba(239, 90, 72, .6); }
+.banner .banner-sweep {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden;
+  background: linear-gradient(100deg, transparent 38%, rgba(255, 255, 255, .5) 50%, transparent 62%) -150% 0 / 55% 100% no-repeat;
+  mix-blend-mode: overlay; animation: hudBannerSweep .65s ease-out .08s both;
+}
+@keyframes hudBannerFace { from { transform: translateY(-50%) scale(.2) rotate(-25deg); opacity: 0; } }
+@keyframes hudBannerSweep { to { background-position: 250% 0; } }
+
+/* ───────── mano en abanico ───────── */
+#hand.hud-fan .card {
+  rotate: calc(var(--fan, 0) * var(--fan-max, 0deg));
+  translate: 0 calc(var(--fan2, 0) * 7px);
+  transition: transform .18s cubic-bezier(.2, .9, .3, 1.2), box-shadow .2s, filter .2s, rotate .28s ease, translate .28s ease, margin .25s ease;
+}
+#hand.hud-fan .card.sel { rotate: 0deg; translate: 0 0; }
+@media (hover: hover) and (pointer: fine) {
+  #hand.hud-fan .card:hover { rotate: 0deg; translate: 0 -12px; z-index: 30; }
+}
+
+/* ───────── final del duelo ───────── */
+#duel.hud-end-lost { filter: grayscale(.8) brightness(.72); transition: filter 1.4s ease; }
+#duel.hud-end-won #hud0 .life { filter: drop-shadow(0 0 12px rgba(255, 215, 110, .9)); }
+.hud-confetti { position: fixed; inset: 0; z-index: 110; pointer-events: none; overflow: hidden; }
+.hud-confetti i { position: absolute; top: -24px; border-radius: 2px; opacity: .95; animation-name: hudConfetti; animation-timing-function: cubic-bezier(.25, .4, .5, 1); animation-fill-mode: both; }
+@keyframes hudConfetti {
+  0% { transform: translate(0, 0) rotate(0); opacity: 0; }
+  8% { opacity: 1; }
+  100% { transform: translate(var(--dx, 0), 112vh) rotate(var(--rot, 360deg)); opacity: .9; }
+}
+
+/* ───────── accesibilidad: movimiento reducido ───────── */
+@media (prefers-reduced-motion: reduce) {
+  #duel.hud-low-life .hud-vig-low, #hud-hint.urgent, #duel .life.hud-lethal::before,
+  #duel .life .hud-incoming.lethal, #duel .hud .z.hud-danger, #duel #av1.hud-thinking::after { animation: none !important; }
+  #duel.hud-low-life .hud-vig-low { opacity: .7; }
+  #hand.hud-fan .card { transition: none; }
+}
+@media (max-height: 620px) {
+  #hud-hint { font-size: 10.5px; padding: 2px 10px; }
+}
+
+/* ───────── carta jugada en grande (showcase de ui-duel.js) ───────── */
+.cast-dim {
+  position: fixed; inset: 0; z-index: 59; pointer-events: none; opacity: 0;
+  background: radial-gradient(ellipse 72% 56% at 50% 45%, rgba(8, 12, 18, .3), rgba(8, 12, 18, .8));
+}
+.cast-dim.foe { background: radial-gradient(ellipse 72% 56% at 50% 45%, rgba(30, 8, 6, .3), rgba(14, 6, 6, .82)); }
+#fx .card.cast-big { border-radius: calc(var(--cw) * .045); box-shadow: 0 0 0 .14em rgba(255, 246, 220, .75), 0 0 2.6em rgba(255, 211, 90, .75), 0 1.6em 3.4em #000; }
+#fx .card.cast-big.foe { box-shadow: 0 0 0 .14em rgba(255, 200, 185, .75), 0 0 2.6em rgba(239, 90, 72, .8), 0 1.6em 3.4em #000; }
+#fx .card.cast-big.onstack { box-shadow: 0 0 0 .2em #b99cff, 0 0 3em #8b6cff, 0 1.5em 3em #000; }

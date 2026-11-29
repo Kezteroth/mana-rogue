@@ -1,0 +1,744 @@
+/* Mana Rogue v0.2.70 — Temas visuales de interfaz (Bronce, Clásico, Obsidiana Astral, Grimorio Carmesí, Cristal de Maná, Basalto Rúnico) con placas ilustradas a medida. */
+
+/* ── Selector visual en el modal de opciones ── */
+.theme-modal {
+  text-align: left;
+}
+.theme-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin: 12px 0 14px;
+  max-height: 54vh;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.theme-card {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(12, 16, 24, 0.72);
+  color: #eef3f8;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+.theme-card.active {
+  border-color: rgba(242, 200, 100, 0.85);
+  box-shadow: 0 0 0 1px rgba(242, 200, 100, 0.45), 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+.theme-card:active {
+  transform: scale(0.98);
+}
+.theme-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.theme-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.theme-head strong {
+  font-size: 13.5px;
+  color: #f7f3e8;
+}
+.theme-meta small {
+  font-size: 11.5px;
+  line-height: 1.3;
+  color: rgba(215, 224, 236, 0.78);
+}
+.theme-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #dce5ef;
+  white-space: nowrap;
+}
+.theme-badge.is-new {
+  background: rgba(94, 174, 255, 0.24);
+  color: #9ed4ff;
+}
+.theme-card.active .theme-badge {
+  background: rgba(242, 200, 100, 0.28);
+  color: #ffe299;
+}
+
+/* Miniaturas de previsualización */
+.theme-swatch {
+  height: 62px;
+  border-radius: 9px;
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+.theme-swatch .sw-banner { height: 14px; width: 100%; border-radius: 4px; display: block; }
+.theme-swatch .sw-ribbon { height: 8px; border-radius: 999px; display: block; width: 82%; margin: 0 auto; }
+.theme-swatch .sw-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; width: 100%; }
+.theme-swatch .sw-btns i,
+.theme-swatch .sw-btns b { height: 14px; border-radius: 4px; display: block; }
+.theme-swatch .sw-plate-img { width: 100%; height: 22px; object-fit: contain; display: block; }
+.theme-swatch .sw-plate-btn { width: 92%; height: 22px; object-fit: contain; display: block; }
+
+.sw-bronze { background: linear-gradient(160deg, #271b10, #130d08); border-color: #b7853a; }
+.sw-bronze .sw-banner { background: linear-gradient(90deg, #6b471e, #c8943c, #6b471e); }
+.sw-bronze .sw-ribbon { background: #d4a448; }
+.sw-bronze .sw-btns i { background: #3c3a39; border: 1px solid #8a7350; }
+.sw-bronze .sw-btns b { background: linear-gradient(#f0ce7b, #b68024); }
+
+.sw-classic { background: linear-gradient(160deg, #162230, #0b1118); border-color: rgba(255,255,255,0.18); }
+.sw-classic .sw-banner { background: linear-gradient(90deg, #1c2c3d, #2b4258, #1c2c3d); border: 1px solid rgba(255,255,255,0.18); }
+.sw-classic .sw-ribbon { background: linear-gradient(90deg, transparent, #e7c56a, transparent); }
+.sw-classic .sw-btns i { background: #223244; border: 1px solid rgba(255,255,255,0.18); }
+.sw-classic .sw-btns b { background: linear-gradient(#f6d98f, #c9952f); }
+
+.sw-obsidian { background: radial-gradient(circle at 30% 20%, #151b30, #070910); border-color: #d8b45c; }
+.sw-grimoire { background: linear-gradient(160deg, #271a1a, #140d0e); border-color: #8f232f; }
+.sw-crystal { background: linear-gradient(160deg, #121c33, #0b1020); border-color: #6bc8ff; }
+.sw-runic { background: linear-gradient(160deg, #172320, #0d1412); border-color: #4ce6a0; }
+
+/* Solo el tema Clásico oculta la cinta ilustrada; los 4 temas nuevos inyectan su propia phase_ribbon.webp */
+html[data-ui-theme="classic"] .banner.has-ribbon .banner-ribbon,
+body[data-ui-theme="classic"] .banner.has-ribbon .banner-ribbon {
+  display: none !important;
+}
+
+/* Bronce forjado — botón Salir conserva placa de piedra Tanda 2 */
+html[data-ui-theme="bronze"] .btn-exit.has-plate {
+  background-image: url('../art/fx/button_stone.webp');
+  background-size: 100% 100%;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+ * TEMA 2: CLÁSICO ORIGINAL (CSS limpio sin placas metálicas)
+ * ═══════════════════════════════════════════════════════════════════════════ */
+html[data-ui-theme="classic"] .sheet:not(.bare) {
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-image: none !important;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(22, 33, 46, 0.97), rgba(12, 18, 26, 0.98)) !important;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.78);
+}
+html[data-ui-theme="classic"] .btn:not(.gold):not(.ghost):not(.danger):not(.red):not(.small):not(#primary) {
+  background: linear-gradient(180deg, #223347, #162231) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 12px;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45) !important;
+  filter: none;
+}
+html[data-ui-theme="classic"] .btn.gold:not(#primary) {
+  background: linear-gradient(180deg, #f6d98f, #c9952f) !important;
+  border: 1px solid #ffebb3 !important;
+  border-radius: 12px;
+  color: #261805 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 3px 0 #7a5514 !important;
+  filter: none;
+}
+html[data-ui-theme="classic"] #steps {
+  background: rgba(14, 22, 32, 0.85) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+}
+html[data-ui-theme="classic"] #steps button {
+  background: transparent !important;
+  border-radius: 999px;
+}
+html[data-ui-theme="classic"] #steps button.on {
+  background: linear-gradient(180deg, #f2d282, #c6922d) !important;
+  color: #241604 !important;
+  border-radius: 999px;
+  filter: none;
+}
+html[data-ui-theme="classic"] #primary.btn {
+  background: linear-gradient(180deg, #2d6fb8, #1c4c86) !important;
+  border: 1px solid rgba(140, 200, 255, 0.55) !important;
+  border-radius: 12px;
+  padding: 10px 20px;
+  filter: none;
+}
+html[data-ui-theme="classic"] .banner.has-ribbon {
+  background: linear-gradient(90deg, transparent, rgba(14, 24, 38, 0.94) 18%, rgba(14, 24, 38, 0.94) 82%, transparent) !important;
+  border-top: 1px solid rgba(240, 204, 118, 0.45);
+  border-bottom: 1px solid rgba(240, 204, 118, 0.45);
+}
+html[data-ui-theme="classic"] #toast {
+  background: rgba(20, 31, 45, 0.96) !important;
+  border: 1px solid rgba(242, 200, 100, 0.5) !important;
+  border-radius: 999px;
+  color: #f4f7fb !important;
+}
+html[data-ui-theme="classic"] .btn.small,
+html[data-ui-theme="classic"] .btn.ghost,
+html[data-ui-theme="classic"] .btn-exit,
+html[data-ui-theme="classic"] .iconbtn {
+  background: rgba(24, 36, 50, 0.92) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 10px;
+  color: #e6eef6 !important;
+}
+html[data-ui-theme="classic"] .pill,
+html[data-ui-theme="classic"] .tab {
+  background: rgba(20, 31, 44, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #c9d6e4;
+}
+html[data-ui-theme="classic"] .pill.on,
+html[data-ui-theme="classic"] .tab.on {
+  background: linear-gradient(180deg, #f2d282, #c6922d);
+  color: #241604;
+  border-color: #ffebb3;
+}
+html[data-ui-theme="classic"] .choice,
+html[data-ui-theme="classic"] .packtile {
+  background: rgba(20, 30, 44, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+html[data-ui-theme="classic"] .topbar,
+html[data-ui-theme="classic"] .shophead,
+html[data-ui-theme="classic"] .hud,
+html[data-ui-theme="classic"] .home-sec,
+html[data-ui-theme="classic"] .end-banner {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+html[data-ui-theme="classic"] .giftribbon {
+  background: linear-gradient(90deg, #2b4768, #3d628c) !important;
+  color: #eef5fc !important;
+  border-radius: 6px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+ * TEMA 3: OBSIDIANA Y ORO ASTRAL (Placas WebP a medida)
+ * ═══════════════════════════════════════════════════════════════════════════ */
+html[data-ui-theme="obsidian"] .sheet:not(.bare) {
+  border: 16px solid transparent !important;
+  border-image-source: url('../art/fx/themes/obsidian/frame_modal.webp') !important;
+  border-image-slice: 128 fill !important;
+  border-image-width: 18px !important;
+  border-image-repeat: stretch !important;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.88);
+}
+html[data-ui-theme="obsidian"] .scene-head,
+html[data-ui-theme="obsidian"] .run-summary > .scene-head {
+  border: 2px solid rgba(224, 188, 104, 0.78) !important;
+  box-shadow: inset 0 0 26px rgba(68, 128, 255, 0.25), 0 8px 24px rgba(0, 0, 0, 0.65);
+}
+html[data-ui-theme="obsidian"] .btn:not(.gold):not(.ghost):not(.danger):not(.red):not(.small):not(#primary),
+html[data-ui-theme="obsidian"] .btn-exit.has-plate {
+  background-color: transparent !important;
+  background-image: url('../art/fx/themes/obsidian/button_secondary.webp') !important;
+  background-position: center !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #f3eedc !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.92) !important;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.6));
+}
+html[data-ui-theme="obsidian"] .btn.gold:not(#primary),
+html[data-ui-theme="obsidian"] #primary.btn {
+  background-color: transparent !important;
+  background-image: url('../art/fx/themes/obsidian/button_primary.webp') !important;
+  background-position: center !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #fff2c6 !important;
+  font-weight: 800;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.94) !important;
+  filter: drop-shadow(0 4px 12px rgba(72, 134, 255, 0.42));
+}
+html[data-ui-theme="obsidian"] #primary.btn {
+  padding: 10px 22px;
+}
+html[data-ui-theme="obsidian"] .banner:not(.has-ribbon) {
+  background-color: transparent !important;
+  background-image: url('../art/fx/themes/obsidian/phase_ribbon.webp') !important;
+  background-position: center !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border: 0 !important;
+  padding: 20px 52px;
+}
+html[data-ui-theme="obsidian"] .banner.foe .banner-ribbon {
+  filter: drop-shadow(0 0 18px rgba(217, 74, 98, 0.68)) drop-shadow(0 10px 22px rgba(0, 0, 0, 0.8));
+}
+html[data-ui-theme="obsidian"] #steps {
+  background: linear-gradient(90deg, rgba(9, 13, 25, 0.94), rgba(16, 24, 48, 0.96), rgba(9, 13, 25, 0.94)) !important;
+  border: 1px solid rgba(224, 188, 104, 0.58);
+  border-radius: 999px;
+  box-shadow: 0 0 14px rgba(70, 132, 255, 0.28);
+}
+html[data-ui-theme="obsidian"] #steps button {
+  background: transparent !important;
+  color: #b7c6e4;
+  border-radius: 999px;
+}
+html[data-ui-theme="obsidian"] #steps button.on {
+  background: linear-gradient(180deg, #1e3264, #101b38) !important;
+  border: 1px solid #f0ce7a !important;
+  color: #ffe9ad !important;
+  border-radius: 999px;
+  box-shadow: 0 0 12px rgba(84, 150, 255, 0.55) !important;
+  filter: none;
+}
+html[data-ui-theme="obsidian"] #toast {
+  background: #0b1020 !important;
+  border: 1px solid #e6c470 !important;
+  border-radius: 999px;
+  color: #f6ecd2 !important;
+  box-shadow: 0 0 18px rgba(74, 140, 255, 0.35) !important;
+}
+html[data-ui-theme="obsidian"] .btn.small,
+html[data-ui-theme="obsidian"] .btn.ghost,
+html[data-ui-theme="obsidian"] .iconbtn {
+  background: linear-gradient(180deg, #101628, #080b16) !important;
+  border: 1px solid rgba(224, 188, 104, 0.58) !important;
+  border-radius: 9px;
+  color: #f3ecd8 !important;
+  box-shadow: inset 0 0 10px rgba(72, 134, 255, 0.16) !important;
+}
+html[data-ui-theme="obsidian"] .pill,
+html[data-ui-theme="obsidian"] .tab {
+  background: #0b1020;
+  border: 1px solid rgba(224, 188, 104, 0.42);
+  color: #cdd8ee;
+}
+html[data-ui-theme="obsidian"] .pill.on,
+html[data-ui-theme="obsidian"] .tab.on {
+  background: linear-gradient(135deg, #1c2e5e, #0f1a38);
+  border-color: #f0ce7a;
+  color: #ffe9ad;
+  box-shadow: 0 0 12px rgba(84, 150, 255, 0.42);
+}
+html[data-ui-theme="obsidian"] .choice,
+html[data-ui-theme="obsidian"] .packtile,
+html[data-ui-theme="obsidian"] .reliccard,
+html[data-ui-theme="obsidian"] .shop-lvl-emblem {
+  background: linear-gradient(180deg, #101628, #080b15);
+  border: 1px solid rgba(224, 188, 104, 0.55);
+  box-shadow: inset 0 0 14px rgba(72, 134, 255, 0.16);
+}
+html[data-ui-theme="obsidian"] .topbar,
+html[data-ui-theme="obsidian"] .shophead,
+html[data-ui-theme="obsidian"] .hud {
+  background: linear-gradient(180deg, rgba(10, 14, 28, 0.96), rgba(6, 9, 18, 0.94));
+  border-color: rgba(224, 188, 104, 0.48);
+}
+html[data-ui-theme="obsidian"] .logo,
+html[data-ui-theme="obsidian"] .home-sec,
+html[data-ui-theme="obsidian"] .end-banner {
+  border-color: rgba(224, 188, 104, 0.65);
+  text-shadow: 0 2px 14px rgba(72, 134, 255, 0.35);
+}
+html[data-ui-theme="obsidian"] .giftribbon {
+  background: linear-gradient(90deg, #101b38, #1f356e, #101b38) !important;
+  border: 1px solid #e6c470 !important;
+  color: #ffe9ad !important;
+  border-radius: 6px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+ * TEMA 4: GRIMORIO Y LACRE CARMESÍ (Placas WebP a medida)
+ * ═══════════════════════════════════════════════════════════════════════════ */
+html[data-ui-theme="grimoire"] .sheet:not(.bare) {
+  border: 16px solid transparent !important;
+  border-image-source: url('../art/fx/themes/grimoire/frame_modal.webp') !important;
+  border-image-slice: 128 fill !important;
+  border-image-width: 18px !important;
+  border-image-repeat: stretch !important;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.88);
+}
+html[data-ui-theme="grimoire"] .scene-head,
+html[data-ui-theme="grimoire"] .run-summary > .scene-head {
+  border: 2px solid #8f232f !important;
+  box-shadow: inset 0 0 24px rgba(18, 10, 8, 0.72);
+}
+html[data-ui-theme="grimoire"] .btn:not(.gold):not(.ghost):not(.danger):not(.red):not(.small):not(#primary),
+html[data-ui-theme="grimoire"] .btn-exit.has-plate {
+  background-color: transparent !important;
+  background-image: url('../art/fx/themes/grimoire/button_secondary.webp') !important;
+  background-position: center !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #f6ead6 !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.92) !important;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.62));
+}
+html[data-ui-theme="grimoire"] .btn.gold:not(#primary),
+html[data-ui-theme="grimoire"] #primary.btn {
+  background-color: transparent !important;
+  background-image: url('../art/fx/themes/grimoire/button_primary.webp') !important;
+  background-position: center !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #fdf3df !important;
+  font-weight: 800;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.92) !important;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.7));
+}
+html[data-ui-theme="grimoire"] #primary.btn {
+  padding: 10px 22px;
+}
+html[data-ui-theme="grimoire"] .banner:not(.has-ribbon) {
+  background-color: transparent !important;
+  background-image: url('../art/fx/themes/grimoire/phase_ribbon.webp') !important;
+  background-position: center !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border: 0 !important;
+  padding: 20px 52px;
+}
+html[data-ui-theme="grimoire"] .banner.foe .banner-ribbon {
+  filter: drop-shadow(0 0 18px rgba(210, 48, 64, 0.72)) drop-shadow(0 10px 22px rgba(0, 0, 0, 0.8));
+}
+html[data-ui-theme="grimoire"] #steps {
+  background: linear-gradient(180deg, #35271f, #221814) !important;
+  border: 1px solid #8c2633;
+  border-radius: 8px;
+}
+html[data-ui-theme="grimoire"] #steps button {
+  background: transparent !important;
+  color: #dbc8b2;
+  border-radius: 6px;
+}
+html[data-ui-theme="grimoire"] #steps button.on {
+  background: linear-gradient(180deg, #9e1f2f, #6e131f) !important;
+  border: 1px solid #e0c79e !important;
+  color: #fff4e0 !important;
+  border-radius: 6px;
+  filter: none;
+}
+html[data-ui-theme="grimoire"] #toast {
+  background: linear-gradient(180deg, #624d3b, #453528) !important;
+  border: 1.5px solid #a82838 !important;
+  border-radius: 8px;
+  color: #fbf0dc !important;
+}
+html[data-ui-theme="grimoire"] .btn.small,
+html[data-ui-theme="grimoire"] .btn.ghost,
+html[data-ui-theme="grimoire"] .iconbtn {
+  background: linear-gradient(180deg, #564333, #3a2c21) !important;
+  border: 1.5px solid #241712 !important;
+  border-radius: 8px;
+  color: #f6ead6 !important;
+}
+html[data-ui-theme="grimoire"] .pill,
+html[data-ui-theme="grimoire"] .tab {
+  background: #33261d;
+  border: 1px solid #75222c;
+  color: #e4d2bc;
+}
+html[data-ui-theme="grimoire"] .pill.on,
+html[data-ui-theme="grimoire"] .tab.on {
+  background: linear-gradient(180deg, #9b202f, #6b131e);
+  border-color: #e2c89e;
+  color: #fff4e0;
+}
+html[data-ui-theme="grimoire"] .choice,
+html[data-ui-theme="grimoire"] .packtile,
+html[data-ui-theme="grimoire"] .reliccard,
+html[data-ui-theme="grimoire"] .shop-lvl-emblem {
+  background: linear-gradient(180deg, #423328, #2b211a);
+  border: 1.5px solid #7d202b;
+}
+html[data-ui-theme="grimoire"] .topbar,
+html[data-ui-theme="grimoire"] .shophead,
+html[data-ui-theme="grimoire"] .hud {
+  background: linear-gradient(180deg, rgba(48, 36, 28, 0.96), rgba(30, 22, 18, 0.95));
+  border-color: #7d202b;
+}
+html[data-ui-theme="grimoire"] .logo,
+html[data-ui-theme="grimoire"] .home-sec,
+html[data-ui-theme="grimoire"] .end-banner {
+  border-color: #8f232f;
+}
+html[data-ui-theme="grimoire"] .giftribbon {
+  background: linear-gradient(90deg, #6e131f, #a32232, #6e131f) !important;
+  border: 1px solid #e4cfa9 !important;
+  color: #fff4e0 !important;
+  border-radius: 4px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+ * TEMA 5: CRISTAL DE MANÁ (Placas WebP a medida)
+ * ═══════════════════════════════════════════════════════════════════════════ */
+html[data-ui-theme="crystal"] .sheet:not(.bare) {
+  border: 16px solid transparent !important;
+  border-image-source: url('../art/fx/themes/crystal/frame_modal.webp') !important;
+  border-image-slice: 128 fill !important;
+  border-image-width: 18px !important;
+  border-image-repeat: stretch !important;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: 0 0 28px rgba(108, 178, 255, 0.28), 0 22px 54px rgba(0, 0, 0, 0.84);
+}
+html[data-ui-theme="crystal"] .scene-head,
+html[data-ui-theme="crystal"] .run-summary > .scene-head {
+  border: 1.5px solid rgba(132, 212, 255, 0.68) !important;
+  box-shadow: 0 0 22px rgba(132, 118, 255, 0.3);
+}
+html[data-ui-theme="crystal"] .btn:not(.gold):not(.ghost):not(.danger):not(.red):not(.small):not(#primary),
+html[data-ui-theme="crystal"] .btn-exit.has-plate {
+  background-color: transparent !important;
+  background-image: url('../art/fx/themes/crystal/button_secondary.webp') !important;
+  background-position: center !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #eaf6ff !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.92) !important;
+  filter: drop-shadow(0 4px 10px rgba(12, 20, 44, 0.68));
+}
+html[data-ui-theme="crystal"] .btn.gold:not(#primary),
+html[data-ui-theme="crystal"] #primary.btn {
+  background-color: transparent !important;
+  background-image: url('../art/fx/themes/crystal/button_primary.webp') !important;
+  background-position: center !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #ffffff !important;
+  font-weight: 800;
+  text-shadow: 0 1px 6px rgba(6, 14, 34, 0.94) !important;
+  filter: drop-shadow(0 4px 14px rgba(72, 204, 255, 0.45));
+}
+html[data-ui-theme="crystal"] #primary.btn {
+  padding: 10px 22px;
+}
+html[data-ui-theme="crystal"] .banner:not(.has-ribbon) {
+  background-color: transparent !important;
+  background-image: url('../art/fx/themes/crystal/phase_ribbon.webp') !important;
+  background-position: center !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border: 0 !important;
+  padding: 20px 52px;
+}
+html[data-ui-theme="crystal"] .banner.foe .banner-ribbon {
+  filter: drop-shadow(0 0 18px rgba(220, 68, 128, 0.72)) drop-shadow(0 10px 22px rgba(0, 0, 0, 0.8));
+}
+html[data-ui-theme="crystal"] #steps {
+  background: linear-gradient(90deg, rgba(24, 42, 78, 0.82), rgba(44, 34, 86, 0.82)) !important;
+  border: 1px solid rgba(128, 214, 255, 0.55);
+  border-radius: 999px;
+  box-shadow: 0 0 14px rgba(106, 198, 255, 0.28);
+}
+html[data-ui-theme="crystal"] #steps button {
+  background: transparent !important;
+  color: #c9e6ff;
+  border-radius: 999px;
+}
+html[data-ui-theme="crystal"] #steps button.on {
+  background: linear-gradient(90deg, #3fd0ff, #9b6eff) !important;
+  color: #091224 !important;
+  border-radius: 999px;
+  box-shadow: 0 0 14px rgba(114, 212, 255, 0.65) !important;
+  filter: none;
+}
+html[data-ui-theme="crystal"] #toast {
+  background: linear-gradient(135deg, rgba(26, 44, 82, 0.94), rgba(44, 30, 78, 0.94)) !important;
+  border: 1px solid #88dcff !important;
+  border-radius: 999px;
+  color: #edf7ff !important;
+}
+html[data-ui-theme="crystal"] .btn.small,
+html[data-ui-theme="crystal"] .btn.ghost,
+html[data-ui-theme="crystal"] .iconbtn {
+  background: linear-gradient(135deg, rgba(40, 68, 122, 0.62), rgba(26, 34, 72, 0.78)) !important;
+  border: 1px solid rgba(126, 214, 255, 0.55) !important;
+  border-radius: 10px;
+  color: #eaf6ff !important;
+}
+html[data-ui-theme="crystal"] .pill,
+html[data-ui-theme="crystal"] .tab {
+  background: rgba(24, 40, 76, 0.72);
+  border: 1px solid rgba(126, 214, 255, 0.42);
+  color: #cde8ff;
+}
+html[data-ui-theme="crystal"] .pill.on,
+html[data-ui-theme="crystal"] .tab.on {
+  background: linear-gradient(90deg, #3fd0ff, #9b6eff);
+  border-color: #c2f0ff;
+  color: #091224;
+  font-weight: 800;
+}
+html[data-ui-theme="crystal"] .choice,
+html[data-ui-theme="crystal"] .packtile,
+html[data-ui-theme="crystal"] .reliccard,
+html[data-ui-theme="crystal"] .shop-lvl-emblem {
+  background: linear-gradient(145deg, rgba(28, 46, 86, 0.76), rgba(18, 24, 52, 0.84));
+  border: 1px solid rgba(126, 214, 255, 0.48);
+  backdrop-filter: blur(8px);
+}
+html[data-ui-theme="crystal"] .topbar,
+html[data-ui-theme="crystal"] .shophead,
+html[data-ui-theme="crystal"] .hud {
+  background: linear-gradient(135deg, rgba(18, 30, 58, 0.92), rgba(26, 20, 52, 0.92));
+  border-color: rgba(126, 214, 255, 0.48);
+}
+html[data-ui-theme="crystal"] .logo,
+html[data-ui-theme="crystal"] .home-sec,
+html[data-ui-theme="crystal"] .end-banner {
+  border-color: rgba(132, 212, 255, 0.65);
+}
+html[data-ui-theme="crystal"] .giftribbon {
+  background: linear-gradient(90deg, #279ed8, #7b52e8) !important;
+  border: 1px solid #b4ecff !important;
+  color: #ffffff !important;
+  border-radius: 999px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+ * TEMA 6: BASALTO RÚNICO (Placas WebP a medida con runas esmeralda)
+ * ═══════════════════════════════════════════════════════════════════════════ */
+html[data-ui-theme="runic"] .sheet:not(.bare) {
+  border: 16px solid transparent !important;
+  border-image-source: url('../art/fx/themes/runic/frame_modal.webp') !important;
+  border-image-slice: 128 fill !important;
+  border-image-width: 18px !important;
+  border-image-repeat: stretch !important;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.9);
+}
+html[data-ui-theme="runic"] .scene-head,
+html[data-ui-theme="runic"] .run-summary > .scene-head {
+  border: 2px solid #4ce6a0 !important;
+  box-shadow: inset 0 0 22px rgba(64, 224, 152, 0.22), 0 8px 22px rgba(0, 0, 0, 0.72);
+}
+html[data-ui-theme="runic"] .btn:not(.gold):not(.ghost):not(.danger):not(.red):not(.small):not(#primary),
+html[data-ui-theme="runic"] .btn-exit.has-plate {
+  background-color: transparent !important;
+  background-image: url('../art/fx/themes/runic/button_secondary.webp') !important;
+  background-position: center !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #e6f7f0 !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.92) !important;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.65));
+}
+html[data-ui-theme="runic"] .btn.gold:not(#primary),
+html[data-ui-theme="runic"] #primary.btn {
+  background-color: transparent !important;
+  background-image: url('../art/fx/themes/runic/button_primary.webp') !important;
+  background-position: center !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #e8fff5 !important;
+  font-weight: 800;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.94) !important;
+  filter: drop-shadow(0 4px 14px rgba(68, 228, 156, 0.4));
+}
+html[data-ui-theme="runic"] #primary.btn {
+  padding: 10px 22px;
+}
+html[data-ui-theme="runic"] .banner:not(.has-ribbon) {
+  background-color: transparent !important;
+  background-image: url('../art/fx/themes/runic/phase_ribbon.webp') !important;
+  background-position: center !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border: 0 !important;
+  padding: 20px 54px;
+}
+html[data-ui-theme="runic"] .banner.foe .banner-ribbon {
+  filter: drop-shadow(0 0 18px rgba(217, 74, 98, 0.68)) drop-shadow(0 10px 22px rgba(0, 0, 0, 0.85));
+}
+html[data-ui-theme="runic"] #steps {
+  background: linear-gradient(180deg, #212c28, #141c19) !important;
+  border: 1.5px solid #3f6e5c;
+  border-radius: 6px;
+}
+html[data-ui-theme="runic"] #steps button {
+  background: transparent !important;
+  color: #a8d4c2;
+  border-radius: 4px;
+}
+html[data-ui-theme="runic"] #steps button.on {
+  background: linear-gradient(180deg, #215946, #13362a) !important;
+  border: 1px solid #5ef2b0 !important;
+  color: #ebfff6 !important;
+  border-radius: 4px;
+  box-shadow: 0 0 12px rgba(76, 230, 160, 0.48) !important;
+  filter: none;
+}
+html[data-ui-theme="runic"] #toast {
+  background: #182320 !important;
+  border: 1.5px solid #4ce6a0 !important;
+  border-radius: 6px;
+  color: #e8fff5 !important;
+}
+html[data-ui-theme="runic"] .btn.small,
+html[data-ui-theme="runic"] .btn.ghost,
+html[data-ui-theme="runic"] .iconbtn {
+  background: linear-gradient(180deg, #24302c, #17201d) !important;
+  border: 1.5px solid #46665a !important;
+  border-radius: 6px;
+  color: #e4f7ef !important;
+}
+html[data-ui-theme="runic"] .pill,
+html[data-ui-theme="runic"] .tab {
+  background: #1b2622;
+  border: 1px solid #3f6356;
+  color: #b2d8c8;
+}
+html[data-ui-theme="runic"] .pill.on,
+html[data-ui-theme="runic"] .tab.on {
+  background: linear-gradient(180deg, #1f5946, #12362a);
+  border-color: #5ef2b0;
+  color: #ebfff6;
+  box-shadow: 0 0 10px rgba(76, 230, 160, 0.42);
+}
+html[data-ui-theme="runic"] .choice,
+html[data-ui-theme="runic"] .packtile,
+html[data-ui-theme="runic"] .reliccard,
+html[data-ui-theme="runic"] .shop-lvl-emblem {
+  background: linear-gradient(180deg, #202b27, #141b18);
+  border: 1.5px solid #3f6356;
+}
+html[data-ui-theme="runic"] .topbar,
+html[data-ui-theme="runic"] .shophead,
+html[data-ui-theme="runic"] .hud {
+  background: linear-gradient(180deg, rgba(24, 34, 30, 0.96), rgba(14, 21, 18, 0.95));
+  border-color: #446b5d;
+}
+html[data-ui-theme="runic"] .logo,
+html[data-ui-theme="runic"] .home-sec,
+html[data-ui-theme="runic"] .end-banner {
+  border-color: #4ce6a0;
+}
+html[data-ui-theme="runic"] .giftribbon {
+  background: linear-gradient(90deg, #163d30, #246b53, #163d30) !important;
+  border: 1px solid #5ef2b0 !important;
+  color: #ebfff6 !important;
+  border-radius: 4px;
+}

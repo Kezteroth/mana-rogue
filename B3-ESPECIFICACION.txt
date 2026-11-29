@@ -1,0 +1,341 @@
+Implementa el sobre B3 en el juego de cartas existente usando exclusivamente los nombres en clave e IDs siguientes. Son 160 cartas distintas. Mantén los otros sobres, reliquias y guardados. Este documento contiene requisitos de comportamiento; decide tú la arquitectura y las comprobaciones necesarias, reutilizando el motor existente.
+
+Cada entrada incluye alias, ID inmutable, coste, rareza, tipos, estadísticas base y efecto. Separa displayName e imageKey de rulesKey y habilidades. Usa imágenes provisionales neutras. Más adelante solo se reemplazarán nombres e imágenes: no se renumeran IDs ni se reescriben efectos. Mapea los tipos traducidos a las etiquetas internas que ya usa el motor, sin duplicar tribus por idioma. Los bloques se asignan por identidad de colores, incluyendo costes alternativos y habilidades; una tierra o artefacto puede pertenecer a un bloque sin tener esos colores.
+
+Conserva el sistema de sobres: ocho cartas distintas, cinco comunes, dos poco comunes y una rara o mítica. El catálogo tiene 55 comunes, 54 poco comunes, 39 raras y 12 míticas. En el último espacio, cada rara tiene peso 1 y cada mítica 0,5. Usa el sistema de apertura ya existente y permite añadir B3 a la colección sin sustituir otros sobres.
+
+Costes: W blanco, U azul, B negro, R rojo, G verde, C incoloro; números son maná genérico. Cada símbolo híbrido W/U, por ejemplo, se paga con cualquiera de esos dos colores. X se elige al lanzar; XXX significa pagar tres veces X. Sin coste significa que esa cara no se lanza directamente; no equivale a coste cero. Las estadísticas * se calculan mediante su efecto. Las clases avanzan pagando cada nivel en orden, solo como conjuro, y mantienen las habilidades anteriores; sus niveles no son contadores.
+
+Respeta daño frente a pérdida de vidas, lanzar frente a entrar, sacrificios frente a muertes, fichas frente a cartas y controlador frente a propietario. Girar como coste de una criatura respeta el mareo; girar por un efecto es distinto. Un permiso para jugar cartas exiliadas no elimina sus costes, límites de tierras ni tiempos salvo que se indique. Distingue criaturas que entran atacando de criaturas declaradas atacantes. Las copias conservan características copiables; los contadores y bonificaciones temporales no se copian. Las copias de hechizos no se lanzan y, al resolverse como permanentes ficha, no cuentan como fichas creadas. Aplica la regla de leyendas y conserva los estados al guardar/cargar.
+
+Pista: artefacto con «2, sacrificar: roba una carta». Tesoro: artefacto con «girar, sacrificar: agrega un maná de cualquier color». Sangre: artefacto con «1, girar, descartar una carta y sacrificar: roba una carta». Proliferar: elige cualquier número de permanentes y/o jugadores con contadores y agrega a cada elegido uno de cada tipo que ya tenga. Devoción: cuenta los símbolos de los colores indicados en los costes de tus permanentes; cada símbolo híbrido cuenta una sola vez en una devoción conjunta. Adivinar coloca las cartas elegidas al fondo y ordena las restantes arriba; escrutar permite enviarlas al cementerio. Moler envía cartas superiores al cementerio sin robarlas.
+
+ESPECIFICACIONES DE LAS 160 CARTAS
+
+
+Azul Verde 01 B3 | ID: b3_azul_verde_01 | Rara | 1GU | Legendario Criatura — Humano Villano 4/4. Vigilancia. Al principio de tu primera fase principal, puede copiar hasta un artefacto, encantamiento que no sea Aura o tierra objetivo hasta tu próximo turno. Conserva su nombre en clave y se convierte además en criatura legendaria Humano Villano 4/4 con vigilancia.
+
+Azul Verde 02 B3 | ID: b3_azul_verde_02 | Mítica | 2GU | Legendario Criatura — Tritón Mago 2/2. Rebatir 2. Duplica la cantidad de fichas que se crearían bajo tu control.
+
+Verde 01 B3 | ID: b3_verde_01 | Poco común | 1G | Criatura — Elfo Detective 1/3. Al entrar, muele tres cartas propias. Por 3G y sacrificar esta criatura, devuelve todas las tierras de tu cementerio al campo giradas.
+
+Rojo Verde 01 B3 | ID: b3_rojo_verde_01 | Rara | 1RRG | Encantamiento. Al comenzar cada combate propio, crea un Alien rojo 1/1 con prisa y obligación de atacar cada combate si puede. Entra con tantos contadores +1/+1 como contadores de invasión tenía este encantamiento. Después añade un contador de invasión al encantamiento.
+
+Blanco Rojo 01 B3 | ID: b3_blanco_rojo_01 | Rara | 1RW | Legendario Criatura — Humano Soldado 1/2. Cuando atacas con una o más criaturas que no sean Gnomos, pon un contador +1/+1 sobre esta criatura. Después crea tantos Gnomos artefacto incoloros 1/1 girados y atacando como contadores +1/+1 tenga.
+
+Blanco Rojo 02 B3 | ID: b3_blanco_rojo_02 | Poco común | RW | Legendario Artefacto Criatura — Juguete 1/3. Al atacar, hace X daños a cada oponente y ganas X vidas; X es la cantidad de criaturas propias con fuerza 2 o menos al resolver.
+
+Blanco 01 B3 | ID: b3_blanco_01 | Mítica | 3WW | Criatura — Ángel 3/4. Vuelo y vínculo vital. Cada evento de ganancia de vidas propio pone un contador +1/+1 en cada criatura propia.
+
+Verde 02 B3 | ID: b3_verde_02 | Poco común | 3G | Criatura — Elfo Artífice 3/3. Al entrar, roba una carta por cada criatura propia que tenga al menos un contador +1/+1.
+
+Blanco Rojo 03 B3 | ID: b3_blanco_rojo_03 | Rara | 3RW | Encantamiento. En tu mantenimiento, añade un contador de reunión a este encantamiento y después crea un Soldado rojo y blanco 1/1 con prisa por cada contador de reunión que tenga.
+
+Azul 01 B3 | ID: b3_azul_01 | Poco común | 1U | Criatura — Tritón Mago 1/3. Al entrar, mira las tres primeras cartas de tu biblioteca. Puedes revelar un instantáneo o conjuro y ponerlo en tu mano. El resto va al fondo en el orden que elijas.
+
+Blanco Rojo 04 B3 | ID: b3_blanco_rojo_04 | Mítica | 2RRWW | Legendario Criatura — Ángel 3/4. Vuelo, vigilancia y prisa. La primera vez que ataca en cada turno, endereza todas tus criaturas y añade una fase de combate después de la actual. Puede dispararse de nuevo en otro turno, pero no en un segundo ataque del mismo turno.
+
+Blanco Azul 01 B3 | ID: b3_blanco_azul_01 | Poco común | 2 | Artefacto. Paga 1 y gira este artefacto para agregar WU.
+
+Negro 01 B3 | ID: b3_negro_01 | Poco común | 2B | Conjuro. Puedes sacrificar un artefacto, encantamiento o ficha como coste adicional. Devuelve hasta dos criaturas objetivo de tu cementerio a tu mano; si pagaste ese sacrificio, puedes poner una de ellas, de valor de maná 4 o menos, en el campo en vez de en la mano.
+
+Blanco Azul 02 B3 | ID: b3_blanco_azul_02 | Mítica | 4WU | Legendario Criatura — Humano Noble Arquero 3/5. Alcance y vigilancia. Duplica cada robo propio salvo la primera carta que robes en cada uno de tus pasos de robar. También duplica la cantidad de fichas que se crearían bajo tu control.
+
+Blanco Azul 03 B3 | ID: b3_blanco_azul_03 | Rara | 2WU | Criatura — Humano Ciudadano 2/3. Puedes lanzarla con destello si controlas un Humano. Tus otras criaturas obtienen +1/+1. Al entrar o atacar, roba y después descarta una carta; si descartaste una carta que no sea tierra, crea un Humano Soldado blanco 1/1.
+
+Blanco Negro 01 B3 | ID: b3_blanco_negro_01 | Poco común | WB | Legendario Criatura — Vampiro Caballero 2/1. Sacrifica otra criatura o artefacto propios para poner un contador +1/+1 sobre esta criatura.
+
+Negro 02 B3 | ID: b3_negro_02 | Poco común | 2B | Encantamiento. Al entrar, crea un Humano Soldado blanco 1/1. Cuando muere una criatura propia, cada oponente pierde 1 vida y tú ganas 1 vida.
+
+Negro Verde 01 B3 | ID: b3_negro_verde_01 | Mítica | 5BG | Legendario Criatura — Anciano Dragón 4/4. Vuelo. Al comienzo de cada mantenimiento, también los ajenos, crea una Peste negra y verde 1/1 cuya muerte te hace ganar 1 vida. Paga 10 vidas para enderezar todas tus tierras, solo una vez por turno.
+
+Verde 03 B3 | ID: b3_verde_03 | Común | 1G | Criatura — Elemental 1/1. Al entrar, muele tres cartas propias. Puedes tomar una tierra de entre esas cartas y ponerla en tu mano. Si no lo haces, pon un contador +1/+1 sobre esta criatura.
+
+Negro Verde 02 B3 | ID: b3_negro_verde_02 | Rara | 1BG | Legendario Criatura — Peste 3/4. Cuando ganas vidas, pon un contador +1/+1 sobre cada Peste, Murciélago, Insecto, Serpiente y Araña propios. Cada criatura recibe solo un contador por evento aunque tenga varios de esos tipos.
+
+Blanco Negro 02 B3 | ID: b3_blanco_negro_02 | Común | W/B | Criatura — Zombi Clérigo 1/1. Vínculo vital. Desde tu cementerio, paga 2 y un maná W o B para devolver esta carta a tu mano.
+
+Negro Rojo 01 B3 | ID: b3_negro_rojo_01 | Común | Sin coste | Tierra. Entra girada. Al entrar, ganas 1 vida. Girar: agrega B o R.
+
+Negro Rojo 02 B3 | ID: b3_negro_rojo_02 | Poco común | BR | Criatura — Vampiro 3/2. Al entrar, crea una Sangre. Gira y sacrifica esta criatura para dar -X/-X a una criatura objetivo hasta fin de turno; X es el doble de tus fichas Sangre al resolver. Activa solo como conjuro.
+
+Blanco Verde 01 B3 | ID: b3_blanco_verde_01 | Común | Sin coste | Tierra. Entra girada. Al entrar, ganas 1 vida. Girar: agrega G o W.
+
+Negro Verde 03 B3 | ID: b3_negro_verde_03 | Común | BG | Criatura — Espíritu Rana 2/2. Cuando entra esta criatura u otra criatura propia, ganas 1 vida.
+
+Blanco Rojo 05 B3 | ID: b3_blanco_rojo_05 | Poco común | RW | Instantáneo. Elige un modo: hacer 4 daños a un jugador o permanente de lealtad objetivo; dar indestructible a tus permanentes hasta fin de turno; o dar dañar dos veces a una criatura objetivo hasta fin de turno.
+
+Rojo Verde 02 B3 | ID: b3_rojo_verde_02 | Poco común | RG | Conjuro. Mira las seis primeras cartas de tu biblioteca y puedes revelar una criatura. Si su valor de maná es 2 o menos, puedes ponerla en el campo con prisa hasta fin de turno; si no la pusiste así, va a tu mano. El resto va al fondo al azar.
+
+Azul Verde 03 B3 | ID: b3_azul_verde_03 | Poco común | 1GU | Encantamiento. Cada vez que una criatura propia con algún contador +1/+1 hace daño de combate a un jugador, puedes robar una carta. Se dispara por cada criatura que cumpla la condición.
+
+Blanco 02 B3 | ID: b3_blanco_02 | Rara | 2W | Encantamiento — Clase. Clase. Cuando entran una o más fichas propias, roba una carta, como máximo una vez por turno. Nivel 2 por W: al alcanzarlo, crea una copia de una ficha propia objetivo. Nivel 3 por 3W: tus fichas de criatura obtienen +2/+2.
+
+Blanco Azul 04 B3 | ID: b3_blanco_azul_04 | Común | 3W/U | Criatura — Gato Ave 3/3. Vuelo. Al atacar, endereza un artefacto o criatura objetivo, de cualquier jugador.
+
+Blanco Rojo 06 B3 | ID: b3_blanco_rojo_06 | Común | 2R/W | Instantáneo. Elige un modo: tus criaturas obtienen +2/+0 hasta fin de turno; o una criatura objetivo obtiene +2/+0 y primer golpe hasta fin de turno y recibe un contador +1/+1 permanente.
+
+Blanco 03 B3 | ID: b3_blanco_03 | Poco común | W | Encantamiento — Clase. Clase. Tus ganancias de vidas aumentan en 1 por evento. Nivel 2 por 3W: al ganar vidas, pon un contador +1/+1 en una criatura objetivo. Nivel 3 por 4W: al alcanzarlo, reanima una criatura propia objetivo y ganas vidas iguales a su resistencia.
+
+Verde 04 B3 | ID: b3_verde_04 | Poco común | 2G | Encantamiento. En tu mantenimiento, si controlas una criatura de fuerza 4 o más, roba una carta. Comprueba la condición al disparar y resolver.
+
+Blanco Verde 02 B3 | ID: b3_blanco_verde_02 | Poco común | GW | Criatura — Centauro Clérigo 2/2. Si fueras a poner contadores +1/+1 en una criatura propia, pon uno adicional por evento. Cuando esta criatura muere, ganas vidas iguales a su última fuerza en el campo.
+
+Azul 02 B3 | ID: b3_azul_02 | Común | U | Instantáneo. Escruta 1 y después roba una carta.
+
+Azul Negro 01 B3 | ID: b3_azul_negro_01 | Rara | 3UB | Criatura — Horror */*. Su fuerza y resistencia son iguales al total de cartas en los cementerios rivales. Cuando lanzas cualquier hechizo, cada oponente revela cartas hasta revelar una tierra y pone todas las reveladas en su cementerio; sin tierras, revela y muele el resto de su biblioteca.
+
+Blanco Negro 03 B3 | ID: b3_blanco_negro_03 | Poco común | WB | Criatura — Zombi Caballero 2/2. Cuando entra otra criatura propia, cada oponente pierde 1 vida.
+
+Negro 03 B3 | ID: b3_negro_03 | Común | B | Instantáneo. Exige sacrificar una criatura como coste adicional. Al resolver, roba dos cartas.
+
+Azul Rojo 01 B3 | ID: b3_azul_rojo_01 | Poco común | UURR | Criatura — Draco */4. Vuelo. Su fuerza es el total de instantáneos y conjuros que posees entre tu cementerio y el exilio. Al entrar, roba una carta.
+
+Negro 04 B3 | ID: b3_negro_04 | Común | 2B | Criatura — Zombi Ave 2/1. Vuelo. Al entrar o morir, muele dos cartas propias.
+
+Blanco Negro 04 B3 | ID: b3_blanco_negro_04 | Poco común | WB | Criatura — Vampiro 1/2. Cuando muere esta criatura, otra criatura propia o un permanente de lealtad propio, cada oponente pierde 1 vida y tú ganas 1 vida.
+
+Azul Negro 02 B3 | ID: b3_azul_negro_02 | Rara | Forma A: 1B | Criatura — Pesadilla */* ; Forma B: 1U | Conjuro — Aventura. Forma A: fuerza y resistencia iguales al número de cartas de criatura en todos los cementerios. Aventura B por 1U, conjuro: un jugador objetivo muele cuatro cartas. Tras resolverse la aventura, exilia esta carta y permite lanzar su criatura desde allí; no son dos cartas distintas.
+
+Blanco 04 B3 | ID: b3_blanco_04 | Rara | 1W | Encantamiento. Cada vez que ganas vidas, puedes pagar 2 para robar una carta. Por 3W, crea un Soldado blanco 1/1 con vínculo vital.
+
+Blanco 05 B3 | ID: b3_blanco_05 | Poco común | WW | Legendario Encantamiento Criatura — Semidiós 2/*. Su resistencia es tu devoción al blanco. Cuando otra criatura propia entra o muere, ganas 1 vida.
+
+Negro 05 B3 | ID: b3_negro_05 | Común | 1B | Instantáneo. Exige sacrificar un artefacto o criatura como coste adicional. Al resolver, roba dos cartas y crea un Tesoro.
+
+Azul 03 B3 | ID: b3_azul_03 | Común | 1U | Instantáneo. Roba una carta y crea una Pista.
+
+Azul 04 B3 | ID: b3_azul_04 | Poco común | 2U | Criatura — Homárido Mercenario 2/4. Cuando haces objetivo a un oponente, un permanente suyo, un hechizo o habilidad que controla, o una carta de su cementerio con un hechizo o habilidad propios, cada oponente muele tres cartas. Solo se dispara una vez por turno.
+
+Rojo 01 B3 | ID: b3_rojo_01 | Común | 1R | Instantáneo. Como coste adicional, sacrifica un artefacto o descarta una carta. Al resolver, roba dos cartas.
+
+Negro Verde 04 B3 | ID: b3_negro_verde_04 | Poco común | BG | Legendario Criatura — Dríada Druida 1/3. Cuando ganas vidas, cada oponente pierde 1 vida. Por 1 y sacrificar otra criatura, esta criatura obtiene +X/+0 hasta fin de turno, siendo X la fuerza de la sacrificada.
+
+Azul Negro 03 B3 | ID: b3_azul_negro_03 | Común | Sin coste | Tierra. Entra girada. Al entrar, ganas 1 vida. Girar: agrega U o B.
+
+Blanco Rojo 07 B3 | ID: b3_blanco_rojo_07 | Común | RW | Criatura — Humano Ciudadano 3/1. Vigilancia. Puede lanzarse boca abajo por 3 como criatura incolora 2/2 con rebatir 2. Darle la vuelta cuesta dos manás híbridos R/W. Al ponerse boca arriba, crea dos Perros blancos 1/1 girados.
+
+Blanco 06 B3 | ID: b3_blanco_06 | Común | W | Criatura — Humano Soldado 1/1. Al morir, crea un Espíritu blanco 1/1 con vuelo.
+
+Azul Verde 04 B3 | ID: b3_azul_verde_04 | Rara | XXXGU | Conjuro. Elige X al lanzar y paga XXXGU. Elige X permanentes objetivo distintos; crea X fichas copia de cada uno. Conserva los tipos, habilidades y demás características copiables de cada original.
+
+Rojo 02 B3 | ID: b3_rojo_02 | Común | 1R | Conjuro. Crea dos Trasgos rojos 1/1.
+
+Blanco Verde 03 B3 | ID: b3_blanco_verde_03 | Rara | GW | Instantáneo. Elige dos modos distintos: prevenir este turno todo el daño de un instantáneo o conjuro objetivo; hacer que un jugador objetivo sacrifique un encantamiento; poner un contador +1/+1 en una criatura objetivo; o hacer luchar a una criatura propia objetivo contra otra criatura objetivo que no controles.
+
+Blanco Verde 04 B3 | ID: b3_blanco_verde_04 | Común | 4G/W | Criatura — Humano Soldado 3/4. Vigilancia. Al entrar, pon un contador +1/+1 en cada una de hasta dos criaturas propias objetivo distintas; puede incluirse a sí misma.
+
+Azul 05 B3 | ID: b3_azul_05 | Poco común | 3U | Encantamiento. Cuando lanzas un hechizo artefacto, crea un Tóptero artefacto incoloro 1/1 con vuelo.
+
+Blanco Negro 05 B3 | ID: b3_blanco_negro_05 | Poco común | WB | Legendario Criatura — Fírexiano Kor Clérigo 2/2. Toque mortal. Cuando entra otra criatura propia, ganas 1 vida. Cuando muere otra criatura propia, cada oponente pierde 1 vida.
+
+Blanco Negro 06 B3 | ID: b3_blanco_negro_06 | Mítica | 2WB | Legendario Criatura — Vampiro Caballero 1/1. Vínculo vital. Cada otra criatura que muere, también rival, pone un contador +1/+1 sobre esta criatura. Al morir, crea tantos Vampiros blancos 1/1 con vínculo vital como su última fuerza en el campo.
+
+Azul Rojo 02 B3 | ID: b3_azul_rojo_02 | Poco común | 1UR | Criatura — Draco */4. Vuelo. Su fuerza es el número de instantáneos y conjuros en tu cementerio.
+
+Verde 05 B3 | ID: b3_verde_05 | Común | G | Criatura — Elfo Chamán 1/1. Cuando entra cualquier otra criatura, también rival, ganas 1 vida.
+
+Negro Rojo 03 B3 | ID: b3_negro_rojo_03 | Rara | 2B | Legendario Criatura — Vampiro Soldado 2/2. Vuelo. Solo como conjuro, sacrifica otra criatura o artefacto para ponerle un contador +1/+1; si sacrificaste un Tesoro, gana vínculo vital hasta fin de turno. Al morir, puedes pagar 1 y un maná B o R para que haga a cada oponente daño igual a su última fuerza.
+
+Verde 06 B3 | ID: b3_verde_06 | Poco común | 2G | Criatura — Elfo Druida 3/2. Cuando entra una tierra propia, prolifera.
+
+Azul Negro 04 B3 | ID: b3_azul_negro_04 | Poco común | 3UB | Conjuro. Cada jugador muele dos cartas. Después elige una carta de criatura de cualquier cementerio y ponla en el campo bajo tu control; esa elección no hace objetivo.
+
+Blanco Verde 05 B3 | ID: b3_blanco_verde_05 | Común | GW | Criatura — Perro 0/0. Vigilancia. Entra con tres contadores +1/+1.
+
+Azul 06 B3 | ID: b3_azul_06 | Poco común | 2U | Criatura — Humano Mago 2/2. Cuando lanzas un hechizo que no sea criatura, prolifera.
+
+Negro Rojo 04 B3 | ID: b3_negro_rojo_04 | Común | B/R | Criatura — Diablo 1/1. Al morir, hace 1 daño a cualquier objetivo de daño legal.
+
+Blanco Rojo 08 B3 | ID: b3_blanco_rojo_08 | Poco común | RW | Instantáneo. Elige un modo: crear dos Trasgos rojos 1/1; o dar +X/+X a una criatura objetivo hasta fin de turno, siendo X el número de criaturas propias al resolver.
+
+Azul Rojo 03 B3 | ID: b3_azul_rojo_03 | Mítica | 2UR | Legendario Criatura — Anciano Dragón 3/4. Vuelo. Al entrar, crea un Tesoro. Tus artefactos pueden girarse para agregar un maná de cualquier color, solo para lanzar instantáneos o conjuros. Esta habilidad no sacrifica el artefacto.
+
+Azul Rojo 04 B3 | ID: b3_azul_rojo_04 | Común | UR | Criatura — Trasgo Mago 2/2. Tus instantáneos y conjuros cuestan un maná genérico menos.
+
+Blanco Verde 06 B3 | ID: b3_blanco_verde_06 | Poco común | 1GW | Criatura — Unicornio 2/2. Cuando entra otra criatura propia, pon un contador +1/+1 sobre ella.
+
+Rojo 03 B3 | ID: b3_rojo_03 | Rara | R | Instantáneo. Paga R y elige uno o más modos, añadiendo sus costes: +2R, endereza tus criaturas y, si estás en tu fase de combate, añade otro combate después de esta fase; +2, tus criaturas obtienen +1/+0 y primer golpe hasta fin de turno; +R, elige un oponente y cada daño de combate de una criatura propia a él este turno crea un Tesoro girado.
+
+Rojo 04 B3 | ID: b3_rojo_04 | Poco común | 2R | Criatura — Trasgo Chamán 2/2. Cuando lanzas un instantáneo o conjuro, hace 2 daños a cada oponente.
+
+Rojo Verde 03 B3 | ID: b3_rojo_verde_03 | Rara | 2RG | Legendario Criatura — Humano Explorador 2/3. Alcance y primer golpe. Al comienzo de cada combate propio, pon X contadores +1/+1 en otra criatura propia objetivo, siendo X la fuerza de esta criatura. La elegida gana prisa hasta fin de turno.
+
+Blanco Azul 05 B3 | ID: b3_blanco_azul_05 | Rara | 1WU | Legendario Criatura — Humano Artífice 1/2. Por 1WU y girar, devuelve a tu mano un artefacto o encantamiento objetivo de tu cementerio.
+
+Blanco Verde 07 B3 | ID: b3_blanco_verde_07 | Común | 3G/WG/W | Criatura — Conejo Ciudadano 3/2. Al entrar, crea dos Conejos blancos 1/1.
+
+Blanco Rojo 09 B3 | ID: b3_blanco_rojo_09 | Poco común | 2RW | Conjuro. Crea dos Soldados blancos 1/1. Después tus criaturas presentes obtienen +1/+1 y prisa hasta fin de turno.
+
+Azul Verde 05 B3 | ID: b3_azul_verde_05 | Mítica | XGU | Criatura — Medusa Hydra Bestia 0/0. Al lanzar este hechizo, ganas la mitad de X vidas y robas la mitad de X cartas, redondeando ambas cantidades hacia abajo. Vuelo y arrollar. Entra con X contadores +1/+1.
+
+Azul Rojo 05 B3 | ID: b3_azul_rojo_05 | Rara | 3UR | Criatura — Dragón 4/4. Vuelo y prisa. Puedes lanzar conjuros con los tiempos de un instantáneo.
+
+Negro Rojo 05 B3 | ID: b3_negro_rojo_05 | Rara | 2BR | Criatura — Vampiro Dragón 3/3. Vuelo. Cuando se gira, exilia hasta una carta objetivo de un cementerio y pon un contador +1/+1 sobre esta criatura. Sacrifica otra criatura para darle indestructible hasta fin de turno y después girarla; puede activarse aunque ya esté girada.
+
+Rojo 05 B3 | ID: b3_rojo_05 | Poco común | 1R | Encantamiento. Cuando entra una criatura propia, hace 1 daño a cada oponente.
+
+Blanco 07 B3 | ID: b3_blanco_07 | Poco común | 1W | Criatura — Humano Artífice 1/1. Al entrar, mira las cuatro primeras cartas y puedes revelar y tomar un artefacto; el resto va al fondo al azar. Cuando entra uno o más artefactos propios, pon un contador +1/+1 sobre esta criatura, solo una vez por turno.
+
+Blanco 08 B3 | ID: b3_blanco_08 | Poco común | 1W | Encantamiento. Tus fichas de criatura obtienen +1/+1 y vigilancia.
+
+Negro Verde 05 B3 | ID: b3_negro_verde_05 | Rara | 2BBGG | Legendario Criatura — Elfo Chamán 2/3. Al entrar, crea un Insecto negro y verde 1/1 por cada carta de criatura en tu cementerio. Por BG y sacrificar otra criatura, ganas 1 vida y robas una carta.
+
+Azul Rojo 06 B3 | ID: b3_azul_rojo_06 | Poco común | UR | Instantáneo. Elige un modo: contrarrestar un hechizo objetivo que no sea criatura salvo que su controlador pague 2; hacer 2 daños a una criatura objetivo; o robar dos cartas y después descartar dos.
+
+Negro Rojo 06 B3 | ID: b3_negro_rojo_06 | Rara | 3BR | Legendario Criatura — Humano Chamán 3/4. Cuando lanzas un instantáneo o conjuro, elige: darle toque mortal y vínculo vital a ese hechizo; o crear un Diablillo rojo 2/2 cuya muerte hace 2 daños a cada oponente. El daño lo hace la fuente indicada, no esta criatura.
+
+Negro Verde 06 B3 | ID: b3_negro_verde_06 | Común | Sin coste | Tierra. Entra girada. Al entrar, ganas 1 vida. Girar: agrega B o G.
+
+Negro Rojo 07 B3 | ID: b3_negro_rojo_07 | Poco común | BR | Legendario Criatura — Humano Chamán 1/1. Cuando sacrificas un permanente, pon un contador +1/+1 sobre esta criatura. Al morir, hace a cualquier objetivo legal daño igual a su última fuerza en el campo.
+
+Azul Rojo 07 B3 | ID: b3_azul_rojo_07 | Rara | UR | Legendario Criatura — Humano Mago 1/2. Vuelo y prisa. Girar: el próximo instantáneo o conjuro que lances este turno cuesta X manás genéricos menos, siendo X el número de Magos propios al resolver esta habilidad.
+
+Negro Rojo 08 B3 | ID: b3_negro_rojo_08 | Rara | Forma A: 2BR | Legendario Criatura — Humano Mutante Mago 3/4 ; Forma B: Sin coste | Legendario Criatura — Avatar Mago 4/6. Forma A: al comenzar tu paso final, crea un Mago negro 0/1 girado con «Cuando lanzas un hechizo que no sea criatura, esta ficha hace 1 daño a cada oponente». Después, si controlas cuatro o más Magos, transforma esta misma carta en su forma B. Forma B: Avatar Mago legendario 4/6 que duplica el daño que cualquier Mago propio haría a un permanente o jugador.
+
+Blanco Verde 08 B3 | ID: b3_blanco_verde_08 | Poco común | 1GW | Legendario Criatura — Gato Guerrero 3/3. Los oponentes no pueden lanzar hechizos durante tu turno. Cuando una o más criaturas propias con fuerza mayor que su fuerza base hacen daño de combate a un jugador, roba una carta por ese grupo de daño a ese jugador.
+
+Negro Rojo 09 B3 | ID: b3_negro_rojo_09 | Poco común | 1BR | Legendario Criatura — Klingon Guerrero 1/4. Al comenzar cada combate propio, crea un Guerrero Klingon rojo 2/1 con prisa y sacrifícalo al comienzo del próximo paso final. Por 2 y sacrificar otra criatura o artefacto, escruta 1.
+
+Blanco Verde 09 B3 | ID: b3_blanco_verde_09 | Rara | 2GW | Legendario Criatura — Unicornio 2/2. Vínculo vital. Al comenzar cada paso final, si ganaste vidas ese turno, puedes repartir hasta esa cantidad de contadores +1/+1 entre otras criaturas objetivo, propias o rivales. Usa el total de vidas ganadas, sin restar las perdidas.
+
+Azul Negro 05 B3 | ID: b3_azul_negro_05 | Rara | UB | Legendario Criatura — Metamorfo Detective 2/3. Al atacar, exilia una carta objetivo de un cementerio y después crea una Pista. Cuando sacrificas una Pista, puedes convertir esta criatura en copia hasta fin de turno de una carta de criatura exiliada por ella. No conserva automáticamente su nombre ni otras habilidades al copiar.
+
+Blanco Negro 07 B3 | ID: b3_blanco_negro_07 | Rara | 2WWB | Legendario Criatura — Ángel 4/5. Vuelo y vínculo vital. La muerte de otra criatura propia que no sea ficha devuelve esa carta a la mano de su propietario al comienzo del próximo paso final. Las criaturas rivales que fueran a morir se exilian en su lugar.
+
+Azul Verde 06 B3 | ID: b3_azul_verde_06 | Poco común | 2GU | Criatura — Rana Druida 4/4. Alcance. Por 1GU, exilia otra criatura propia objetivo y devuélvela inmediatamente bajo control de su propietario con un contador +1/+1. Activa solo como conjuro.
+
+Blanco 09 B3 | ID: b3_blanco_09 | Común | Forma A: W | Criatura — Humano Clérigo 1/1 ; Forma B: Sin coste | Criatura — Espíritu Clérigo 1/1. Forma A: cuando entra otra criatura propia, ganas 1 vida. Desde tu cementerio, puedes lanzarla transformada por 1W. Forma B: Espíritu Clérigo 1/1 con vuelo; cuando otra criatura propia sale del campo, ganas 1 vida. Si esta forma B fuera a ir a cualquier cementerio desde cualquier zona, se exilia en su lugar.
+
+Negro Rojo 10 B3 | ID: b3_negro_rojo_10 | Poco común | 1BR | Criatura — Diablo 3/3. Cada vez que cualquier jugador sacrifica un permanente, esta criatura hace 1 daño a cualquier objetivo legal.
+
+Blanco Azul 06 B3 | ID: b3_blanco_azul_06 | Rara | WU | Legendario Artefacto Criatura — Robot */3. Su fuerza es el número de artefactos propios. Si aún no tenías velocidad, iníciala en 1; sube una vez por turno propio cuando un oponente pierda vidas, hasta un máximo de 4. A velocidad 4, cada artefacto que lances permite pagar 1 para copiar ese hechizo; la copia se resuelve como ficha, sin contarse como una ficha creada.
+
+Azul Verde 07 B3 | ID: b3_azul_verde_07 | Poco común | GU | Criatura — Tritón Mutante 1/1. Vuelo. Al entrar, pon un contador +1/+1 en una criatura propia objetivo, incluida ella misma si quieres. Por 3GU, prolifera.
+
+Negro 06 B3 | ID: b3_negro_06 | Rara | 2B | Criatura — Zombi Caballero 3/2. Cuando muere una criatura propia que no sea ficha, incluida esta, esta fuente te hace 1 daño y robas una carta.
+
+Azul Negro 06 B3 | ID: b3_azul_negro_06 | Común | 2U/BU/B | Criatura — Rata Brujo 2/5. Con siete o más cartas en tu cementerio obtiene +3/+0. Por 2 y un maná U o B, escruta 1.
+
+Negro 07 B3 | ID: b3_negro_07 | Poco común | 1B | Criatura — Zombi Tritón 2/1. Toque mortal. Al entrar, muele dos cartas propias y ganas 2 vidas.
+
+Azul 07 B3 | ID: b3_azul_07 | Rara | 1UU | Encantamiento. Puede entrar como copia de cualquier artefacto o encantamiento del campo, propio o rival. Aplica sus habilidades de entrada; no hace objetivo al elegir qué copiar.
+
+Azul Negro 07 B3 | ID: b3_azul_negro_07 | Común | 1UB | Conjuro. Escruta 2, roba dos cartas y después este hechizo te hace 2 daños.
+
+Negro Verde 07 B3 | ID: b3_negro_verde_07 | Rara | XBG | Legendario Criatura — Horror */*. Al lanzar, revela cartas de tu biblioteca hasta revelar X criaturas; todas las criaturas reveladas van a tu cementerio y el resto al fondo al azar. Su fuerza y resistencia son el número de cartas de criatura en tu cementerio.
+
+Blanco Azul 07 B3 | ID: b3_blanco_azul_07 | Común | 2W/U | Criatura — Humano Ciudadano 2/2. Vigilancia. Al entrar, roba y después descarta una carta. Si descartaste una carta que no sea tierra, crea un Humano Soldado blanco 1/1.
+
+Negro Verde 08 B3 | ID: b3_negro_verde_08 | Común | 1BG | Criatura — Peste Simio 2/3. Arrollar. Cuando ganas vidas, pon un contador +1/+1 sobre esta criatura.
+
+Negro Verde 09 B3 | ID: b3_negro_verde_09 | Poco común | 2BG | Criatura — Elfo Arquero 2/3. Alcance y toque mortal. Cuando muere cualquier otra criatura, cada oponente pierde 1 vida.
+
+Azul Verde 08 B3 | ID: b3_azul_verde_08 | Común | G/UG/U | Criatura — Rana Consejero 1/1. Al entrar, roba una carta.
+
+Blanco Negro 08 B3 | ID: b3_blanco_negro_08 | Común | 1W/B | Criatura — Humano Ciudadano Aliado 2/1. Al morir, crea un Aliado blanco 1/1.
+
+Blanco 10 B3 | ID: b3_blanco_10 | Común | 1W | Instantáneo. Crea dos Soldados blancos 1/1.
+
+Negro Rojo 11 B3 | ID: b3_negro_rojo_11 | Común | B/RB/R | Criatura — Humano Bersérker 2/1. Prisa. Sin más habilidades.
+
+Negro Rojo 12 B3 | ID: b3_negro_rojo_12 | Mítica | 2BBR | Legendario Criatura — Demonio Mercenario 6/5. Vuelo y arrollar. Cuando sacrificas otra criatura, exilia de la biblioteca de un jugador objetivo tantas cartas como el valor de maná de la sacrificada. Puedes jugarlas hasta tu próximo paso final, pagando sus hechizos con maná de cualquier tipo. Sacrificar otra criatura le da indestructible hasta fin de turno y la gira, solo una vez por turno.
+
+Rojo 06 B3 | ID: b3_rojo_06 | Común | 1R | Conjuro. Exilia las dos primeras cartas propias; puedes jugarlas hasta el final de tu próximo turno. Conserva los costes y los tiempos normales para jugarlas.
+
+Rojo 07 B3 | ID: b3_rojo_07 | Común | R | Criatura — Trasgo Pirata 1/2. Primer golpe y prisa. Por 2R y sacrificar esta criatura, roba una carta y crea un Tesoro.
+
+Rojo 08 B3 | ID: b3_rojo_08 | Rara | 2RR | Conjuro. Endereza todas las criaturas que hayan atacado este turno, de cualquier jugador. Si se resuelve en una fase principal, añade tras ella una fase de combate seguida de otra principal. No concede prisa.
+
+Rojo Verde 04 B3 | ID: b3_rojo_verde_04 | Poco común | 1RG | Encantamiento. Tus hechizos de criatura no pueden ser contrarrestados. Tus criaturas que no sean fichas entran con la elección entre un contador +1/+1 o prisa permanente.
+
+Rojo 09 B3 | ID: b3_rojo_09 | Poco común | 2R | Encantamiento. Tus criaturas tienen prisa. Tus criaturas legendarias obtienen +1/+0.
+
+Rojo Verde 05 B3 | ID: b3_rojo_verde_05 | Rara | 3RG | Legendario Criatura — Gato Druida 4/3. Al entrar o atacar, crea un artefacto incoloro Meteorito girado: al entrar hace 2 daños a cualquier objetivo y puede girarse para producir un maná de cualquier color. Cuando giras una ficha artefacto para producir maná, agrega un maná adicional de uno de los tipos que esa ficha produjo.
+
+Rojo Verde 06 B3 | ID: b3_rojo_verde_06 | Común | Sin coste | Tierra. Entra girada. Al entrar, ganas 1 vida. Girar: agrega R o G.
+
+Verde 07 B3 | ID: b3_verde_07 | Común | 1G | Criatura — Serpiente Chamán 1/1. Sacrifica esta criatura para buscar una tierra básica en tu biblioteca, ponerla en el campo girada y barajar.
+
+Verde 08 B3 | ID: b3_verde_08 | Común | 3G | Criatura — Lobo 3/3. Al entrar, roba una carta. Durante tu turno puedes pagar 2 para exiliar esta carta de tu mano boca abajo; en un turno posterior puedes lanzarla desde allí por 1G.
+
+Azul Negro 08 B3 | ID: b3_azul_negro_08 | Rara | 1UB | Instantáneo. Un oponente elegido mira las cuatro primeras cartas de tu biblioteca y las divide en dos montones: uno boca arriba y otro boca abajo. Elige un montón para tu mano; el otro va a tu cementerio. Después avanza el emblema de tentación descrito al final.
+
+Rojo Verde 07 B3 | ID: b3_rojo_verde_07 | Poco común | 4RG | Criatura — Dragón 4/4. Vuelo. Al atacar, agrega RRRGGG. Este maná no se vacía al cambiar de pasos o fases durante ese turno.
+
+Rojo Verde 08 B3 | ID: b3_rojo_verde_08 | Común | RG | Criatura — Humano Bersérker 1/1. Arrollar. Si algún oponente recibió daño este turno, entra con dos contadores +1/+1 adicionales.
+
+Verde 09 B3 | ID: b3_verde_09 | Rara | 1G | Criatura — Cieno 2/2. Por G, exilia una carta objetivo de cualquier cementerio. Si era criatura, pon un contador +1/+1 sobre esta criatura y ganas 1 vida.
+
+Blanco Negro 09 B3 | ID: b3_blanco_negro_09 | Común | Sin coste | Tierra. Entra girada. Al entrar, ganas 1 vida. Girar: agrega W o B.
+
+Negro 08 B3 | ID: b3_negro_08 | Común | B | Criatura — Zombi 1/1. Al morir, elige: dar -1/-1 hasta fin de turno a una criatura rival objetivo; o crear un Tesoro.
+
+Negro Verde 10 B3 | ID: b3_negro_verde_10 | Común | 1BG | Criatura — Planta Zombi 3/1. Sacrifica esta criatura para poner un contador +1/+1 en una criatura objetivo. Desde tu cementerio, puedes reemplazar un robo por moler tres cartas propias y devolver esta carta a tu mano; solo si hay al menos tres cartas para moler.
+
+Azul Verde 09 B3 | ID: b3_azul_verde_09 | Rara | GU | Encantamiento. Por 1GU, pon un contador +1/+1 en una criatura propia objetivo. Cada vez que una criatura propia recibe contadores +1/+1, añade la misma cantidad de contadores de crecimiento a este encantamiento. En tu mantenimiento, si tiene al menos veinte contadores de crecimiento, ganas la partida o encuentro actual; comprueba de nuevo al resolver.
+
+Blanco Rojo 10 B3 | ID: b3_blanco_rojo_10 | Común | 1RW | Criatura — Humano Caballero 2/2. Vuelo y prisa. Sin más habilidades.
+
+Azul 08 B3 | ID: b3_azul_08 | Común | U | Conjuro. Mira las dos primeras cartas propias: una va a tu mano y la otra al fondo de tu biblioteca.
+
+Azul Verde 10 B3 | ID: b3_azul_verde_10 | Común | 2G/U | Criatura — Pez Mutante 2/3. Al entrar, crea un Mutágeno: artefacto con «1, girar y sacrificar: pon un contador +1/+1 en una criatura objetivo; solo como conjuro».
+
+Azul Negro 09 B3 | ID: b3_azul_negro_09 | Común | UB | Criatura — Hada Pícaro 2/1. Vuelo. Cuando robas tu tercera carta de un turno, si está en tu cementerio, devuélvela al campo girada. Cuenta cartas individuales, también cuando un efecto roba varias.
+
+Azul Rojo 08 B3 | ID: b3_azul_rojo_08 | Común | Sin coste | Tierra. Entra girada. Al entrar, ganas 1 vida. Girar: agrega U o R.
+
+Azul Negro 10 B3 | ID: b3_azul_negro_10 | Poco común | 3UB | Legendario Criatura — Humano Mago 3/4. Omite tu paso de robar. En tu mantenimiento, mira tres cartas propias: una va a tu mano y el resto al cementerio. Por B, girar y exiliar X cartas de tu cementerio, una criatura objetivo recibe -X/-X hasta fin de turno.
+
+Blanco Negro 10 B3 | ID: b3_blanco_negro_10 | Rara | 2WB | Legendario Criatura — Humano Consejero 2/4. Si la muerte de una criatura dispara una habilidad de un permanente propio, esa habilidad se dispara una vez adicional. Tus fichas de criatura tienen vigilancia y vínculo vital. No duplica indiscriminadamente los sacrificios ni las salidas del campo que no sean muertes.
+
+Blanco Negro 11 B3 | ID: b3_blanco_negro_11 | Rara | 1WB | Legendario Criatura — Humano Consejero 2/3. Sacrifica tres criaturas blancas para exiliar una criatura objetivo. Cuando muere otra criatura negra propia, crea un Espíritu blanco 1/1 con vuelo.
+
+Azul Negro 11 B3 | ID: b3_azul_negro_11 | Poco común | 3UB | Legendario Criatura — Humano Consejero 3/4. Al entrar, un jugador objetivo muele tres cartas. Después refuerza un Ejército propio con X contadores +1/+1, siendo X el número de instantáneos y conjuros en el cementerio de ese jugador. Añade Orco a sus tipos. Si no hay Ejército propio, primero crea un Ejército Orco negro 0/0.
+
+Azul Negro 12 B3 | ID: b3_azul_negro_12 | Mítica | 3UB | Legendario Criatura — Dios 5/5. En tu mantenimiento, cada oponente pierde X vidas y tú adivinas X, siendo X tus Zombis. Por 2UB, exilia una criatura objetivo de cualquier cementerio y crea su copia como criatura Zombi negra con estadísticas base 4/4, conservando los otros tipos de carta. Cuando esta criatura muere, devuélvela a la mano de su propietario al comienzo del próximo paso final.
+
+Rojo 10 B3 | ID: b3_rojo_10 | Poco común | 1R | Criatura — Humano Chamán 0/3. Defensor. Girar: hace 1 daño a cada oponente. Cuando lanzas un instantáneo o conjuro, endereza esta criatura.
+
+Azul Rojo 09 B3 | ID: b3_azul_rojo_09 | Poco común | UR | Criatura — Humano Monje 2/1. Cuando lanzas un hechizo que no sea criatura, crea un Soldado artefacto incoloro 1/1.
+
+Azul 09 B3 | ID: b3_azul_09 | Rara | 2UU | Encantamiento. En tu mantenimiento, si controlas algún artefacto, crea un Tóptero artefacto incoloro 1/1 con vuelo. Cuando una o más criaturas artefacto propias hacen daño de combate a un jugador, roba una carta por ese grupo de daño a ese jugador.
+
+Azul Verde 11 B3 | ID: b3_azul_verde_11 | Común | Sin coste | Tierra. Entra girada. Al entrar, ganas 1 vida. Girar: agrega G o U.
+
+Azul 10 B3 | ID: b3_azul_10 | Común | U | Instantáneo. Un jugador objetivo muele dos cartas y después tú robas una carta.
+
+Blanco 11 B3 | ID: b3_blanco_11 | Común | W | Criatura — Humano Soldado 1/2. Al entrar, crea una Pista.
+
+Blanco Azul 08 B3 | ID: b3_blanco_azul_08 | Poco común | 1WU | Legendario Criatura — Humano Guerrero 2/1. Cuando entra un artefacto propio, pon un contador +1/+1 sobre esta criatura. Al atacar, gira una criatura rival objetivo.
+
+Blanco Verde 10 B3 | ID: b3_blanco_verde_10 | Rara | 1GW | Legendario Criatura — Humano Clérigo 2/2. Entrenamiento: al atacar junto a una criatura con mayor fuerza, recibe un contador +1/+1. Cuando lanzas un hechizo de criatura, crea un Humano Soldado verde y blanco 1/1 con entrenamiento.
+
+Blanco Azul 09 B3 | ID: b3_blanco_azul_09 | Común | Sin coste | Tierra. Entra girada. Al entrar, ganas 1 vida. Girar: agrega W o U.
+
+Azul Rojo 10 B3 | ID: b3_azul_rojo_10 | Rara | XUR | Instantáneo. Elige X al lanzar. Hace X daños a cualquier objetivo legal. Después roba dos cartas y descarta una.
+
+Blanco Azul 10 B3 | ID: b3_blanco_azul_10 | Común | 1W/U | Instantáneo. Exilia una criatura objetivo. Devuélvela al campo bajo control de su propietario al comienzo del próximo paso final.
+
+Azul Rojo 11 B3 | ID: b3_azul_rojo_11 | Común | 1U/R | Instantáneo. Roba una carta; si este hechizo no se lanzó desde tu mano, roba dos en su lugar. Puedes lanzarlo desde tu cementerio pagando 1 y dos manás híbridos U/R y descartando otra carta. Tras usar ese permiso, se exilia en lugar de ir a otra zona al salir de la pila.
+
+Azul Rojo 12 B3 | ID: b3_azul_rojo_12 | Mítica | 1UR | Legendario Criatura — Mago 0/3. Por 0, agrega tanto maná U y/o R como la fuerza de esta criatura, solo en tu turno y una vez por turno. Cuando lanzas un hechizo que no sea criatura, pon un contador +1/+1 sobre esta criatura y hace 1 daño a cada oponente.
+
+Blanco Azul 11 B3 | ID: b3_blanco_azul_11 | Poco común | 5WU | Conjuro. Cuesta un maná genérico menos por cada artefacto propio. Roba tres cartas y ganas 3 vidas.
+
+Rojo Verde 09 B3 | ID: b3_rojo_verde_09 | Común | R/G | Criatura — Humano Druida 1/1. Sacrifica esta criatura para agregar un maná de cualquier color.
+
+Blanco Rojo 11 B3 | ID: b3_blanco_rojo_11 | Común | Sin coste | Tierra. Entra girada. Al entrar, ganas 1 vida. Girar: agrega R o W.
+
+Negro Verde 11 B3 | ID: b3_negro_verde_11 | Poco común | BG | Instantáneo. Elige un modo: puedes sacrificar un permanente y, si lo haces, robar dos cartas; ganar 5 vidas; o destruir un permanente objetivo que no sea tierra de valor de maná 2 o menos. El sacrificio del primer modo ocurre al resolver, no es coste adicional.
+
+Rojo Verde 10 B3 | ID: b3_rojo_verde_10 | Mítica | 3RG | Legendario Encantamiento Criatura — Dios 6/5. Indestructible. No es criatura mientras tu devoción conjunta al rojo y al verde sea menor que siete. Al comienzo de cada combate propio, otra criatura propia objetivo gana prisa y obtiene +X/+X hasta fin de turno, siendo X su fuerza al resolver.
+
+Negro 09 B3 | ID: b3_negro_09 | Poco común | 1B | Criatura — Humano Pícaro Aliado 1/1. Cuando muere esta criatura u otra criatura propia, cada oponente pierde 1 vida y tú ganas 1 vida.
+
+MECÁNICA ADICIONAL: EMBLEMA DE TENTACIÓN
+
+Cuando un efecto lo avance, adquiere el emblema si no lo tienes, aumenta su nivel hasta un máximo de cuatro y elige una criatura propia como portadora si tienes alguna. Solo hay una portadora propia a la vez. Conserva todas las habilidades de niveles alcanzados, aunque cambies de portadora. Nivel 1: la portadora es legendaria y no puede ser bloqueada por criaturas de fuerza mayor que la suya. Nivel 2: cuando ataca, roba y después descarta una carta. Nivel 3: cada criatura que la bloquee debe ser sacrificada por su controlador al final de ese combate. Nivel 4: cuando la portadora hace daño de combate a un jugador, cada oponente pierde 3 vidas.
+
+Las habilidades de ganar vidas, crear fichas y añadir contadores deben interactuar entre estas cartas y con el contenido previo. Los reemplazos de duplicar robos, fichas o daño se aplican una vez por efecto de reemplazo al mismo evento, sin volver a aplicarse recursivamente a sí mismos. Las habilidades limitadas a una vez por turno comparten su propio límite por fuente y se reinician en cada turno, también los ajenos, salvo que especifiquen turno propio.
+

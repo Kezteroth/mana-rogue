@@ -1,0 +1,160 @@
+/* Mana Rogue · Entrega 3: Animaciones con peso (pulido-e3.css)
+ * 100% GPU (transform/opacity), 100% offline, respeta prefers-reduced-motion. */
+
+/* 3.2 Impacto en combate: polvo, arrollar, toque mortal, vínculo vital */
+#fx .fx-dust-e3 {
+  position: fixed;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(220, 206, 178, 0.72), rgba(220, 206, 178, 0) 70%);
+  pointer-events: none;
+  z-index: 80;
+  transform: translate(-50%, -50%) scale(0.5);
+  animation: e3-dust 320ms ease-out forwards;
+}
+@keyframes e3-dust {
+  to { transform: translate(-50%, -50%) scale(2.1); opacity: 0; }
+}
+
+#fx .fx-deathtouch-e3 {
+  position: fixed;
+  z-index: 86;
+  font-size: 26px;
+  pointer-events: none;
+  filter: drop-shadow(0 0 8px rgba(104, 240, 128, 0.85));
+  transform: translate(-50%, -50%) scale(0.5);
+  animation: e3-skull 460ms ease-out forwards;
+}
+@keyframes e3-skull {
+  35% { transform: translate(-50%, -58%) scale(1.22); opacity: 1; }
+  100% { transform: translate(-50%, -82%) scale(0.95); opacity: 0; }
+}
+
+#fx .fx-lifelink-e3,
+#fx .fx-trample-e3,
+#fx .fx-mana-orb-e3,
+#fx .fx-ctr-orb-e3 {
+  position: fixed;
+  z-index: 84;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+#fx .fx-lifelink-e3 {
+  font-size: 16px;
+  color: #ff8fb8;
+  text-shadow: 0 0 8px rgba(255, 118, 172, 0.8);
+}
+#fx .fx-trample-e3 {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff3b0, #ff8c3a 65%, transparent 72%);
+}
+
+/* 3.3 Golpe final: viñeta dramática y zoom suave en #duel */
+#duel.finishing-blow-e3 {
+  transform: scale(1.03);
+  transition: transform 280ms cubic-bezier(.2, .85, .25, 1);
+}
+#fx .fx-finisher-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 79;
+  pointer-events: none;
+  background: radial-gradient(circle at center, rgba(0, 0, 0, 0) 42%, rgba(16, 4, 8, 0.72) 100%);
+  opacity: 0;
+  animation: e3-vig 780ms ease-out forwards;
+}
+@keyframes e3-vig {
+  25% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* 3.4 Orbes de maná y destello en perfil Ligero */
+#fx .fx-mana-orb-e3 {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 15%, var(--orb-c, #ffd35a) 62%, transparent 75%);
+  box-shadow: 0 0 12px var(--orb-c, #ffd35a);
+}
+#fx .fx-mana-flash-e3 {
+  position: fixed;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--orb-c, #ffd35a), transparent 72%);
+  pointer-events: none;
+  z-index: 81;
+  transform: translate(-50%, -50%) scale(0.6);
+  animation: e3-dust 240ms ease-out forwards;
+}
+
+/* 3.5 Robo con giro 3D */
+#fx .fx-draw-flip-e3 {
+  position: fixed;
+  width: 68px;
+  height: 94px;
+  border-radius: 8px;
+  pointer-events: none;
+  z-index: 83;
+  transform-style: preserve-3d;
+  perspective: 600px;
+}
+
+/* 3.6 Orbes de contadores, fichas que se materializan y aura de pump */
+#fx .fx-ctr-orb-e3 {
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: rgba(18, 28, 42, 0.92);
+  border: 1px solid #ffd35a;
+  color: #fff6d6;
+}
+#fx .fx-ctr-orb-e3.neg {
+  border-color: #ff6e7a;
+  color: #ffd6da;
+}
+#fx .fx-token-mat-e3 {
+  position: fixed;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 82;
+  background: radial-gradient(circle, rgba(255, 224, 130, 0.85), rgba(255, 224, 130, 0) 70%);
+  transform: translate(-50%, -50%) scale(0.35);
+  animation: e3-dust 360ms ease-out forwards;
+}
+#fx .fx-pump-aura-e3 {
+  position: fixed;
+  border-radius: 10px;
+  border: 2px solid var(--aura-c, #ffd35a);
+  box-shadow: 0 0 16px var(--aura-c, #ffd35a);
+  pointer-events: none;
+  z-index: 82;
+  opacity: 0;
+  animation: e3-pump 380ms ease-out forwards;
+}
+@keyframes e3-pump {
+  25% { opacity: 0.95; transform: scale(1.06); }
+  100% { opacity: 0; transform: scale(1.16); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #duel.finishing-blow-e3 { transform: none !important; transition: none !important; }
+  #fx .fx-dust-e3,
+  #fx .fx-deathtouch-e3,
+  #fx .fx-finisher-vignette,
+  #fx .fx-mana-flash-e3,
+  #fx .fx-token-mat-e3,
+  #fx .fx-pump-aura-e3 {
+    animation: none !important;
+  }
+}
+
+/* Revisión · robo con giro: reverso que cubre la carta real hasta la mitad del giro */
+#hand .card > .fx-draw-back-e3 { position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit; overflow: hidden; }
+#hand .card > .fx-draw-back-e3 .cardback, #hand .card > .fx-draw-back-e3 img { width: 100%; height: 100%; object-fit: cover; display: block; }

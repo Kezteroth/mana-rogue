@@ -1,0 +1,226 @@
+Implementa C1 (Character 1) como nuevo sobre de personaje del juego existente. Su personaje asociado es Personaje 024 C1, ID c1_024, y el catálogo contiene exactamente las 100 entradas de este documento, incluida la carta del personaje. Usa nombres en clave e imágenes provisionales neutras. Cada carta conserva su ID inmutable cuando después se restauren sus nombres e imágenes. Este documento especifica los efectos; decide tú la arquitectura y comprobaciones necesarias para programarlos.
+
+INTEGRACIÓN Y RAREZAS
+
+Registra packId c1, tipo character y characterCardId c1_024 en el catálogo y en el sistema actual de selección de personajes. Reutiliza las reglas, colección, guardados y apertura existentes, permitiendo que C1 coexista con los otros sobres. Las referencias a «tu comandante» usan la carta del personaje activo según el sistema existente; en este personaje, corresponde a c1_024. Los eventos de entrar y atacar requieren que su carta actúe realmente en el campo: mostrar su retrato no dispara habilidades de entrada.
+
+El catálogo tiene 21 comunes, 34 poco comunes, 38 raras y 7 míticas. Conserva esas rarezas por entrada. Cada apertura ofrece ocho cartas distintas: cinco comunes, dos poco comunes y una rara o mítica. Dentro del último espacio, cada rara pesa 1 y cada mítica pesa 0,5. No se garantizan míticas adicionales ni se alteran rarezas para ajustar el tamaño del catálogo.
+
+Separa displayName e imageKey de id, rulesKey y habilidades. Guarda las dos caras bajo el mismo ID cuando corresponda. Respeta los tipos traducidos usando las etiquetas internas del motor, sin crear tribus diferentes por idioma. El subtipo Villano es la misma categoría en todas las cartas y fichas; una criatura puede ser simultáneamente Héroe y Villano.
+
+CONVENCIONES Y MECÁNICAS COMUNES
+
+Costes: W blanco, U azul, B negro, R rojo, G verde, C incoloro; los números representan maná genérico. Cada símbolo híbrido U/B, B/R o equivalente se paga con uno de esos colores. Una tierra no tiene coste de lanzamiento y se juega como tierra. Las reducciones genéricas no eliminan requisitos de color, salvo la reducción específica de mejora indicada en su entrada. Girar como coste de una criatura respeta el mareo; girar otra criatura como pago sin símbolo de girar funciona de manera distinta.
+
+Confabular: la criatura indicada hace que su controlador robe una carta y descarte una; si descartó una carta que no sea tierra, pon un contador +1/+1 en esa criatura. Los efectos que observan confabular se disparan aunque se haya descartado tierra. Lleva la cuenta de cartas robadas, descartes, muertes y sacrificios durante cada turno, también los rivales. «Tu segunda carta» se dispara al robar la segunda carta individual, no en la tercera ni por cada evento posterior; un robo de varias cartas se procesa carta a carta.
+
+Lanzamiento tras descartar: algunas entradas permiten lanzar esa misma carta desde su cementerio si fue descartada durante el turno actual, pagando el coste alternativo indicado y los costes adicionales obligatorios. Respeta los tiempos de lanzamiento, los cambios de zona y el límite de tierras. Las cartas se resuelven normalmente; este permiso no incluye el exilio posterior propio de otras mecánicas. Un descarte como coste de una habilidad también cuenta.
+
+Tesoro: ficha artefacto que se gira y sacrifica para agregar un maná de cualquier color. Villano básico: ficha de criatura negra 2/1 con amenaza. Amenaza exige dos o más bloqueadores. La ficha Robot 3/3 de Personaje 023 C1 usa el nombre provisional Ficha C1-Robot-03; las demás fichas Robot se definen en su entrada. Una ficha creada girada no queda enderezada hasta que un efecto o el turno la enderece.
+
+Las Clases pagan cada nivel en orden y solo como conjuro; conservan las habilidades anteriores y el nivel no es un contador. Una Saga recibe un contador de capítulo al entrar y al comenzar cada primera fase principal propia; dispara los capítulos correspondientes y se sacrifica después de que termine su último capítulo. Plan es un subtipo de encantamiento diferente de Saga o Clase: sus contadores avanzan solo por sus efectos u otros que añadan contadores. Los umbrales de Plan se disparan cuando se pone el contador indicado y respetan si el sacrificio llega a realizarse.
+
+Finalidad: si una criatura con ese contador fuera a morir, se exilia en su lugar; no hay evento de muerte. Las criaturas que entran giradas y atacando no han sido declaradas atacantes y no disparan sus habilidades de «cuando ataca». Las copias usan características copiables, sin copiar contadores ni bonificaciones temporales. Conserva la regla de leyendas, los permisos temporales, los vínculos entre fuentes y fichas, las restricciones de maná y los estados al guardar/cargar.
+
+ESPECIFICACIONES DE LAS 100 CARTAS
+
+
+Personaje 001 C1 | ID: c1_001 | Rara | 7R | Legendario Criatura — Gamma Bersérker Villano 10/10. Amenaza y arrollar. Puedes lanzarla desde tu cementerio por 4R si la descartaste este turno, respetando los tiempos normales de una criatura.
+
+Personaje 002 C1 | ID: c1_002 | Común | 1B | Criatura — Humano Espía Villano 1/1. Al morir, crea un Villano negro 2/1 con amenaza.
+
+Personaje 003 C1 | ID: c1_003 | Poco común | 2B | Legendario Artefacto Criatura — Científico Villano 2/3. Por 3 y girar, crea un Villano negro 2/1 girado con amenaza. Solo puedes activar si hay al menos dos cartas de criatura en tu cementerio.
+
+Personaje 004 C1 | ID: c1_004 | Rara | 2BR | Encantamiento — Saga. Saga de tres capítulos. I: crea dos Villanos negros 2/1 con amenaza. II: esta Saga hace 2 daños a cada criatura que no sea Villano y a cada oponente. III: crea un Tesoro por cada Villano propio. Se sacrifica después de resolverse el capítulo III.
+
+Personaje 005 C1 | ID: c1_005 | Poco común | 2B | Legendario Criatura — Humano Villano 2/2. Tus hechizos Villano cuestan un maná genérico menos. Cuando entra otro Villano propio, puedes hacer que esa criatura confabule, solo una vez por turno.
+
+Personaje 006 C1 | ID: c1_006 | Rara | 8BBR | Instantáneo. Cuesta un maná genérico menos por cada criatura que haya muerto este turno. Descarta toda tu mano y después roba ocho cartas. Hace 8 daños a cada oponente y este hechizo se exilia al terminar de resolverse.
+
+Personaje 007 C1 | ID: c1_007 | Poco común | 2B/R | Legendario Criatura — Humano Asesino Villano 2/3. Al entrar, puedes sacrificar un artefacto o descartar una carta que no sea tierra; si lo haces, esta criatura hace 2 daños a cualquier objetivo legal. Por 3 y girar esta criatura, pagando además un sacrificio de artefacto o un descarte de carta que no sea tierra, hace 2 daños a cualquier objetivo legal.
+
+Personaje 008 C1 | ID: c1_008 | Poco común | 2R | Encantamiento. Cuando lanzas un hechizo desde tu cementerio, este encantamiento hace 2 daños a cualquier objetivo legal.
+
+Personaje 009 C1 | ID: c1_009 | Rara | 2BR | Legendario Criatura — Simbionte Villano 4/3. Arrollar. Al entrar, reanima una criatura propia objetivo de valor de maná 3 o menos; esa criatura debe atacar cada combate si puede y se sacrifica cuando hace daño de combate a un jugador. Puedes lanzar esta carta desde tu cementerio por BR si la descartaste este turno.
+
+Personaje 010 C1 | ID: c1_010 | Poco común | 3U | Legendario Criatura — Humano Metamorfo Villano 2/3. Puede entrar como copia de una criatura propia, conservando únicamente su nombre en clave como excepción de copia. Puede lanzarse desde tu cementerio por 2U si la descartaste este turno. El permiso de lanzamiento se usa antes de entrar como copia.
+
+Personaje 011 C1 | ID: c1_011 | Rara | 2B | Legendario Criatura — Humano Noble Villano 2/2. Vínculo vital. Cuando ganas vidas, pon un contador +1/+1 en cada Villano propio.
+
+Personaje 012 C1 | ID: c1_012 | Poco común | 2 | Artefacto. Por 2 y girar, roba una carta, después descarta una y crea un Tesoro.
+
+Personaje 013 C1 | ID: c1_013 | Común | 1B | Criatura — Humano Pícaro Villano 2/2. Al morir, crea un Tesoro.
+
+Personaje 014 C1 | ID: c1_014 | Rara | 2B | Encantamiento — Plan. Cuando robas tu segunda carta de cualquier turno, crea un Villano negro 2/1 con amenaza y añade un contador de plan. Al ponerse el séptimo contador de plan, sacrifica este encantamiento; cuando lo hagas, controla al oponente objetivo durante su próximo turno completo, usando su mano, información y recursos para tomar sus decisiones legales.
+
+Personaje 015 C1 | ID: c1_015 | Rara | 1R | Encantamiento — Clase. Clase. Cuando atacas, puedes descartar una carta; si lo haces, roba una. Nivel 2 por 1R: cada carta que descartes hace que esta Clase haga 2 daños a cada oponente. Nivel 3 por 1R: al alcanzarlo, busca cualquier carta en tu biblioteca, ponla en tu mano, baraja y después descarta una carta al azar.
+
+Personaje 016 C1 | ID: c1_016 | Poco común | 2B | Encantamiento. Al entrar, crea un Villano negro 2/1 con amenaza. Cuando muere un Villano propio, este encantamiento hace 1 daño a cada oponente y tú ganas 1 vida.
+
+Personaje 017 C1 | ID: c1_017 | Rara | 2B | Legendario Criatura — Humano Villano 1/3. Cuando uno o más Villanos propios que no sean fichas atacan a un jugador, crea un Villano negro 2/1 con amenaza. Es una ficha por jugador atacado, no por criatura atacante, y no entra atacando.
+
+Personaje 018 C1 | ID: c1_018 | Poco común | 3B | Legendario Criatura — Humano Mercenario Villano 3/3. Toque mortal. Cuando entra otro Villano propio, pon un contador +1/+1 sobre esta criatura y hace 2 daños a cada oponente. Este disparo solo ocurre una vez por turno.
+
+Personaje 019 C1 | ID: c1_019 | Poco común | 2 | Artefacto. Por 2 y girar, roba una carta, después descarta una y crea un Tesoro. Mantén esta entrada separada de Personaje 012 C1 aunque compartan la misma implementación de efecto.
+
+Personaje 020 C1 | ID: c1_020 | Común | 2UU | Instantáneo. Contrarresta un hechizo objetivo. Desde tu mano, puedes pagar 2 y descartar esta carta para buscar una tierra básica, revelarla, ponerla en tu mano y barajar; esta segunda opción es una habilidad, no lanzar el instantáneo.
+
+Personaje 021 C1 | ID: c1_021 | Común | 4U | Legendario Criatura — Humano Científico Villano 4/5. Mientras tengas al menos ocho cartas en tu cementerio, sus estadísticas base son 8/8. Mientras controles otro Villano, tiene antimaleficio.
+
+Personaje 022 C1 | ID: c1_022 | Común | 2U | Criatura — Humano Villano 2/1. Destello. Cuando ataca, esta criatura confabula.
+
+Personaje 023 C1 | ID: c1_023 | Mítica | 4BB | Legendario Criatura — Humano Científico Villano 3/3. Al entrar, crea dos criaturas artefacto Robot Villano incoloras 3/3 con nombre de ficha provisional Ficha C1-Robot-03. Tiene indestructible mientras controles una criatura artefacto o un encantamiento Plan. Al comenzar tu paso final, roba una carta y pierdes 1 vida.
+
+Personaje 024 C1 | ID: c1_024 | Mítica | 1UBR | Legendario Criatura — Humano Noble Villano 3/3. Es el personaje asociado a C1. Cuando descartas una o más tierras en un mismo evento, cada oponente pierde 2 vidas. Al comienzo de cada combate propio, un Villano propio objetivo gana amenaza hasta fin de turno y después confabula. Descartar varias tierras simultáneamente causa una sola pérdida de 2 por oponente para ese evento.
+
+Personaje 025 C1 | ID: c1_025 | Mítica | 5UB | Legendario Criatura — Humano Científico Villano 4/8. Tus otros Villanos obtienen +2/+2. Tu tamaño máximo de mano es ocho. En tu paso final, si tienes menos de ocho cartas, roba la diferencia hasta ocho; calcula la cantidad al resolver, conservando los efectos que modifiquen esos robos.
+
+Personaje 026 C1 | ID: c1_026 | Poco común | 1B | Instantáneo. Destruye una criatura objetivo que no sea negra.
+
+Personaje 027 C1 | ID: c1_027 | Rara | 1B | Encantamiento — Plan. Cuando entra un Villano propio, cada oponente pierde 1 vida, tú ganas 1 y este encantamiento recibe un contador de plan. Al ponerse el quinto contador de plan, sacrifícalo; cuando lo hagas, el oponente objetivo exilia las cinco primeras cartas de su biblioteca y puedes lanzar hasta dos hechizos de entre ellas sin pagar sus costes de maná durante esa resolución.
+
+Personaje 028 C1 | ID: c1_028 | Rara | 2BB | Legendario Criatura — Humano Ninja Villano 3/3. Puedes lanzarla desde tu mano por 1BB durante declarar bloqueadores, devolviendo además un atacante propio no bloqueado a la mano de su propietario; entra girada y atacando. Al entrar, destruye una criatura rival objetivo de fuerza 3 o menos. Conserva también su lanzamiento normal.
+
+Personaje 029 C1 | ID: c1_029 | Rara | 3B | Conjuro. Crea un Villano negro 2/1 con amenaza por cada oponente. Mientras esta carta esté en tu cementerio, cuando tu comandante entre o ataque, puedes pagar 1B para devolverla a tu mano.
+
+Personaje 030 C1 | ID: c1_030 | Poco común | 3B | Encantamiento. Cuando descartas una carta, este encantamiento hace 1 daño a cualquier objetivo legal y tú ganas 1 vida.
+
+Personaje 031 C1 | ID: c1_031 | Poco común | 1U | Artefacto Criatura — Robot Villano 1/1. Vuelo. Cuando entra otro Villano propio, pon un contador +1/+1 sobre esta criatura, solo una vez por turno.
+
+Personaje 032 C1 | ID: c1_032 | Poco común | 2U/B | Legendario Criatura — Humano Pícaro Villano 2/2. Destello. No puede ser bloqueada.
+
+Personaje 033 C1 | ID: c1_033 | Rara | 1U | Encantamiento — Plan. Cuando una criatura propia confabula, pon un contador +1/+1 sobre esa criatura y un contador de plan sobre este encantamiento. Al ponerse el sexto contador de plan, sacrifícalo; si lo sacrificas así, exilia las cuatro primeras cartas propias, puedes lanzar cualquier cantidad de hechizos de entre ellas sin pagar sus costes de maná durante esa resolución y el resto va a tu mano.
+
+Personaje 034 C1 | ID: c1_034 | Rara | 3BB | Legendario Criatura — Trasgo Humano Villano 4/4. Vuelo y amenaza. Al comienzo de cada combate propio, puedes descartar una carta; si lo haces, cada oponente descarta una carta. Puedes lanzar esta carta desde tu cementerio por 3BB si la descartaste este turno.
+
+Personaje 035 C1 | ID: c1_035 | Rara | 2BR | Legendario Criatura — Trasgo Humano Villano 3/3. Vuelo. Cuando descartas una carta que no sea tierra, pon un contador +1/+1 en un Trasgo propio objetivo. Cuando descartas una tierra, crea un Tesoro girado.
+
+Personaje 036 C1 | ID: c1_036 | Poco común | 3BR | Legendario Criatura — Trasgo Humano Villano 3/3. Vuelo y toque mortal. Cuando ataca, descarta una carta y después roba tantas cartas como hayas descartado durante todo ese turno, incluyendo el descarte que acabas de hacer.
+
+Personaje 037 C1 | ID: c1_037 | Poco común | 3B | Legendario Criatura — Humano Villano 3/4. Cuando ataca, puedes pagar 3B. Si pagas, reanima una criatura propia objetivo girada y atacando, con un contador de finalidad.
+
+Personaje 038 C1 | ID: c1_038 | Rara | 2U | Legendario Criatura — Humano Noble Villano 2/2. Al atacar, puedes lanzar desde tu cementerio un instantáneo o conjuro objetivo de valor de maná igual o menor que la fuerza de esta criatura. Pagas el hechizo normalmente durante la resolución del disparo; si fuera a tu cementerio, se exilia en su lugar. Si lo lanzaste así, pon un contador +1/+1 sobre esta criatura.
+
+Personaje 039 C1 | ID: c1_039 | Poco común | 1R | Legendario Criatura — Trasgo Humano Villano 1/2. Vuelo y prisa. Cada carta que descartes le da +2/+0 hasta fin de turno.
+
+Personaje 040 C1 | ID: c1_040 | Común | 1R | Artefacto Criatura — Robot Villano 1/3. Cuando entra otro permanente propio que sea Villano, artefacto o ambas cosas, esta criatura hace 1 daño al oponente objetivo. Un mismo permanente que tenga ambos tipos dispara solo una vez.
+
+Personaje 041 C1 | ID: c1_041 | Común | 2B | Criatura — Humano Soldado Villano 3/2. Al entrar, si hay al menos dos cartas de criatura en tu cementerio, crea un Villano negro 2/1 girado con amenaza. En caso contrario, muele dos cartas propias, sin volver a evaluar después la primera opción.
+
+Personaje 042 C1 | ID: c1_042 | Común | 3B | Criatura — Humano Pícaro Villano 3/4. Solo como conjuro, descarta una carta para darle +1/+0 y amenaza hasta fin de turno. Puedes activar varias veces pagando cada descarte.
+
+Personaje 043 C1 | ID: c1_043 | Rara | 2B | Legendario Artefacto Criatura — Humano Villano 2/2. Vuelo. Cuando una criatura propia confabula, pon un contador +1/+1 sobre cada Villano propio.
+
+Personaje 044 C1 | ID: c1_044 | Rara | 3UB | Legendario Criatura — Humano Villano 3/5. Vuelo. Al entrar o atacar, exilia cartas superiores de tu biblioteca hasta exiliar una que no sea tierra. Pon dos contadores de tiempo en esa carta y, si no tenía suspender, concédeselo. Las tierras reveladas también quedan exiliadas. En cada mantenimiento propio retira un contador de tiempo; al retirarse el último, puedes lanzar esa carta sin pagar su coste de maná durante esa resolución. Si es criatura, gana prisa hasta que pierdas su control.
+
+Personaje 045 C1 | ID: c1_045 | Poco común | 2UB | Legendario Criatura — Humano Villano 3/4. Cuando ataca, esta criatura confabula. Cuando robas tu segunda carta de cualquier turno, cada oponente pierde 1 vida y tú ganas 1 vida.
+
+Personaje 046 C1 | ID: c1_046 | Rara | 2R | Legendario Criatura — Humano Villano 3/3. Arrollar. Al atacar, obtiene +1/+0 hasta fin de turno por cada artefacto del jugador defensor. Cuando hace daño de combate a un jugador, ese jugador sacrifica un artefacto de su elección y tú creas un Tesoro, aunque no tenga artefactos que sacrificar.
+
+Personaje 047 C1 | ID: c1_047 | Rara | 3B | Legendario Criatura — Humano Villano 3/6. Amenaza. Cuando sacrificas esta criatura u otra criatura, crea dos Tesoros. Solo se dispara una vez por turno. Una muerte sin sacrificio no activa este efecto.
+
+Personaje 048 C1 | ID: c1_048 | Común | 2B | Criatura — Humano Villano 2/3. Vínculo vital. Por 2B y sacrificar un artefacto o criatura propios, roba una carta; puedes sacrificar esta misma criatura.
+
+Personaje 049 C1 | ID: c1_049 | Común | 4R | Artefacto Criatura — Kree Robot Villano 5/5. Alcance. Desde tu mano, paga 2 y descarta esta carta para buscar una tierra básica, revelarla, ponerla en tu mano y barajar.
+
+Personaje 050 C1 | ID: c1_050 | Rara | 2UU | Legendario Criatura — Gamma Científico Villano 1/3. Si una criatura propia fuera a confabular, primero roba una carta adicional y después realiza su confabulación normal: roba una, descarta una y aplica el posible contador. Este reemplazo se aplica una sola vez a ese evento. Al comenzar cada combate propio, una criatura propia objetivo confabula.
+
+Personaje 051 C1 | ID: c1_051 | Rara | 4R | Legendario Criatura — Elemental Villano 4/4. Prisa. Al atacar, crea una ficha copia de esta criatura por cada carta que hayas descartado este turno. Esas copias no son legendarias, entran giradas y atacando y se exilian al comenzar el próximo paso final.
+
+Personaje 052 C1 | ID: c1_052 | Poco común | 1U | Criatura — Ilusión Villano 1/3. Obtiene +1/+0 por cada otra Ilusión propia. Al morir, roba una carta.
+
+Personaje 053 C1 | ID: c1_053 | Rara | 1U | Legendario Criatura — Dios Hechicero Villano 2/1. Cuando un jugador o permanente se convierte en objetivo de una habilidad propia, roba una carta, solo una vez por turno. La condición se refiere a objetivos de habilidades, no a los de hechizos.
+
+Personaje 054 C1 | ID: c1_054 | Mítica | 1UBR | Legendario Criatura — Dios Hechicero Villano 4/4. Cuando ataca, crea una ficha copia de otro Villano propio objetivo, girada y atacando; no es legendaria y además es Ilusión. Sacrifícala al comenzar el próximo paso final. Cuando uno o más Villanos propios hacen daño de combate a un jugador, roba una carta por ese grupo de daño a ese jugador.
+
+Personaje 055 C1 | ID: c1_055 | Rara | 2R | Legendario Artefacto. Al entrar, gana el control de una criatura objetivo hasta fin de turno, enderézala y dale prisa y el tipo Villano adicional hasta fin de turno. Girar este artefacto agrega un maná de cualquier color.
+
+Personaje 056 C1 | ID: c1_056 | Mítica | 3BB | Legendario Artefacto Criatura — Villano 2/2. Vuelo y vínculo vital. Durante tu turno, puedes pagar 3 vidas para que esta criatura confabule. Tus oponentes tienen sus criaturas con -1/-1 como efecto continuo mientras esta fuente permanezca en el campo.
+
+Personaje 057 C1 | ID: c1_057 | Rara | 3BB | Legendario Artefacto Criatura — Villano 3/5. Vuelo. Cuando robas tu segunda carta de cualquier turno, el oponente objetivo sacrifica una criatura que no sea ficha de su elección.
+
+Personaje 058 C1 | ID: c1_058 | Poco común | 2BR | Legendario Criatura — Humano Villano 2/3. Cuando lanzas un hechizo Villano, crea un Villano negro 2/1 con amenaza.
+
+Personaje 059 C1 | ID: c1_059 | Poco común | 4B | Legendario Criatura — Humano Villano 3/2. Al entrar, esta criatura confabula. Cuando robas tu segunda carta de cualquier turno, crea un Villano negro 2/1 con amenaza.
+
+Personaje 060 C1 | ID: c1_060 | Común | 3 | Artefacto Criatura — Humano Robot Villano 2/1. Al entrar, exilia hasta una carta objetivo de cualquier cementerio y después una criatura propia objetivo confabula. Permite elegir cero cartas para exiliar sin eliminar la confabulación del segundo objetivo.
+
+Personaje 061 C1 | ID: c1_061 | Común | 1B | Criatura — Humano Mercenario Villano 2/1. Vínculo vital. Por 3B, esta criatura hace 1 daño a cada oponente.
+
+Personaje 062 C1 | ID: c1_062 | Común | 1B | Conjuro. Como coste adicional, sacrifica una criatura o descarta una carta. Destruye una criatura objetivo y después este hechizo hace 2 daños al controlador de esa criatura. El daño no exige haberla destruido con éxito, pero sí resolver con un objetivo legal.
+
+Personaje 063 C1 | ID: c1_063 | Rara | 4BB | Legendario Criatura — Minotauro Villano 4/4. Cuando muere esta criatura u otra criatura que no sea ficha, de cualquier jugador, crea un Villano negro 2/1 con amenaza.
+
+Personaje 064 C1 | ID: c1_064 | Común | 1U/B | Criatura — Humano Pícaro Villano 0/3. Al entrar, una criatura propia objetivo confabula; puede elegirse a sí misma.
+
+Personaje 065 C1 | ID: c1_065 | Rara | 6 | Legendario Criatura — Humano Villano 5/5. Las cartas que no sean tierra de tu mano tienen milagro 0. Al robar la primera carta de cada turno, puedes revelarla y lanzarla por 0 al resolver su habilidad de milagro, pagando los costes adicionales obligatorios. Solo cuenta la primera carta robada del turno, también en turnos rivales; no permite lanzar gratis el resto de la mano.
+
+Personaje 066 C1 | ID: c1_066 | Rara | 3U | Legendario Criatura — Humano Villano 3/3. Al entrar, crea una Ilusión Villano azul 3/3 por cada Villano propio que no sea ficha, incluyendo esta criatura. Esas fichas quedan vinculadas a este objeto y se exilian cuando esta fuente abandona el campo.
+
+Personaje 067 C1 | ID: c1_067 | Rara | 2U | Encantamiento. Al comenzar tu paso final, si descartaste alguna carta este turno, crea una Ilusión Villano azul 3/3. La condición se comprueba al disparar y resolver.
+
+Personaje 068 C1 | ID: c1_068 | Común | 1U | Criatura — Ilusión Villano 1/3. Vuelo y vigilancia. Al atacar, muele una carta propia.
+
+Personaje 069 C1 | ID: c1_069 | Común | 2B | Criatura — Humano Ninja Villano 2/2. Toque mortal. Por 4B, cada oponente descarta una carta y esta criatura recibe un contador +1/+1. Si entró al campo este turno, activar esa habilidad cuesta 2 en lugar de 4B. Esta mejora solo puede activarse una vez por este objeto mientras permanezca en el campo, no una vez por turno.
+
+Personaje 070 C1 | ID: c1_070 | Mítica | Cara A: 1U | Legendario Criatura — Humano Científico Villano 1/1 ; Cara B: 1UBR | Legendario Criatura — Trasgo Humano Villano 3/3. Una carta modal de dos caras: puedes lanzar desde la mano A por 1U o B por 1UBR. A: no puede ser bloqueada y confabula cuando hace daño de combate a un jugador; por 1UBR, solo como conjuro, transforma esta misma carta en B. B: vuelo y amenaza; tus hechizos lanzados desde el cementerio cuestan dos manás genéricos menos; tus cartas que no sean tierra del cementerio pueden lanzarse por su coste de maná mediante el permiso de haberlas descartado este turno. En otras zonas se consideran las características frontales al examinar la carta; lanzar una cara usa sus características y coste propios.
+
+Personaje 071 C1 | ID: c1_071 | Rara | Tierra | Tierra. Entra girada. Si entró desde un cementerio, pierdes 2 vidas. Girar: agrega U, B o R. Si descartaste esta carta este turno, puedes jugarla como tierra desde tu cementerio respetando el límite de tierras y los tiempos normales; no se lanza como hechizo.
+
+Personaje 072 C1 | ID: c1_072 | Poco común | 4B | Conjuro. Reanima una criatura propia objetivo con un contador +1/+1 adicional. Puedes lanzar este conjuro desde tu cementerio por 3B si lo descartaste este turno.
+
+Personaje 073 C1 | ID: c1_073 | Poco común | 1UB | Legendario Criatura — Humano Pícaro Villano 2/3. Amenaza. Cuando entra otro Villano propio, esta criatura confabula.
+
+Personaje 074 C1 | ID: c1_074 | Poco común | 4R | Criatura — Trasgo Bersérker Villano 5/4. Prisa. Puedes lanzarla desde tu cementerio por 2R si la descartaste este turno.
+
+Personaje 075 C1 | ID: c1_075 | Rara | 2UR | Legendario Criatura — Humano Científico Villano 2/3. Rebatir 2. No puede ser bloqueada. Cuando robas tu segunda carta de cualquier turno, crea un Simio Villano rojo 3/3 con prisa.
+
+Personaje 076 C1 | ID: c1_076 | Común | 1B | Criatura — Humano Espía Villano 1/2. Al entrar, esta criatura confabula.
+
+Personaje 077 C1 | ID: c1_077 | Común | 4B | Criatura — Humano Bersérker Villano 4/4. Amenaza. Cuando robas tu segunda carta de cualquier turno, pon un contador +1/+1 en una criatura objetivo, propia o rival. Desde la mano, paga 2 y descarta esta carta para buscar una tierra básica, revelarla, ponerla en tu mano y barajar.
+
+Personaje 078 C1 | ID: c1_078 | Rara | UB | Legendario Criatura — Humano Científico Villano 2/2. Durante tu turno y una vez por turno, paga 2 vidas para copiar una habilidad activada o disparada propia cuyo origen sea un artefacto; puedes elegir nuevos objetivos. No puede hacer objetivo a habilidades de maná. Copiar la habilidad no vuelve a pagar sus costes originales ni equivale a activarla de nuevo.
+
+Personaje 079 C1 | ID: c1_079 | Poco común | 3B | Legendario Criatura — Escorpión Humano Villano 3/3. Toque mortal. Al comenzar tu paso final, si murió alguna criatura este turno, una criatura propia objetivo confabula. Cuenta las muertes de cualquier jugador y comprueba la condición al disparar y resolver.
+
+Personaje 080 C1 | ID: c1_080 | Poco común | Tierra | Tierra. Al entrar, elige un tipo de criatura. Girar: agrega C; o agrega un maná de cualquier color solo para lanzar una criatura del tipo elegido o activar una habilidad de una fuente criatura del tipo elegido.
+
+Personaje 081 C1 | ID: c1_081 | Rara | 1R | Encantamiento. Al comenzar tu primera fase principal, descarta una carta; si lo haces, roba una carta. Cuando juegas una tierra o lanzas un hechizo desde una zona distinta de tu mano, este encantamiento hace 1 daño a cada oponente.
+
+Personaje 082 C1 | ID: c1_082 | Común | 2B | Legendario Criatura — Insecto Villano 2/2. Destello y vuelo. Puedes lanzarla desde tu cementerio por B si la descartaste este turno.
+
+Personaje 083 C1 | ID: c1_083 | Común | 2B | Criatura — Simbionte Villano 3/2. Al morir, cada oponente pierde 2 vidas y tú ganas 2 vidas.
+
+Personaje 084 C1 | ID: c1_084 | Poco común | 2 | Artefacto. Girar: agrega C; o agrega U o B y este artefacto te hace 1 daño.
+
+Personaje 085 C1 | ID: c1_085 | Poco común | 2 | Artefacto. Girar: agrega C; o agrega B o R y este artefacto te hace 1 daño.
+
+Personaje 086 C1 | ID: c1_086 | Rara | 2UB | Legendario Criatura — Humano Mercenario Villano 3/5. Al comienzo de tu primera fase principal, puede convertirse hasta tu próximo turno en copia de hasta una criatura objetivo del campo o carta de criatura objetivo de cualquier cementerio. Conserva su nombre en clave y es criatura legendaria Humano Mercenario Villano; las estadísticas y habilidades se copian del original.
+
+Personaje 087 C1 | ID: c1_087 | Poco común | 5B | Legendario Criatura — Humano Villano 5/6. Tus otros Villanos obtienen +2/+1. Desde tu mano, paga 1B y descarta esta carta para buscar una carta de encantamiento Plan en tu biblioteca, revelarla, ponerla en tu mano y barajar. Buscar así no lanza esta criatura.
+
+Personaje 088 C1 | ID: c1_088 | Rara | 5UR | Legendario Criatura — Humano Villano 5/5. Vuelo y prisa. Tus otros Villanos obtienen +2/+2, vuelo y prisa. Puedes lanzar esta carta desde tu cementerio por 3UR si la descartaste este turno.
+
+Personaje 089 C1 | ID: c1_089 | Rara | 3B | Encantamiento. Destello. Cuando muere un Villano propio, devuelve esa carta al campo bajo control de su propietario con un contador de finalidad y el tipo Héroe adicional. Las fichas que mueran no pueden regresar una vez que hayan dejado el campo; la finalidad hace que las siguientes muertes sean exilio en su lugar.
+
+Personaje 090 C1 | ID: c1_090 | Poco común | 2B | Legendario Criatura — Humano Villano 2/2. Al entrar, devuelve a tu mano una carta Villano objetivo de tu cementerio. Tus hechizos Villano cuestan un maná genérico menos.
+
+Personaje 091 C1 | ID: c1_091 | Poco común | 2B | Conjuro. Reanima una criatura propia objetivo de valor de maná 4 o menos. Como coste adicional opcional, puedes girar criaturas propias enderezadas con fuerza total de al menos 4; si pagas ese trabajo en equipo, el objetivo puede ser cualquier criatura de tu cementerio. Girarlas así no reduce el coste de maná y permite usar criaturas recién entradas.
+
+Personaje 092 C1 | ID: c1_092 | Rara | 7 | Legendario Artefacto Criatura — Robot Villano 7/7. Vuelo, amenaza y arrollar. Al entrar, hace 3 daños a hasta una criatura objetivo de cada oponente. Desde tu cementerio puedes pagar 7, solo como conjuro, para devolverla con prisa: exíliala al comenzar el próximo paso final o si fuera a salir del campo hacia una zona distinta del exilio.
+
+Personaje 093 C1 | ID: c1_093 | Rara | 1B/RB/R | Legendario Criatura — Trasgo Villano 5/4. En tu mantenimiento, descarta una carta y después crea un Tesoro, aunque no pudieras descartar. Puedes lanzarla desde tu cementerio por 2 y un maná B o R si la descartaste este turno.
+
+Personaje 094 C1 | ID: c1_094 | Rara | 1UB | Legendario Artefacto Criatura — Robot Villano 2/2. Vuelo. Al atacar, esta criatura confabula. Cada vez que una criatura propia confabula, puedes pagar 1 para crear un Robot Villano artefacto incoloro 2/2.
+
+Personaje 095 C1 | ID: c1_095 | Poco común | Tierra | Tierra. Al entrar, elige un tipo de criatura. Girar: agrega C; o agrega un maná de cualquier color solo para lanzar una criatura del tipo elegido. Este maná de color no paga habilidades activadas.
+
+Personaje 096 C1 | ID: c1_096 | Mítica | 4BB | Legendario Criatura — Simbionte Villano 6/4. Amenaza. Cuando muere cualquier otra criatura, pon un contador +1/+1 sobre esta criatura; si la que murió era Villano, además roba una carta. Cuenta también las criaturas rivales y las fichas.
+
+Personaje 097 C1 | ID: c1_097 | Común | 2B | Criatura — Simbionte Gato Villano 2/3. Toque mortal. Al entrar, muele dos cartas propias.
+
+Personaje 098 C1 | ID: c1_098 | Poco común | Tierra | Tierra. Girar: agrega C; o agrega un maná de cualquier color solo para lanzar un hechizo Villano o activar una habilidad de una fuente Villano. Por 3 y girar, un Villano propio objetivo confabula; esta última habilidad solo se activa como conjuro.
+
+Personaje 099 C1 | ID: c1_099 | Poco común | 1B | Encantamiento — Plan. Solo como conjuro, gira un Villano propio enderezado para moler una carta propia y poner un contador de plan en este encantamiento. Ese coste permite usar un Villano recién entrado. Al ponerse el cuarto contador de plan, sacrifica el encantamiento; cuando lo hagas, reanima una criatura propia objetivo.
+
+Personaje 100 C1 | ID: c1_100 | Poco común | 5U/B | Legendario Criatura — Humano Artífice Villano 4/6. Vuelo. Cuando ataca, tus otros Villanos ganan vuelo hasta fin de turno.

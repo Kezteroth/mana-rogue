@@ -1,0 +1,162 @@
+/* Mana Rogue · Entrega 2: Leer la partida (pulido-e2.css)
+ * 100% offline, GPU-only (transform/opacity), dentro de #duel. */
+
+/* 2.1 Carril de la pila (#stack-rail) y barra de respuesta */
+#duel #stack-rail {
+  position: absolute;
+  right: 8px;
+  top: 78px;
+  z-index: 56;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 136px;
+  pointer-events: auto;
+}
+#duel #stack-rail:empty { display: none; }
+#duel .stack-item-e2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 9px;
+  background: rgba(14, 18, 28, 0.92);
+  border: 1.5px solid rgba(255, 211, 90, 0.78);
+  color: #f4efe6;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  transition: transform 160ms ease, opacity 160ms ease;
+}
+#duel .stack-item-e2.foe {
+  border-color: rgba(255, 102, 102, 0.85);
+}
+#duel .stack-item-e2.resolving {
+  transform: translateY(14px) scale(0.9);
+  opacity: 0;
+}
+#duel .stack-item-e2.countered {
+  transform: scale(1.12) rotate(-6deg);
+  opacity: 0;
+  border-color: #66d9ff;
+}
+
+#duel #stack-response-bar {
+  position: absolute;
+  left: 50%;
+  bottom: 118px;
+  transform: translateX(-50%);
+  z-index: 68;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  max-width: min(94%, 440px);
+  border-radius: 12px;
+  background: rgba(14, 18, 28, 0.95);
+  border: 1.5px solid rgba(255, 211, 90, 0.72);
+  color: #f7f3eb;
+  font-size: 12px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.52);
+}
+#duel .stack-resp-highlight {
+  box-shadow: 0 0 0 2px #ffd35a, 0 0 14px rgba(255, 211, 90, 0.65) !important;
+}
+
+/* 2.2 Información pública del rival (tierras sin girar y "puede responder") */
+#duel #foe-open-mana {
+  position: absolute;
+  top: 44px;
+  left: 10px;
+  z-index: 44;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(12, 16, 24, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #dce4f2;
+  font-size: 11px;
+  pointer-events: none;
+}
+#duel #foe-open-mana .foe-can-respond {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 198, 72, 0.18);
+  border: 1px solid rgba(255, 198, 72, 0.55);
+  color: #ffd875;
+  font-weight: 700;
+}
+
+/* 2.3 Insignias de previsión exacta de combate */
+#duel .cprev-badge {
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  z-index: 42;
+  padding: 2px 5px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  pointer-events: none;
+  background: rgba(16, 20, 30, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #e9f5ee;
+}
+#duel .cprev-badge.dies {
+  background: rgba(145, 24, 34, 0.95);
+  border-color: rgba(255, 132, 132, 0.85);
+  color: #fff;
+}
+#duel .cprev-badge.survives {
+  background: rgba(22, 102, 62, 0.92);
+  border-color: rgba(132, 240, 178, 0.78);
+  color: #eafff2;
+}
+
+/* 2.4 Flecha curva SVG de objetivos y arrastre */
+#duel #drag-arrow-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 78;
+  pointer-events: none;
+  overflow: visible;
+}
+#duel .drag-target-ok {
+  box-shadow: 0 0 0 2.5px #ffd35a, 0 0 18px rgba(255, 211, 90, 0.75) !important;
+}
+#duel .drag-target-dim {
+  opacity: 0.45;
+  transition: opacity 120ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #duel .stack-item-e2,
+  #duel .drag-target-dim {
+    transition: none !important;
+  }
+}
+
+/* Revisión · modo objetivo: lo que no es objetivo válido se atenúa (la flecha la dibuja ui-drag.js) */
+#duel.targeting-e2 #crea0 .perm:not(.target),
+#duel.targeting-e2 #crea1 .perm:not(.target),
+#duel.targeting-e2 .chip:not(.target) {
+  filter: brightness(.5) saturate(.6);
+  transition: filter .18s ease;
+}
+#duel.targeting-e2 .chip.target { box-shadow: 0 0 0 2px #ffd35a, 0 0 10px rgba(255, 211, 90, .6); }
+
+/* Revisión · intención del rival junto a su avatar */
+#duel #foe-intent-e2 {
+  position: absolute; left: 8px; top: calc(var(--safe-t, 0px) + 58px); z-index: 30;
+  padding: 2px 9px; border-radius: 999px; font: 700 11px/1.4 var(--sans); color: #ffd0c6;
+  background: rgba(40, 10, 8, .9); box-shadow: 0 0 0 1px rgba(239, 90, 72, .6), 0 2px 8px rgba(0, 0, 0, .7);
+  opacity: 0; transform: translateY(-4px); transition: opacity .18s ease, transform .18s ease; pointer-events: none;
+}
+#duel #foe-intent-e2.on { opacity: 1; transform: none; }

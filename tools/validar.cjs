@@ -1,0 +1,57 @@
+#!/usr/bin/env node
+/* Valida todo el contenido (cartas, reliquias, personajes, sobres, actos).   node tools/validar.cjs */
+const MR = require('../tests/load.cjs');
+const errs = MR.validate();
+const fs = require('fs'), path = require('path'), assets = path.resolve(__dirname, '../assets');
+const crypto = require('node:crypto');
+for (const c of Object.values(MR.CARDS)) { if (c.faceKind === 'card-summary' && MR.CARDS[c.backOf]) continue; const full = path.resolve(assets, c.faceImage || ''); if (!full.startsWith(assets + path.sep) || !fs.existsSync(full) || !fs.statSync(full).isFile()) errs.push(`Carta ${c.id}: falta la imagen completa local ${c.faceImage}`); }
+const withoutPrint = Object.keys(MR.IMPRESIONES_FICHAS).filter(id => MR.CARDS[id].tokenArtPending);
+for (const [id, art] of Object.entries(MR.FICHAS_SCRYFALL)) {
+  const full = path.resolve(assets, art.faceImage || '');
+  if (!full.startsWith(path.join(assets, 'art', 'cards', 'scryfall-tokens') + path.sep) ||
+      !fs.existsSync(full) || !fs.statSync(full).isFile() ||
+      crypto.createHash('sha256').update(fs.readFileSync(full)).digest('hex') !== art.sha256) {
+    errs.push(`Ficha ${id}: el archivo local no coincide con la descarga de Scryfall`);
+  }
+}
+if (withoutPrint.length) {
+  const message = 'Fichas pendientes de descargar (' + withoutPrint.length + '): ' + withoutPrint.join(', ');
+  if (process.argv.includes('--fichas-estrictas')) errs.push(message);
+  else console.log(message);
+}
+const n = o => Object.keys(o).length;
+console.log(`Contenido: ${n(MR.CARDS)} cartas · ${n(MR.RELICS)} reliquias · ${n(MR.CHARACTERS)} personajes (${n(MR.STARTERS)} jugables, ${n(MR.FOES)} rivales, ${MR.BOSSES.filter(Boolean).length} jefes) · ${n(MR.PACKS)} sobres · ${MR.ACTS.length} actos`);
+for (const p of Object.values(MR.PACKS)) if (p.names) { const pend = MR.packPending(p); console.log(`Sobre ${p.name}: ${p.names.length - pend.length} de ${p.names.length} cartas disponibles${pend.length ? ` · ${pend.length} pendientes de incorporar` : ''}`); }
+for (const p of Object.values(MR.PACKS)) if (p.set) { const L = Object.values(MR.CARDS).filter(d => d.set === p.set && !d.token && !d.b2Face && !d.backOf), pend = L.filter(d => d.pending).map(d => d.id); console.log(`Sobre ${p.name}: ${L.length} cartas · ${L.length - pend.length} con reglas${pend.length ? ` · ${pend.length} pendientes (${pend.slice(0, 8).join(', ')}${pend.length > 8 ? '…' : ''})` : ''}`); }
+const act = MR.activeFocus();
+console.log(`Tiendas bonus: ${act.length} activas (${act.join(', ')}) · preparadas sin cartas suficientes: ${Object.keys(MR.FOCUS).filter(f => !act.includes(f)).join(', ') || 'ninguna'}`);
+if (errs.length) { console.log(`\n${errs.length} error(es):`); for (const e of errs) console.log('  ✗ ' + e); process.exit(1); }
+require('../tests/test_reglas_tribales.cjs');
+require('../tests/test_revision_cartas_046.cjs');
+require('../tests/test_revision_cartas_047.cjs');
+require('../tests/test_revision_cartas_048.cjs');
+require('../tests/test_revision_cartas_049.cjs');
+require('../tests/test_fichas_050.cjs');
+require('../tests/test_revision_cartas_051.cjs');
+require('../tests/test_revision_cartas_052.cjs');
+require('../tests/test_revision_cartas_053.cjs');
+require('../tests/test_revision_cartas_054.cjs');
+require('../tests/test_revision_cartas_055.cjs');
+require('../tests/test_revision_cartas_056.cjs');
+require('../tests/test_revision_cartas_057.cjs');
+require('../tests/test_revision_cartas_058.cjs');
+require('../tests/test_revision_cartas_059.cjs');
+require('../tests/test_revision_cartas_060.cjs');
+require('../tests/test_revision_cartas_061.cjs');
+require('../tests/test_revision_cartas_062.cjs');
+require('../tests/test_revision_cartas_063.cjs');
+require('../tests/test_revision_cartas_064.cjs');
+require('../tests/test_revision_cartas_065.cjs');
+require('../tests/test_revision_cartas_066.cjs');
+require('../tests/test_revision_cartas_067.cjs');
+require('../tests/test_revision_cartas_068.cjs');
+require('../tests/test_revision_cartas_069.cjs');
+require('../tests/test_enganches_ui.cjs');
+require('../tests/test_tienda_niveles_070.cjs');
+require('../tests/test_fx_070_dom.cjs');
+console.log('✓ Sin errores');

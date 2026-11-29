@@ -1,0 +1,128 @@
+/* Mana Rogue (mejoras de UI sobre la v0.2.62) — VFX ilustrados de daño, pulido de animaciones, pila y mezclador de audio.
+ * Solo anima transform y opacity para mantener 60 fps en WebView Android de gama media. */
+
+.fx-vfx-sprite {
+  position: fixed;
+  pointer-events: none;
+  z-index: 64;
+  transform: translate(-50%, -50%) scale(0.45);
+  transform-origin: center center;
+  mix-blend-mode: screen;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.25));
+}
+
+.fx-vfx-sprite img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+.fx-vfx-sprite[data-vfx="lightning"] {
+  filter: drop-shadow(0 0 14px rgba(109, 187, 255, 0.7));
+}
+.fx-vfx-sprite[data-vfx="bite"] {
+  filter: drop-shadow(0 0 14px rgba(127, 214, 107, 0.65));
+}
+.fx-vfx-sprite[data-vfx="fire"] {
+  filter: drop-shadow(0 0 14px rgba(255, 138, 80, 0.7));
+}
+.fx-vfx-sprite[data-vfx="shadow"] {
+  filter: drop-shadow(0 0 14px rgba(196, 98, 255, 0.65));
+}
+
+/* Pulso de disparo desde la carta fuente */
+.fx-trig-pulse {
+  position: fixed;
+  pointer-events: none;
+  z-index: 58;
+  border-radius: 12px;
+  border: 2px solid rgba(240, 203, 122, 0.85);
+  box-shadow: 0 0 16px rgba(240, 203, 122, 0.5);
+  will-change: transform, opacity;
+}
+
+/* Ruptura de contrahechizo */
+.fx-counter-break {
+  position: fixed;
+  pointer-events: none;
+  z-index: 65;
+  transform: translate(-50%, -50%);
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 3px solid rgba(109, 187, 255, 0.92);
+  box-shadow: inset 0 0 22px rgba(109, 187, 255, 0.6), 0 0 24px rgba(109, 187, 255, 0.7);
+  will-change: transform, opacity;
+}
+
+/* Indicador compacto de pila / prioridad */
+#stack-pill-063 {
+  position: fixed;
+  top: calc(var(--safe-t, 0px) + 52px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 48;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(15, 23, 30, 0.92);
+  border: 1px solid rgba(240, 203, 122, 0.48);
+  color: #f6e7c1;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+#stack-pill-063[hidden] {
+  display: none !important;
+}
+
+/* Toque para saltar showcase. #fx y .cast-dim tienen pointer-events: none; solo mientras la
+ * pausa es saltable la carta y el fondo reciben el toque (makeSkippable quita la clase al acabar). */
+#fx .cast-big.skippable-063,
+#fx .cast-dim.skippable-063 {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* Mezclador de audio compacto dentro de modales */
+.audio-mixer-063 {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.audio-mixer-063 label {
+  display: grid;
+  grid-template-columns: 78px 1fr 36px;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #d6e2e8;
+}
+.audio-mixer-063 label.off { opacity: .5; }
+.audio-mixer-063 input[type="range"] {
+  width: 100%;
+  accent-color: #f0cb7a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-vfx-sprite,
+  .fx-trig-pulse,
+  .fx-counter-break {
+    animation: none !important;
+    transition: none !important;
+  }
+}

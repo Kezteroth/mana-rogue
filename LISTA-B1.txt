@@ -1,0 +1,160 @@
+1 Adaptive Automaton (FDN) 723 *F*
+1 Aerial Doombot (MSH) 43
+1 Aetherize (FDN) 151
+1 Ajani's Pridemate (PLST) FDN-135
+1 Arahbo, the First Fang (FDN) 2
+1 Arwen, Weaver of Hope (LTC) 35
+1 Attuma, Atlantean Warlord (MSH) 47
+1 Axgard Cavalry (FDN) 189
+1 Balamb T-Rexaur (FIN) 173
+1 Bearded Axe (KHM) 388
+1 Bearer of Glory (TDM) 4
+1 Beast Whisperer (CLU) 158
+1 Beetleback Chief (TDC) 205
+1 Beorn's Hospitality (HOB) 120
+1 Beregond of the Guard (LTC) 9
+1 Boneclub Berserker (ECL) 126
+1 Brineborn Cutthroat (FDN) 152
+1 Butcher Ghoul (INR) 99
+1 Caller of Gales (CN2) 103
+1 Cantankerous Keepers (HOB) 122
+1 Captivating Vampire (INR) 100
+1 Champion of the Parish (DDQ) 4
+1 Champion of the Perished (MID) 91
+1 Chronicle of Victory (ECL) 253
+1 Colossal Dreadmaw (J25) 646
+1 Colossus Hammer (AFC) 202
+1 Coppercoat Vanguard (MAT) 1
+1 Coral Commando (RNA) 36
+1 Coralhelm Guide (BBD) 116
+1 Cordial Vampire (LCC) 189
+1 Crossway Troublemakers (J25) 417
+1 Crusader of Odric (FDN) 731
+1 Curious Altisaur (LCC) 90
+1 Cursed Minotaur (AKH) 85
+1 Cyberdrive Awakener (EOC) 69
+1 Damnation (2X2) 73
+1 Danitha Capashen, Paragon (WOC) 64
+1 Darksteel Plate (TRC) 488
+1 Dauntless Veteran (FDN) 8
+1 Dawn's Light Archer (ECL) 174
+1 Deeproot Pilgrimage (LCI) 52
+1 Descendants' Path (TLE) 167
+1 Dominion Saboteur (TRK) 54
+1 Dori, Bearer of Friends (HOB) 94
+1 Doubling Season (FDN) 216
+1 Dwarven Mattock (HOB) 172
+1 Dwarven Mauler (HOB) 95
+1 Dwynen's Elite (FDN) 218
+1 Eager Glyphmage (SOS) 11
+1 Earthshaker Dreadmaw (LCI) 183
+1 Emperor Mihail II (LCC) 155
+1 Erebor Flamesmith (LTR) 122
+1 Faithbearer Paladin (EMN) 25
+1 Falkenrath Noble (J25) 441
+1 Felidar Cub (FDN) 573
+1 Felidar Retreat (FDN) 574
+1 Filigree Attendant (J25) 312
+1 Firdoch Core (ECL) 255
+1 Gatta and Luzzu (FIC) 19
+1 Ghalta the Unstoppable (FRA) 260
+1 Ghalta, Primal Hunger (FDN) 222
+1 Gimli of the Glittering Caves (LTC) 32
+1 Goblin Chieftain (JMP) 324
+1 Goblin Instigator (PLST) M19-142
+1 Goblin Javelineer (AFR) 144
+1 Goblin Negotiation (FDN) 88
+1 Goblin Warchief (PLST) J22-548
+1 Goldvein Pick (FDN) 253
+1 Graf Harvest (EMN) 90
+1 Grave Titan (ECC) 74
+1 Greymond, Avacyn's Stalwart (SLX) 18
+1 Gundabad Opportunist (HOB) 101
+1 Hell to Pay (OTJ) 126
+1 Helpful Hunter (FDN) 16
+1 Heraldic Banner (FDN) 254
+1 Hero of the Winds (THB) 23
+1 Hungry Ghoul (FDN) 62
+1 Hydraulic Helper (MSH) 57
+1 I Am Iron Man (MSH) 58
+1 Imperious Perfect (FDN) 719 *F*
+1 Insufferable Balladeer (CLB) 184
+1 Krang, Master Mind (TMT) 43
+1 Last Gasp (FRA) 56
+1 Leonin Vanguard (FDN) 499
+1 Library Larcenist (M21) 55
+1 Lightning Strike (TLA) 146
+1 Living Library (FRA) 172
+1 Llanowar Elves (FDN) 227
+1 Magda, the Hoardmaster (OTJ) 133
+1 Malakir Cullblade (ORI) 108
+1 Markov Patrician (ISD) 107
+1 Maskwood Nexus (CLB) 865
+1 Mechanized Production (MKC) 109
+1 Merfolk Looter (AFC) 86
+1 Meteor Golem (FDN) 256
+1 Mirkwood Pathmaker (HOB) 129
+1 Misty Mountains Raider (HOB) 105
+1 Namor the Sub-Mariner (MSH) 69
+1 Negate (M20) 69
+1 Noxious Ghoul (FDC) 120
+1 Ocelot Pride (MH3) 38
+1 Persist (ECC) 83
+1 Precinct Captain (E01) 18
+1 Prideful Parent (FDN) 21
+1 Qala, Ajani's Pridemate (J25) 32
+1 Ragged Short Spear (HOB) 108
+1 Rampant Growth (TDC) 265
+1 Rank Rat (FRA) 61
+1 Ravenous Sailback (MOM) 202
+1 Reclamation Sage (FDN) 231
+1 Relm's Sketching (FIN) 67
+1 Rise of the Dark Realms (FDN) 183
+1 Rite of Replication (TDC) 165
+1 Robotics Mastery (MSC) 786
+1 Rook Turret (FIN) 69
+1 Savage Land Dinosaur (MSH) 185
+1 Savannah Lions (FDN) 146
+1 Seafloor Oracle (LCC) 170
+1 Sear (ECL) 154
+1 Searslicer Goblin (FDN) 93
+1 Selvala, Heart of the Wilds (ECC) 116
+1 Siege-Gang Commander (PLST) DMR-136
+1 Sign in Blood (FDC) 125
+1 Skyknight Squire (FDN) 23
+1 Skymarch Bloodletter (J25) 125
+1 Spectacular Tactics (MSC) 775
+1 Spider-Rex, Daring Dino (SPM) 116
+1 Staggering Size (LCI) 214
+1 Static Snare (TDM) 26
+1 Steadfast Sentry (J25) 262
+1 Stitcher's Supplier (TDC) 196
+1 Storm-Kiln Artist (SOC) 255
+1 Stroke of Midnight (FRC) 35
+1 Tail Swipe (J25) 721
+1 Tempest Caller (XLN) 86
+1 The Mechanist, Aerial Artisan (TLA) 64
+1 Thirsting Bloodlord (J25) 494
+1 Thorin, Company's Leader (HOC) 100
+1 Thornweald Archer (FDN) 559
+1 Timothar, Baron of Bats (LCC) 210
+1 Tireless Provisioner (J25) 728
+1 Titanoth Rex (IKO) 174
+1 Topiary Stomper (J25) 730
+1 Torbran, Thane of Red Fell (ELD) 147
+1 Ultron Drone (MSH) 253
+1 Undead Augur (MIC) 130
+1 Undead Hand Ninja (MSC) 670
+1 Universal Automaton (MH1) 235
+1 Unsummon (FDN) 599
+1 Urza's Incubator (MH3) 297
+1 Valkyrie Aerial Unit (FIN) 84
+1 Vampire Champion (RIX) 198
+1 Vampire Interloper (FDN) 530
+1 Vampire Nighthawk (FDN) 186
+1 Volley Veteran (FDN) 550
+1 Warren Instigator (DDT) 32 *F*
+1 Web Up (MSH) 41
+1 Worn Powerstone (MH3) 298
+1 Zombify (FDN) 187
+1 Zul Ashur, Lich Lord (FDN) 77

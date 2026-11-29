@@ -1,0 +1,70 @@
+/* Vincula fichas del motor con las imágenes de sus impresiones. */
+(function (MR) {
+  'use strict';
+  const C = MR.CARDS, mage = C.mox41_c14_coruscation_mage;
+  const copyId = 'token_coruscation_mage';
+  const { offspring, ...abilities } = mage.mech;
+  const text = 'Cuando lanzas un hechizo que no sea de criatura, esta criatura hace 1 punto de daño a cada oponente.';
+  C[copyId] = { ...mage, id: copyId, p: 1, t: 1, r: 0, token: true, printing: undefined,
+    scryfallId: undefined, sourceUrl: undefined, mech: abilities, tx: text, text };
+  mage.offspringTokenId = copyId;
+  C.token_warrior_white = { ...C.bt_soldier, id: 'token_warrior_white', name: 'Guerrero',
+    sub: 'Guerrero', types: ['Guerrero'] };
+  C.token_dinosaur_plain33 = { ...C.c5t_dino33, id: 'token_dinosaur_plain33', name: 'Dinosaurio',
+    cost: '', kw: [], tx: 'Ficha de Dinosaurio verde 3/3.', printing: undefined,
+    scryfallId: undefined, sourceUrl: undefined };
+  C.token_zombie_rogue_55 = { ...C.bt_zombie, id: 'token_zombie_rogue_55', name: 'Zombi Pícaro',
+    sub: 'Zombi Pícaro', types: ['Zombi', 'Pícaro'], el: 'MN', tx: 'Ficha de criatura Zombi Pícaro azul y negra.' };
+  C.token_zombie_decayed = { ...C.bt_zombie, id: 'token_zombie_decayed', name: 'Zombi con Efímera', kw: ['decay'],
+    tx: 'No puede bloquear. Tras atacar, se sacrifica al final del combate.', printing: undefined,
+    scryfallId: undefined, sourceUrl: undefined };
+
+  const setArt = (id, d) => Object.assign(C[id], {
+    faceImage: d.faceImage, img: d.faceImage, art: d.faceImage, faceKind: 'official',
+    printing: d.printing, scryfallId: d.scryfallId, sourceUrl: d.sourceUrl, artist: d.artist
+  });
+  for (const [id, source] of [
+    ['mox41_tok_zombie_army', 'b2t_army'], ['mox41_tok_lizard88', 'upd022_lizard'],
+    ['mox41_tok_mutagen', 'b3t_mutagen'], ['tok_spirit_11_w', 'b3t_spirit'],
+    ['ct_goblin', 'b3t_goblin'], ['ct_thopter', 'b3t_thopter'], ['ct_robot', 'c1t_robot'],
+    ['ct_alien', 'b3t_alien']
+  ]) setArt(id, C[source]);
+  C.ct_goblin_br.printing = { set: 'TECL', number: '6' };
+  C.ct_goblin_br.sourceUrl = 'https://scryfall.com/card/tecl/6/goblin';
+
+  // Las claves explícitas preservan edición y arte. Las consultas requieren todas las características indicadas.
+  MR.IMPRESIONES_FICHAS = {
+    "token_coruscation_mage": {"set":"tblb","number":"17","name":"Coruscation Mage","colors":"R","pt":["1","1"],"text":"cast a noncreature spell"},
+    "mox41_tok_elem44": {"set":"tstx","number":"2","name":"Elemental","colors":"RU","pt":["4","4"],"text":""},
+    "mox41_tok_frog_lizard": {"set":"tlcc","number":"13","name":"Frog Lizard","colors":"G","pt":["3","3"],"text":""},
+    "ct_beast_33": {"set":"tlcc","number":"8","name":"Beast","colors":"G","pt":["3","3"],"text":""},
+    "mox41_tok_elephant": {"set":"tlcc","number":"12","name":"Elephant","colors":"G","pt":["3","3"],"text":""},
+    "c22_tok_citizen": {"name":"Citizen","colors":"GW","pt":["1","1"],"text":""},
+    "mox41_tok_map": {"set":"tlci","number":"17","name":"Map","colors":"","text":"explores"},
+    "mox41_tok_mutant": {"name":"Mutant","colors":"R","pt":["2","2"],"text":""},
+    "mox41_tok_germ": {"name":"Phyrexian Germ","colors":"B","pt":["0","0"],"text":""},
+    "mox41_tok_dwarf22": {"name":"Dwarf","colors":"R","pt":["2","2"],"text":""},
+    "mox41_tok_drake22": {"name":"Drake","colors":"U","pt":["2","2"],"text":"flying"},
+    "mox41_tok_giant77": {"name":"Giant","colors":"G","pt":["7","7"],"text":""},
+    "mox41_tok_frog11": {"name":"Frog","colors":"G","pt":["1","1"],"text":""},
+    "mox41_tok_shapeshifter": {"name":"Shapeshifter","colors":"","pt":["1","1"],"text":"changeling"},
+    "mox41_tok_rhino44": {"name":"Rhino Warrior","colors":"G","pt":["4","4"],"text":""},
+    "mox41_tok_mite11": {"name":"Phyrexian Mite","colors":"","pt":["1","1"],"text":"can't block"},
+    "token_warrior_white": {"set":"tpip","number":"5","name":"Warrior","colors":"W","pt":["1","1"],"text":""},
+    "token_dinosaur_plain33": {"name":"Dinosaur","colors":"G","pt":["3","3"],"text":""},
+    "c21t_shapeshifter": {"set":"tdrc","number":"4","name":"Shapeshifter","colors":"U","pt":["2","2"],"text":"changeling"},
+    "token_zombie_rogue_55": {"set":"totj","number":"15","name":"Zombie Rogue","colors":"UB","pt":["2","2"],"text":""},
+    "token_zombie_decayed": {"set":"tmid","number":"5","name":"Zombie","colors":"B","pt":["2","2"],"text":"Decayed"}
+  };
+
+  for (const [id, spec] of Object.entries(MR.IMPRESIONES_FICHAS)) {
+    const art = MR.FICHAS_SCRYFALL[id];
+    if (art) setArt(id, art);
+    else {
+      const c = C[id];
+      c.faceKind = 'token-summary';
+      c.tokenArtPending = true;
+      c.sourceUrl = spec.set ? 'https://scryfall.com/card/' + spec.set + '/' + spec.number : undefined;
+    }
+  }
+})(typeof module === 'object' && module.exports ? require('../js/ns.js') : window.MR);

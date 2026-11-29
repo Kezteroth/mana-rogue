@@ -1,0 +1,24 @@
+# Fichas del sobre B3 para tools/generar_sobre.py:  id | nombre | línea de tipo | texto | F/R | color | palabras clave
+# Con color se definen solas; sin color solo se genera la imagen (se definen en content/b3-rules.js).
+b3t_alien | Alien | Ficha de criatura — Alien | Prisa. Ataca cada combate si puede. | 1/1 | R | haste,mustattack
+b3t_soldier_rw | Soldado | Ficha de criatura — Soldado | Prisa. | 1/1 | RW | haste
+b3t_insect | Insecto | Ficha de criatura — Insecto |  | 1/1 | BG |
+b3t_dog | Perro | Ficha de criatura — Perro |  | 1/1 | W |
+b3t_spirit | Espíritu | Ficha de criatura — Espíritu | Vuela. | 1/1 | W | flying
+b3t_goblin | Trasgo | Ficha de criatura — Trasgo |  | 1/1 | R |
+b3t_soldier_ll | Soldado | Ficha de criatura — Soldado | Vínculo vital. | 1/1 | W | lifelink
+b3t_rabbit | Conejo | Ficha de criatura — Conejo |  | 1/1 | W |
+b3t_vampire | Vampiro | Ficha de criatura — Vampiro | Vínculo vital. | 1/1 | W | lifelink
+b3t_klingon | Guerrero Klingon | Ficha de criatura — Klingon Guerrero | Prisa. | 2/1 | R | haste
+b3t_ally | Aliado | Ficha de criatura — Aliado |  | 1/1 | W |
+b3t_gnome | Gnomo | Ficha de artefacto criatura — Gnomo |  | 1/1
+b3t_thopter | Tóptero | Ficha de artefacto criatura — Tóptero | Vuela. | 1/1
+b3t_artsoldier | Soldado | Ficha de artefacto criatura — Soldado |  | 1/1
+b3t_pest | Peste | Ficha de criatura — Peste | Al morir, ganas 1 vida. | 1/1
+b3t_imp | Diablillo | Ficha de criatura — Diablillo | Al morir, hace 2 daños a cada oponente. | 2/2
+b3t_mage | Mago | Ficha de criatura — Mago | Cuando lanzas un hechizo que no sea criatura, hace 1 daño a cada oponente. | 0/1
+b3t_trainee | Humano Soldado | Ficha de criatura — Humano Soldado | Entrenamiento. | 1/1
+b3t_meteor | Meteorito | Ficha de artefacto — Meteorito | Al entrar, hace 2 daños a cualquier objetivo. Girar: un maná de cualquier color. | 
+b3t_mutagen | Mutágeno | Ficha de artefacto — Mutágeno | 1, girar y sacrificar: un contador +1/+1 en una criatura objetivo. Solo como conjuro. | 
+b3t_blood | Sangre | Ficha de artefacto — Sangre | 1, girar, descartar una carta y sacrificar: roba una carta. | 
+b3t_army_orc | Ejército Orco | Ficha de criatura — Ejército Orco |  | 0/0
