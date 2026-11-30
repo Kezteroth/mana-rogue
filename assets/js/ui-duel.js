@@ -2064,7 +2064,7 @@
       : `<p class="endpts">${icon('points', '✦')} ${q.total} puntos recolectados</p>`;
     UI.modal(`<div class="endcard ${won ? 'won' : 'lost'}">${s.winner === 2 && UI.art && UI.art('ui.banner_draw') ? `<div class="end-banner" style="background-image:linear-gradient(180deg,rgba(10,16,23,.38),rgba(10,16,23,.94)),url('${UI.art('ui.banner_draw')}')"><div class="eyebrow">${esc(D.opts.title || 'Duelo')}</div><h1>Empate</h1></div>` : UI.scene(won ? 'victory' : 'defeat', `<div class="eyebrow">${esc(D.opts.title || 'Duelo')}</div><h1>${won ? 'Victoria' : s.winner === 2 ? 'Empate' : 'Derrota'}</h1>`)}<p>${esc(s.why)}</p><p class="mute">Turno ${s.turn} · tú ${g.P(0).life} vidas · rival ${g.P(1).life}</p>${breakdown}<button class="btn gold" data-a="duelDone">Continuar</button></div>`, { sticky: true });
   }
-  UI.actions.duelDone = () => { UI.fx070?.clear?.(); const g = D.g, cb = D.opts.onEnd; UI.modalSticky = false; UI.closeModal(); if (cb) cb(g.s.winner === 0, g.s.turn, g); };
+  UI.actions.duelDone = () => { UI.fx070?.clear?.(); UI.fx071?.clear?.(); const g = D.g, cb = D.opts.onEnd; UI.modalSticky = false; UI.closeModal(); if (cb) cb(g.s.winner === 0, g.s.turn, g); };
   UI.actions.duelMenu = () => {
     const exitArt = UI.art && UI.art('sys.exit');
     const surrArt = UI.art && UI.art('sys.surrender');
@@ -2102,7 +2102,7 @@
   UI.actions.duelPerfReset = () => { MR.perf.reset(); UI.actions.duelPerf(); };
   UI.actions.duelLog = () => UI.modal(`<h2>Registro</h2><div class="log">${D.g.s.log.slice().reverse().map(l => `<p>${esc(l)}</p>`).join('')}</div>`);
   UI.actions.concede = () => { if (!D.g || D.busy || D.g.s.winner !== null) return; UI.closeModal(); act(() => { D.g.finish(1, 'Te rendiste.'); return true; }); };
-  UI.actions.duelExit = () => { UI.fx070?.clear?.(); UI.closeModal(); const cb = D.opts.onExit; if (cb) cb(); };
+  UI.actions.duelExit = () => { UI.fx070?.clear?.(); UI.fx071?.clear?.(); UI.closeModal(); const cb = D.opts.onExit; if (cb) cb(); };
   UI.actions.toggleSound = () => { sfx.on = !sfx.on; try { localStorage.setItem('mana-rogue-sound', sfx.on ? '1' : '0'); } catch (e) { /* sin almacenamiento */ } UI.actions.duelMenu(); };
   UI.actions.previewDuelFx = () => {
     const layer = $('.fx-preview-layer');

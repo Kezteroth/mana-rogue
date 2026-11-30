@@ -153,6 +153,9 @@ async function runAll() {
     assert(document.querySelector('.fx71-spot') && document.querySelector('.fx71-lvl-stage'));
     UI.fx071.clear();
     assert.equal(document.querySelectorAll('.fx71-spot, .fx71-lvl-stage').length, 0);
+    const duel = src('js/ui-duel.js');
+    assert(/UI\.actions\.duelDone = \(\) => \{[^\n]*UI\.fx071\?\.clear\?\.\(\)/.test(duel), 'Terminar el duelo limpia la presentación grande');
+    assert(/UI\.actions\.duelExit = \(\) => \{[^\n]*UI\.fx071\?\.clear\?\.\(\)/.test(duel), 'Salir del duelo limpia la presentación grande');
   });
 
   await test('4. Una decisión al entrar (Herald\'s Horn…) espera a que termine la presentación grande', () => {
