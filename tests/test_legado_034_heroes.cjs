@@ -106,6 +106,9 @@ test('Teamwork activa bonificación de Helicarrier Strike y dispara Agent Maria 
   const maria = put(g, 'Agent Maria Hill');
   const foe = put(g, 'Hercules, Prince of Power', 1);
   const strike = give(g, 'Helicarrier Strike');
+  // Helicarrier Strike (c7_019, v0.2.74) exige criatura atacante o bloqueadora según Oracle.
+  g.s.phase = 'combat';
+  g.s.attackers = [foe.uid];
   assert(g.play(0, strike.uid, [foe.uid]));
   assert.equal(g.s.pending.action.kind, 'h34_teamwork');
   g.choose(0);

@@ -8,6 +8,32 @@ Esta guía cubre las 1065 plazas de los 21 sobres C, con **1008 IDs** correspond
 
 **Cobertura de fuentes.** Se leyó automáticamente el arte de 1008/1008 IDs de C. Para su texto principal local hay 242 registros con campo `oracle`, 490 con `text`, 274 con `tx` y 2 cartas sin texto local (las fichas desarrolladas identifican las dos criaturas sin habilidades). 49 IDs de C cuentan con ficha desarrollada específicamente. La lectura masiva no sustituye la revisión humana de cada impresión ni verifica cada carta de forma individual en Gatherer. El OCR puede omitir símbolos, cortar reglas o confundir citas de ambientación. El arte exacto, los enlaces y las marcas de revisión quedan junto a cada ficha.
 
+### Revisión individual de cartas en la v0.2.74
+
+Se revisaron **25 cartas** pendientes del **sobre C7 (Nick Fury)**, quedando **10 pendientes** en `C7` (`c7_014`, `c7_020`, `c7_023`, `c7_026`, `c7_032`, `c7_033`, `c7_040`, `c7_041`, `c7_042`, `c6_045`). Según la comparación empírica frente a la base `v0.2.73` (`origin/main`, `MR_AUDIT_LOADER`), se corrigieron **19** y se comprobaron **6**. Con este lote van **584 de 1.050 IDs** revisados (**376 corregidos** y **208 comprobados**) y quedan **466 por revisar** (`C1`–`C6`: 0 pendientes, `C7`: 10 pendientes). Los 25 escenarios se reproducen en `tests/test_revision_cartas_074.cjs` (`assets/content/revision-cartas-074.js` y `assets/js/engine-lote-074.js`).
+
+Principales correcciones y verificaciones del lote `v0.2.74`:
+
+- **Corregidas (19)**:
+  - `c7_015` (*Echo, Perceptive Prodigy*): copia habilidades activadas o disparadas reales de criatura pagando `{1}, {T}` en `P.resolve`, excluye habilidades de maná (p. ej. `c7_017`), impide auto-girarse, permite cambiar objetivo único y respeta `blanked`.
+  - `c7_016` (*Extremis Elite*) y `c7_025` (*Iron Fist, Hero for Hire*): selector de objetivo para `Extremis Elite` (`l74_powerup_ping`) con `hexproof`/`shroud`/`ward`; en `Iron Fist` reemplaza el disparador muerto `castNoncreature` por `prowess69` y permite dividir exactamente 5 daños entre hasta 5 objetivos legales (`l74_ironfist_target` / `l74_ironfist_amt`) respetando *Rebatir*.
+  - `c7_019` (*Helicarrier Strike*): `combatCreatureTarget74` en `P.legal` restringe los objetivos a criaturas atacantes o bloqueadoras.
+  - `c7_024` (*Invisible Woman, Sue Storm*) y `c7_030` (*Mister Fantastic, Reed Richards*): eliminados topes falsos de 1 vez por turno; ambos disparadores son opcionales (`l74_sue_wall`, `l74_reed_draw`), respetan `blanked`, y `Mister Fantastic` dispara una sola vez por cada lote de una o más fichas que entren bajo tu control.
+  - `c7_029` (*Luke Cage, Power Man*): suprime `+2/+0` e *Indestructible* cuando ataca solo mientras está `blanked`.
+  - `c7_031` (*Molly Hayes, Runaway*): `playUntil` calcula exactamente hasta el final de tu próximo turno tanto en turno propio como al activarse en turno rival.
+  - `c7_036` (*Quicksilver, Speedster*): extiende el permiso de *Destello* (mientras está girado y no `blanked`) también al exilio (`P.canExternal`) y al cementerio (`P.canCastGrave`).
+  - `c7_037` (*Quinjet Technician*): añade `{R}` para hechizos normales y `{R}{R}` restringido exclusivamente a activar habilidades *Power-up* (`cost.isPowerup`), aislando cualquier `{R}` sobrante en `p.powerupMana`.
+  - `c7_038` (*Raise Repulsor Shields* / *Raise the Palisade*): selector dinámico con todos los tipos de criatura presentes en campo/mazo además del repertorio general.
+  - `c7_039` (*S.H.I.E.L.D. Flying Car*): selector opcional hasta 1 criatura propia (`l74_flying_car_blink`), retorno en el próximo paso final y desaparición definitiva para fichas (CR 111.7).
+  - `c7_043` (*Silver Sable, Mercenary Leader*): ETB elige cualquier otra criatura (`l74_sable_etb`, respeta `shroud`/`hexproof`/`ward`/`blanked`) y al atacar elige una criatura modificada propia (`l74_sable_atk`, reconociendo `counterKw`).
+  - `c7_048` (*The Thing, Ben Grimm*): dispara una vez por paso de daño de combate (incluyendo doble golpe) y también por daño no de combate de Héroes a un jugador (`col_msh_136`), respetando `blanked`.
+  - `c7_049` (*West Coast Expansion*): con `X >= 5` permite elegir y lanzar gratis cualquier carta Héroe desde la mano vía `launch`/pila (`l74_west_coast_cast`).
+  - `c7_050` (*White Tiger, Ava Ayala*): ficha legendaria `c7t_tiger_god` (*The Tiger God*) con `maxBlockers74 = 1` validado en `P.declareBlockers`.
+  - `col_msh_136` (*Human Torch, Johnny Storm*): objetivo legal al rival respetando Antimaleficio del jugador (`P1`), `crime`, vínculo vital, origen correcto (dispara `c7_048`) e integración con *Power-up*.
+  - `c7_006` (*Avengers Quinjet*): selector modal al entrar o atacar entre modo 1 (poner criatura Héroe de la mano en el campo) y modo 2 (devolver criatura Héroe objetivo del cementerio a la mano).
+  - `c7_007` (*Black Panther, Most Dangerous*): refleja el daño recibido a cualquier otro objetivo (`l74_panther_reflect`) incluso tras daño letal (última información conocida), respetando `shroud`/`ward`/`deathtouch`/`lifelink`/`blanked`.
+- **Comprobadas (6)**: `c7_017`, `c7_018`, `c7_021`, `c7_034`, `c7_035` y `c7_011`.
+
 ### Revisión individual de cartas en la v0.2.73
 
 Se revisaron **8 cartas**, detectadas al revisar las 22 pruebas antiguas: sus casos fallaban con el ID actual de la carta y el fallo era del juego.

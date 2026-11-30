@@ -139,6 +139,19 @@ def trim_transparent_packs(assets_dir: pathlib.Path):
         print(f"  Recortadas {trimmed} portadas de sobres a silueta 3D transparente (sin caja negra).")
 
 
+IGNORED_OS_FILES = {"desktop.ini", "thumbs.db", ".ds_store"}
+
+
+def stage_clean_dir(src: pathlib.Path, dst: pathlib.Path):
+    """Copia un directorio a build/ excluyendo metadatos del sistema operativo (p. ej. desktop.ini)."""
+    shutil.rmtree(dst, ignore_errors=True)
+    shutil.copytree(
+        src,
+        dst,
+        ignore=shutil.ignore_patterns("desktop.ini", "Desktop.ini", "Thumbs.db", ".DS_Store", "*.bak"),
+    )
+
+
 def main():
     root = pathlib.Path(__file__).resolve().parent.parent
     exe = ".exe" if os.name == "nt" else ""
@@ -157,7 +170,10 @@ def main():
     # 2. Auditoría de assets en disco
     assets_dir = root / "assets"
     trim_transparent_packs(assets_dir)
-    asset_files = [p for p in assets_dir.rglob("*") if p.is_file() and not p.name.endswith(".bak")]
+    asset_files = [
+        p for p in assets_dir.rglob("*")
+        if p.is_file() and not p.name.endswith(".bak") and p.name.lower() not in IGNORED_OS_FILES
+    ]
     total_bytes = sum(p.stat().st_size for p in asset_files)
     print(f"[2/4] Assets detectados en disco: {len(asset_files)} archivos ({total_bytes / (1024*1024):.1f} MB)")
 
@@ -236,13 +252,21 @@ def main():
     out.mkdir(exist_ok=True)
     run = lambda *a: subprocess.run([str(x) for x in a], cwd=root, check=True)
 
-    # Enlazar recursos, manifiesto y assets de forma 100% nativa con aapt2 (-A assets)
-    run(bt / ("aapt2" + exe), "compile", "--dir", root / "android" / "res", "-o", out / "res.zip")
-    run(
-        bt / ("aapt2" + exe), "link", "-o", out / "unsigned.apk",
-        "-I", android_jar, "--manifest", root / "android" / "AndroidManifest.xml",
-        "-A", assets_dir, "--auto-add-overlay", out / "res.zip",
-    )
+    # Enlazar recursos, manifiesto y assets de forma 100% nativa con aapt2 (-A assets), filtrando metadatos de Drive/SO
+    stage_res = out / "stage_res"
+    stage_assets = out / "stage_assets"
+    try:
+        stage_clean_dir(root / "android" / "res", stage_res)
+        stage_clean_dir(assets_dir, stage_assets)
+        run(bt / ("aapt2" + exe), "compile", "--dir", stage_res, "-o", out / "res.zip")
+        run(
+            bt / ("aapt2" + exe), "link", "-o", out / "unsigned.apk",
+            "-I", android_jar, "--manifest", root / "android" / "AndroidManifest.xml",
+            "-A", stage_assets, "--auto-add-overlay", out / "res.zip",
+        )
+    finally:
+        shutil.rmtree(stage_res, ignore_errors=True)
+        shutil.rmtree(stage_assets, ignore_errors=True)
 
     classes = out / "classes"
     shutil.rmtree(classes, ignore_errors=True)

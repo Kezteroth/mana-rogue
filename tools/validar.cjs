@@ -60,6 +60,7 @@ require('../tests/test_revision_cartas_068.cjs');
 require('../tests/test_revision_cartas_069.cjs');
 require('../tests/test_revision_cartas_072.cjs');
 require('../tests/test_revision_cartas_073.cjs');
+require('../tests/test_revision_cartas_074.cjs');
 require('../tests/test_enganches_ui.cjs');
 require('../tests/test_tienda_niveles_070.cjs');
 require('../tests/test_fx_070_dom.cjs');
