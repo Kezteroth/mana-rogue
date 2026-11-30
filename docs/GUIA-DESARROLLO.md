@@ -1,10 +1,9 @@
 # Mana Rogue — Guía de desarrollo para personas y agentes
 
 **Verificada contra el código el 30-11-2026.**
-- **Base:** rama `claude/fx-071-presentacion`, v0.2.71 (`versionCode 72`).
-- **`main`:** sigue en v0.2.70.
+- **Base:** `main`, v0.2.72 (`versionCode 73`).
 
-Las secciones 1 a 13 describen cómo funciona hoy el proyecto. La sección 14 reúne las decisiones pendientes y las mejoras propuestas, que todavía no están hechas.
+Las secciones 1 a 13 describen cómo funciona hoy el proyecto. La sección 14 reúne las decisiones ya tomadas y las mejoras propuestas, que todavía no están hechas.
 
 ## 0. Cómo usar esta guía
 
@@ -49,10 +48,10 @@ Las secciones 1 a 13 describen cómo funciona hoy el proyecto. La sección 14 re
 ### Orden en `assets/index.html`
 
 1. **CSS:**
-   `style.css` → `hud.css` → `pulido-063.css` → `pulido-e1.css` … `pulido-e4.css` → `fx-070.css` → `themes-070.css` → `fx-071.css`.
-   > Los temas (`themes-070.css`) deberían ir al final para poder pisar marcos y botones, pero hoy `fx-071.css` está detrás. Ver la sección 14, D4.
+   `style.css` → `hud.css` → `pulido-063.css` → `pulido-e1.css` … `pulido-e4.css` → `fx-070.css` → `fx-071.css` → `themes-070.css`.
+   > Los temas (`themes-070.css`) van **siempre al final**, para poder pisar marcos y botones. Un CSS nuevo se inserta antes que ellos.
 2. **Núcleo:** `js/ns.js` → `js/cards.js`.
-3. **Contenido:** `content/*.js` (personajes, reliquias, sobres, mazos, fichas `fichas-050.js`, revisiones `revision-cartas-047.js` … `069.js`, rarezas).
+3. **Contenido:** `content/*.js` (personajes, reliquias, sobres, mazos, fichas `fichas-050.js`, revisiones `revision-cartas-047.js` … `069.js` y `072.js`, rarezas).
 4. **Motor:** `engine.js` → expansiones → `ai.js` → `engine-lote-057.js` … `069.js` → `engine-fx-070.js`.
 5. **Expedición:** `run.js` → `run-expediciones-20.js` → `run-tienda-070.js`.
 6. **Interfaz y arranque:**
@@ -233,24 +232,30 @@ node tools/validar.cjs --fichas-estrictas      # debe terminar con código 0
 
 **Qué incluye:**
 - la integridad del catálogo, las imágenes y las fichas (con hash SHA-256);
-- los lotes `test_revision_cartas_046` … `069`;
+- los lotes `test_revision_cartas_046` … `069` y `072`;
 - `test_reglas_tribales`, `test_fichas_050` y `test_enganches_ui`;
-- `test_tienda_niveles_070`, `test_fx_070_dom` y `test_fx_071_dom`.
+- `test_tienda_niveles_070`, `test_fx_070_dom` y `test_fx_071_dom`;
+- las sucesoras de las pruebas antiguas retiradas en la 0.2.72: `test_legado_022_cartas`, `test_legado_024_artifices`, `test_legado_024_ui`, `test_legado_mana_ui`, `test_legado_026_dom` y `test_legado_017_dom`.
 
 **No comprueba** que las tres versiones coincidan. Eso es manual: ver la sección 10.
 
 ### Trampas conocidas
 
-- **`process.exit` en `validar.cjs`:** `test_fx_070_dom.cjs` termina con `process.exit()` dentro de `validar.cjs`, y corta en silencio cualquier prueba asíncrona registrada después. Las pruebas DOM asíncronas nuevas se lanzan en un proceso propio, como `test_fx_071_dom`:
-  ```js
-  require('node:child_process').execFileSync(process.execPath, [ruta], { stdio: 'inherit' });
-  ```
+- **`process.exit` en `validar.cjs`:** `test_fx_070_dom.cjs` termina con `process.exit()` dentro de `validar.cjs`, y corta en silencio cualquier prueba asíncrona registrada después. Las pruebas nuevas que sean asíncronas o terminen con `process.exit` se lanzan en un proceso propio con el ayudante `enProceso('archivo.cjs')` de `validar.cjs`.
 - **`test_enganches_ui` exige exactamente 7 líneas con `UI.hud`** en `ui-duel.js`, además de al menos 5 llamadas `UI.anim063?.` y 25 enganches. Si un cambio legítimo altera ese número, actualiza la prueba a propósito y explícalo en la entrega. No esquives la comprobación.
 - **Pruebas DOM:** usan `linkedom`, que no tiene diseño real. Validan estructura y limpieza, no si algo se ve bien. Lo visual se comprueba con capturas (Playwright o Chrome) o en un dispositivo.
 
-### `npm test` está roto (heredado)
+### `npm test` sigue en rojo (heredado)
 
-`npm test` encadena las pruebas con `&&` y se para en la primera que falla (`test_expedicion_029`). Si se ejecutan una a una las 34 de `npm test` y `npm run test:ui`, 28 fallan ya en la v0.2.70 original: son pruebas de versiones antiguas con conteos y pantallas desfasados (ver `docs/DIAGNOSTICO-TESTS-ANTIGUOS-E5.md`). **No uses `npm test` como puerta** mientras no se resuelva la decisión D2 de la sección 14.
+`npm test` encadena las pruebas con `&&` y se para en la primera que falla (`test_expedicion_029`). En la 0.2.72, si se ejecutan una a una las 35 entradas de `npm test` y `npm run test:ui`, **pasan 13 y fallan 22**. Son pruebas de versiones antiguas con conteos y pantallas desfasados (ver `docs/DIAGNOSTICO-TESTS-ANTIGUOS-E5.md`). **No uses `npm test` como puerta:** la puerta es `validar.cjs`.
+
+**Cómo se retira una prueba antigua** (método de la 0.2.72):
+1. Ejecuta cada caso y clasifícalo:
+   - **obsoleto:** comprueba datos cambiados a propósito (conteos, listas, cartas retiradas del catálogo, rutas de archivos de entonces);
+   - **vigente:** comprueba algo que el juego sigue haciendo.
+2. **Los casos vigentes van a una sucesora** (`test_legado_*.cjs`), adaptando solo IDs o datos y no lo que comprueban. Una carta con otro ID de impresión sigue siendo la misma carta.
+3. **Si un caso vigente falla con el ID actual, es un fallo real:** se corrige en un lote de cartas con su prueba. Así apareció Dragon Egg (lote 072).
+4. Antes de dar un dato por cambiado «a propósito», busca la fuente: `rarezas-personalizadas.js` (simulador de rarezas), las purgas `reestructura-035.js` y `sincro-mazos-poda-041.js`, o los `CAMBIOS-v*.md`.
 
 Además hay pruebas que **no ejecuta ningún comando**. Resultado en la 0.2.70 y en la 0.2.71 (idéntico en ambas):
 
@@ -283,7 +288,8 @@ ln -s "$PWD/node_modules" ../base/node_modules
 
 Conserva `package="com.david.manarogue"` y añade `CAMBIOS-v0.2.NN.md`.
 
-- **Con varios agentes en paralelo:** si cada rama sube la versión, todas chocan en los mismos tres archivos y en `versionCode`. Mientras no se decida D1 (sección 14), **solo una rama a la vez sube la versión**, y la siguiente se rebasa sobre ella.
+- **Cuándo:** en **cada entrega** (decisión D1).
+- **Con varios agentes en paralelo:** todas las ramas tocan los mismos tres archivos y el mismo `versionCode`. **Solo la rama que se integra sube la versión**; la siguiente se actualiza sobre `main` y toma el número siguiente al fusionar.
 - **`MR.CONTENT_VERSION` no es la versión de la app.** No se toca (sección 5).
 
 ## 11. Compilación Android y firma
@@ -351,16 +357,16 @@ Nada se fusiona a `main` ni se publica sin la aprobación del responsable.
 - **Lo que nunca va a Git:** claves de firma, contraseñas, tokens, `local.properties` y `.env`.
 - **Extensiones con red:** no se añaden dependencias que necesiten red para funcionar. Firebase y similares solo si el responsable lo pide (ver `AGENTS.md`).
 
-## 14. Decisiones pendientes y mejoras propuestas
+## 14. Decisiones y mejoras propuestas
 
-**Decisiones del responsable:**
+**Decisiones tomadas (v0.2.72):**
 
-| # | Decisión | Recomendación |
-|---|---|---|
-| D1 | ¿Se sube la versión en cada entrega o solo al publicar? | Que las ramas de tarea no toquen la versión y que la suba el integrador al fusionar en `main`. Evita conflictos entre agentes. Exige cambiar `AGENTS.md`. |
-| D2 | ¿Se retiran las 6 pruebas obsoletas del diagnóstico (`test_decks_022`, `test_mana_ui`, `test_characters_024`, `test_ui_024`, `test_roster_017_dom`, `test_dinosaurios_026_dom`) y se actualizan las demás? | Sí: hasta entonces, `npm test` no sirve para nada ni puede usarse en CI. |
-| D3 | ¿Se fusiona `claude/fx-071-presentacion` en `main`? | Sí, tras revisar las capturas. Esta guía describe ese estado. |
-| D4 | ¿Se mueve `fx-071.css` antes de `themes-070.css`? | Sí, revisando antes con capturas que el botón de mejora no cambia en los 6 temas. |
+| # | Decisión |
+|---|---|
+| D1 | La versión se sube en **cada entrega** (sección 10). |
+| D2 | Se retiraron las 6 pruebas obsoletas del diagnóstico, conservando sus casos vigentes en sucesoras (sección 9). **Pendiente:** decidir qué se hace con las 22 antiguas que siguen fallando. |
+| D3 | La v0.2.71 está fusionada en `main`. |
+| D4 | `fx-071.css` va antes de `themes-070.css`. Los estilos calculados del banner y del botón de mejora no cambian en ninguno de los 6 temas. |
 
 **Mejoras técnicas propuestas,** cada una en su propia rama:
 
@@ -388,6 +394,9 @@ Nada se fusiona a `main` ni se publica sin la aprobación del responsable.
 8. **Raíz del repositorio:** mover los `CAMBIOS-*.md`, listas y especificaciones B y C a `docs/cambios/` y `docs/historico/`. Antes, `grep` para comprobar que ningún script o prueba los lee por ruta.
 9. **CI:** cuando estén hechos D2 y los puntos 1 y 2. Un flujo de GitHub Actions con `npm ci` y `node tools/validar.cjs --fichas-estrictas` en Node 22, con las acciones fijadas a un SHA revisado. Nada de secretos ni firma en CI.
 10. **`assets/art/portraits.rar`:** sacarlo de `assets/` (o borrarlo) tras confirmar que los retratos ya están extraídos. El APK baja 7 MB.
-11. **Inventario de efectos:** una tabla `docs/fx-cobertura.csv` con evento → quién lo emite → quién lo consume → clave de arte → prueba. Sirve para detectar arte registrado que nunca se usa.
+11. **Reliquias:** 17 imágenes `assets/art/relics/relic25_*.webp` no las usa ninguna reliquia actual y se empaquetan sin necesidad; 16 de las 25 reliquias muestran todavía su emoji.
+12. **Sobres c2, c3 y c4:** su `img`/`coverImage` apunta a `art/packs/cN.png`, que no existe. Viene de `assets/data/official-art-manifest.json`. No falla porque `UI.packCover` fuerza `.webp`, pero cualquier código nuevo que lea `pack.img` directamente fallaría.
+13. **Rendimiento:** `Run.create` tarda unos 0,5 s y `Run.genMap` unos 0,25 s por acto en Node. Conviene medirlo en el móvil.
+14. **Inventario de efectos:** una tabla `docs/fx-cobertura.csv` con evento → quién lo emite → quién lo consume → clave de arte → prueba. Sirve para detectar arte registrado que nunca se usa.
 
 Git LFS **no hace falta** por ahora: ningún archivo se acerca al límite de 100 MB de GitHub. Si el repositorio sigue creciendo, mide antes de migrar, y no reescribas el historial sin autorización.

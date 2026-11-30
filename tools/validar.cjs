@@ -51,9 +51,14 @@ require('../tests/test_revision_cartas_066.cjs');
 require('../tests/test_revision_cartas_067.cjs');
 require('../tests/test_revision_cartas_068.cjs');
 require('../tests/test_revision_cartas_069.cjs');
+require('../tests/test_revision_cartas_072.cjs');
 require('../tests/test_enganches_ui.cjs');
 require('../tests/test_tienda_niveles_070.cjs');
 require('../tests/test_fx_070_dom.cjs');
-// 0.2.71: proceso propio (la 070 termina con process.exit y cortaría las pruebas asíncronas de esta)
-require('node:child_process').execFileSync(process.execPath, [require('node:path').join(__dirname, '../tests/test_fx_071_dom.cjs')], { stdio: 'inherit' });
+// Pruebas en proceso propio: test_fx_070_dom termina con process.exit y cortaría las asíncronas registradas detrás.
+// Si una falla, execFileSync lanza y validar.cjs sale con código distinto de 0.
+const enProceso = f => require('node:child_process').execFileSync(process.execPath, [require('node:path').join(__dirname, '../tests', f)], { stdio: 'inherit' });
+enProceso('test_fx_071_dom.cjs');
+// 0.2.72: sucesoras de las 6 pruebas antiguas retiradas (conservan sus casos vigentes)
+for (const f of ['test_legado_022_cartas.cjs', 'test_legado_024_artifices.cjs', 'test_legado_024_ui.cjs', 'test_legado_mana_ui.cjs', 'test_legado_026_dom.cjs', 'test_legado_017_dom.cjs']) enProceso(f);
 console.log('✓ Sin errores');

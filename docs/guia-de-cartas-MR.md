@@ -8,6 +8,17 @@ Esta guía cubre las 1065 plazas de los 21 sobres C, con **1008 IDs** correspond
 
 **Cobertura de fuentes.** Se leyó automáticamente el arte de 1008/1008 IDs de C. Para su texto principal local hay 242 registros con campo `oracle`, 490 con `text`, 274 con `tx` y 2 cartas sin texto local (las fichas desarrolladas identifican las dos criaturas sin habilidades). 49 IDs de C cuentan con ficha desarrollada específicamente. La lectura masiva no sustituye la revisión humana de cada impresión ni verifica cada carta de forma individual en Gatherer. El OCR puede omitir símbolos, cortar reglas o confundir citas de ambientación. El arte exacto, los enlaces y las marcas de revisión quedan junto a cada ficha.
 
+### Revisión individual de cartas en la v0.2.72
+
+Se revisó **1 carta**, detectada al retirar la prueba antigua `test_decks_022`. Su caso de Dragon Egg fallaba con el ID actual de la carta.
+
+- **Corregida (1)**: `mox41_dragon_egg` (*Dragon Egg*, sobre C11).
+  - **Antes:** al morir creaba la ficha `bt_dragon`, «Escorpión Dragón» 4/4 con vuelo y prisa.
+  - **Ahora:** crea la ficha del texto Oracle, `upd022_dragon`: Dragón rojo 2/2 con vuelo y «{R}: +1/+0 hasta el final del turno».
+  - **Comprobación:** `tests/test_revision_cartas_072.cjs` falla en la v0.2.70 (`MR_AUDIT_LOADER`) y pasa en la v0.2.72.
+
+**Acumulado global en `docs/revision-cartas-MR.csv` (1.050 IDs):** 352 corregidas, 202 comprobadas y 496 pendientes de revisión individual.
+
 ### Revisión individual de cartas en la v0.2.69
 
 Se revisaron **25 cartas**: las **17 últimas pendientes del sobre C6** (Capitán América, que queda **completo 50/50**) y las **8 primeras pendientes del sobre C7** (Nick Fury; quedan **35 pendientes** en `C7`). Según la comparación empírica frente a la base `v0.2.68` (`MR_AUDIT_LOADER`), se corrigieron **17** y se comprobaron **8**. Con este lote van **553 de 1.050 IDs** revisados (**351 corregidos** y **202 comprobados**) y quedan **497 por revisar** (`C1`–`C6`: 0 pendientes, `C7`: 35 pendientes). Los 25 escenarios se reproducen en `tests/test_revision_cartas_069.cjs` (`assets/content/revision-cartas-069.js` y `assets/js/engine-lote-069.js`).

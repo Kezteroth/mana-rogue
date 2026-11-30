@@ -2,6 +2,13 @@
 
 > **Estado:** Solo diagnóstico; ningún test antiguo fue modificado ni borrado sin visto bueno de David.
 
+> **Actualización v0.2.72:** con visto bueno se retiraron las 6 marcadas como «Retirar», tras revisar cada caso:
+> - los casos que seguían vigentes pasan ahora en sucesoras dentro de `tools/validar.cjs` (`test_legado_*.cjs` y `test_rivales_sin_espejo.cjs`);
+> - el detalle de qué se retiró y qué se conservó está en `CAMBIOS-v0.2.72.md`;
+> - al hacerlo apareció un fallo real, Dragon Egg (lote 072).
+>
+> El resto de esta tabla sigue pendiente de decisión.
+
 | Test | Resultado en línea base | Causa observada | Recomendación |
 |---|---|---|---|
 | `tests/test_animaciones_023.cjs` | **PASS** (motor: 7/7) | La parte de motor pasa intacta; la parte DOM depende de `linkedom` y selectores v0.2.23 | **Conservar** (motor) y actualizar solo selectores DOM si se mantiene |
