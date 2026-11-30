@@ -377,7 +377,7 @@ h1, h2, h3, h4, p { margin: 0; }
 .f-back, .f-front { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .f-front { transform: rotateY(180deg); } .f-front .card { --cw: inherit; } .f-back .cardback { width: 100%; height: 100%; border-radius: 10px; }
 .cardback.big { background: repeating-linear-gradient(45deg, #2b2256 0 8px, #1b2f52 8px 16px); box-shadow: inset 0 0 0 3px #f0cb7acc, inset 0 0 0 7px #0006, 0 6px 14px #000a; }
-.flip.on.r2 .card { box-shadow: 0 0 0 .18em #7fdcff, 0 0 1.6em #7fdcffaa; } .flip.on.r3 .card { box-shadow: 0 0 0 .2em #ffd35a, 0 0 2.4em #ffd35a; animation: breathe 1.2s ease-in-out infinite; }
+/* v0.2.71: sin borde luminoso por rareza; lo muestra el halo ilustrado (.pack-halo, fx-070.css). */
 .pk-burst { position: fixed; width: 0; height: 0; z-index: 95; pointer-events: none; }
 .pk-burst i { position: absolute; width: 9px; height: 9px; margin: -4px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px #9fd4ff; animation: spark .95s ease-out both; }
 .pk-burst.gold i { background: #ffe9a8; box-shadow: 0 0 12px #ffd35a; }
@@ -495,7 +495,7 @@ h1, h2, h3, h4, p { margin: 0; }
 .tobottom.flip .tb-tag { opacity: 0; transition: opacity .2s; }
 
 /* míticas */
-.decklist b.myth { color: #ff8a3c; } .flip.on.myth .card { box-shadow: 0 0 0 .22em #ff8a3c, 0 0 2.6em #ff5a1c, 0 0 4em #ffb84a88; }
+.decklist b.myth { color: #ff8a3c; }
 /* sobres de 8 cartas: dos filas de 4 */
 .decklist.pending li { color: var(--mute); }
 
@@ -1700,10 +1700,7 @@ html, body, #app { max-width: 100vw; overflow-x: hidden; }
   z-index: 0;
   transition: opacity .45s ease, transform .55s cubic-bezier(.2, .9, .3, 1);
 }
-.flip.open .pack-halo {
-  opacity: .9;
-  transform: translate(-50%, -50%) scale(1.06);
-}
+/* .flip.on .pack-halo: ver «HALOS 071» en fx-070.css */
 .pack-rarity .rarity-gem {
   width: 14px;
   height: 14px;

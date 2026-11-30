@@ -54,4 +54,6 @@ require('../tests/test_revision_cartas_069.cjs');
 require('../tests/test_enganches_ui.cjs');
 require('../tests/test_tienda_niveles_070.cjs');
 require('../tests/test_fx_070_dom.cjs');
+// 0.2.71: proceso propio (la 070 termina con process.exit y cortaría las pruebas asíncronas de esta)
+require('node:child_process').execFileSync(process.execPath, [require('node:path').join(__dirname, '../tests/test_fx_071_dom.cjs')], { stdio: 'inherit' });
 console.log('✓ Sin errores');

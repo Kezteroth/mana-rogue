@@ -31,8 +31,8 @@
 
   /* ───────── montaje ───────── */
   UI.startDuel = function (game, opts) {
-    clearTimeout(D.timer); clearTimeout(D.linesT); clearWatchdog(); UI.fx070?.clear?.();
-    D.session++;
+    clearTimeout(D.timer); clearTimeout(D.linesT); clearWatchdog(); UI.fx070?.clear?.(); UI.fx071?.clear?.();
+    D.session++; D.presented = null;
     Object.assign(D, { g: game, opts: opts || {}, busy: false, relicPause: false, sel: { atk: [], blocks: {}, blocker: null }, tg: null, pass: false, ended: false, step: null, prevKws: new Map(), stormSeen: {} });
     UI.currentGame = () => D.g;
     mount(); sync(); pump();
@@ -1580,11 +1580,14 @@
     sfx.play('void'); fxLater(() => hole.remove(), T(1350));
   }
   const LEAVE = { shatter, explode, dissolve, void: blackhole };
+  function isBossCard(d) {
+    if (!d || d.type === 'land') return false;
+    const mv = (MR.parseCost && MR.parseCost(d.cost || '').mv) || 0;
+    return !!(d.mythic || d.r >= 3 || d.legendary || mv >= 5);
+  }
   function summonBoss(n, d) {
     if (RM || !profile().sparks || !n || !d || !UI.art) return;
-    const mv = (MR.parseCost && MR.parseCost(d.cost || '').mv) || 0;
-    const isBoss = d.mythic || d.r >= 3 || d.legendary || mv >= 5;
-    if (!isBoss || d.type === 'land') return;
+    if (!isBossCard(d)) return;
     const r = n.getBoundingClientRect();
     if (!r.width) return;
     const cx = r.left + r.width / 2, cy = r.top + r.height / 2, s = Math.max(r.width, r.height) * 1.45;
@@ -1674,7 +1677,9 @@
     // Permanentes (y tierras): la carta vuela EN PEQUEÑO a su sitio en el campo (flyFrom en animate) para que se
     // vea el efecto de invocación sin taparlo; después fieldZoom() la amplía un momento sobre el propio campo.
     // Las cartas lanzadas por un efecto (e.free) siguen anunciándose en el centro porque van a la pila.
-    if (permanent && !e.free) {
+    // v0.2.71: solo las TIERRAS vuelan en pequeño. Criaturas, artefactos y encantamientos se presentan en grande en el
+    // centro y sus efectos de invocación se ven sobre esa carta grande; después bajan a su sitio en el campo.
+    if (land && !e.free) {
       before.set('c' + e.uid, { r: from, n: null });
       if (src && src.n) src.n.style.visibility = 'hidden';
       if (!land) sfx.play('summon');
@@ -1690,7 +1695,9 @@
     $('#fx').appendChild(dim);
     anim(dim, [{ opacity: 0 }, { opacity: 1 }], { duration: 160, fill: 'forwards' });
     let seal = null;
-    if (!land && !RM) {
+    const bigSummon = permanent && !land && !RM;
+    const bossSummon = bigSummon && isBossCard(d);
+    if (!land && !RM && !bossSummon) {
       const rawEl = ((d.el || 'C')[0] || 'c').toLowerCase();
       const sealCol = ({ w: 's', u: 'm', b: 'n', r: 'f', g: 'v', s: 's', m: 'm', n: 'n', f: 'f', v: 'v', c: 'c' })[rawEl] || 'c';
       const sealTex = UI.art && UI.art('fx.cast_seal_' + sealCol);
@@ -1719,10 +1726,19 @@
     await anim(n, [{ transform: `translate(${dx}px,${dy}px) scale(${fromScale})`, opacity: 0.5 }, { transform: 'scale(1.06)', opacity: 1, offset: 0.78 }, { transform: 'none', opacity: 1 }], { duration: UI.present?.showcaseFlyMs ? UI.present.showcaseFlyMs(e, human) : (e.free ? 420 : 300), easing: EASE }).finished;
     const clearDim = () => anim(dim, [{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }).finished.then(() => dim.remove());
     if (!inDuel(session)) { dim.remove(); return; }
+    let summonMs = 0;
+    if (bigSummon) {
+      (D.presented ||= new Set()).add(e.uid);
+      const nr = n.getBoundingClientRect();
+      if (nr.width) impactFx(nr, 'summon', ELC[(d.el || '')[0]], $('#fx'), d.el || 'C');
+      if (bossSummon) summonBoss(n, d);
+      summonMs = bossSummon ? 1250 : 650;
+    }
     // Pausa para apreciar la carta: breve en las tierras, algo más larga en lo que juega el rival.
     const holdMs = UI.present?.showcaseHold ? UI.present.showcaseHold(e, { land, human, free: e.free, hold: profile().hold, turn: D.g && D.g.s.turn }) : (e.free ? 620 : land ? 240 : human ? 480 : 640) * Math.max(0.75, profile().hold);
-    if (UI.present?.wait) await UI.present.wait(holdMs, { nodes: [n, dim] });
-    else await new Promise(res => { const done = UI.anim063?.makeSkippable([n, dim], res); UI.wait(holdMs).then(() => { if (done) done(); else res(); }); });
+    const holdAll = Math.max(holdMs, summonMs);
+    if (UI.present?.wait) await UI.present.wait(holdAll, { nodes: [n, dim] });
+    else await new Promise(res => { const done = UI.anim063?.makeSkippable([n, dim], res); UI.wait(holdAll).then(() => { if (done) done(); else res(); }); });
     if (!inDuel(session)) { dim.remove(); return; }
     if (ribbon) anim(ribbon, [{ opacity: 1 }, { opacity: 0, transform: 'translate(-50%, -12px)' }], { duration: 260, fill: 'forwards' }).finished.then(() => ribbon.remove());
     const col = ELC[(d.el || '')[0]] || '#ffd35a', a = n.getBoundingClientRect();
@@ -1809,7 +1825,7 @@
     const castTarget = castPerm ? ((before && before.get('c' + castEv.uid)) ? before.get('c' + castEv.uid).r : $('#hc' + castEv.pl)?.getBoundingClientRect()) : null;
     UI.fxBus?.playBatch(fx, g, { beforeMana: D._beforeMana, castTarget, rectOfUid: uid => nodeOf(uid)?.getBoundingClientRect(), libRect: $('#lib0')?.getBoundingClientRect(), handRect: $('#hand')?.getBoundingClientRect() });
     before ||= new Map();
-    if (g.s.pending?.pl !== 0) {
+    {   // v0.2.71: también cuando la jugada deja una decisión tuya pendiente (Herald's Horn…): el selector espera
       const cast = fx.find(e => e.t === 'cast');
       if (cast) await showcase(cast, before, session);
       if (!inDuel(session)) return;
@@ -1937,7 +1953,10 @@
                 anim(im, [{ transform: 'scale(.4)', opacity: 1 }, { transform: 'scale(1.22)', opacity: 0 }], { duration: 520, easing: 'ease-out', fill: 'both' }).finished.then(() => im.remove());
               }
             }
-            if (!e.token) {
+            if (!e.token && D.presented && D.presented.has(e.uid)) {
+              D.presented.delete(e.uid);
+              fxLater(() => { if (!n.isConnected) return; const nr = n.getBoundingClientRect(); if (nr.width) { burst(nr, ELC[(cd?.el || '')[0]] || '#ffd35a'); shake(n, 'ping'); } }, T(320));
+            } else if (!e.token) {
               const runSummon = () => {
                 if (!n.isConnected) return;
                 const nr = n.getBoundingClientRect();

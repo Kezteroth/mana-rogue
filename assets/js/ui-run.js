@@ -689,7 +689,7 @@
             const haloArt = haloKey && UI.art && UI.art(haloKey);
             glowCls = haloKind ? (haloKind === 'uncommon' ? 'uncommon-glow' : haloKind + '-glow') : '';
             const haloCls = haloKind === 'uncommon' ? 'uncommon-halo rarity-halo rarity-halo-uncommon' : `rarity-halo rarity-halo-${haloKind}`;
-            const haloEl = haloKind ? `<span class="${haloCls}" aria-hidden="true">${haloArt ? `<img src="${haloArt}" alt="">` : ''}</span>` : '';
+            const haloEl = haloKind ? `<span class="${haloCls}${haloArt ? ' has-art' : ''}" aria-hidden="true">${haloArt ? `<img src="${haloArt}" alt="">` : ''}</span>` : '';
             const cardHtml = UI.cardHTML(it.id, { extra: tag ? `<span class="new tag-${tag[0]}">${tag[1]}</span>` : '' });
             item = haloKind ? `<div class="shop-card-wrap ${glowCls}">${haloEl}${cardHtml}</div>` : cardHtml;
           } else if (shopTab === 'packs') {
@@ -719,15 +719,15 @@
     const canUpg = !shopBusy && !!(Run.canUpgradeShop && Run.canUpgradeShop(run));
     const lvlArt = UI.art && UI.art('ui.shop_level_' + shopLvl);
     const upgArt = UI.art && UI.art('ui.shop_levelup');
-    const levelBar = sh.minor ? '' : `<div class="shop-level-bar">
-      <button class="shop-lvl-badge${shopLvlUpFx ? ' lvl-pop' : ''}" data-a="shopLevelInfo" aria-label="Nivel de tienda ${shopLvl}. Toca para ver el siguiente nivel">
-        ${lvlArt ? `<img class="shop-lvl-img" src="${lvlArt}" alt="">` : '<span class="shop-lvl-crest" aria-hidden="true">★</span>'}
-        <span class="shop-lvl-num">${shopLvl}</span>
-        <span class="shop-lvl-label">Nv. ${shopLvl}/${shopMaxLvl}</span>
+    const pips = Array.from({ length: shopMaxLvl }, (_, k) => `<i class="${k < shopLvl ? 'on' : ''}"></i>`).join('');
+    const levelBar = sh.minor ? '' : `<div class="shop-level-bar lvl-${shopLvl}">
+      <button class="shop-lvl-badge" data-a="shopLevelInfo" aria-label="Nivel de tienda ${shopLvl} de ${shopMaxLvl}. Toca para ver el siguiente nivel">
+        <span class="shop-lvl-emblem">${lvlArt ? `<img class="shop-lvl-img" src="${lvlArt}" alt="">` : '<span class="shop-lvl-crest" aria-hidden="true">★</span>'}</span>
+        <span class="shop-lvl-text"><b>Nivel ${shopLvl}</b><small>de ${shopMaxLvl} · ver mejoras</small><span class="shop-lvl-pips" aria-hidden="true">${pips}</span></span>
       </button>
       <button class="btn shop-upgrade-btn ${canUpg ? 'gold' : ''}" data-a="shopUpgrade" ${canUpg ? '' : 'disabled'}>
         ${upgArt ? `<img class="shop-upg-ic" src="${upgArt}" alt="">` : '<span class="shop-upg-ic" aria-hidden="true">⬆️</span>'}
-        ${shopLvl >= shopMaxLvl ? 'Nivel máx.' : `Mejorar tienda · ${upgPrice} ${icon('coin', '🪙')}`}
+        <span>${shopLvl >= shopMaxLvl ? 'Nivel máx.' : `Mejorar tienda<small>${upgPrice} ${icon('coin', '🪙')}</small>`}</span>
       </button>
     </div>`;
     const emptyMsg = (shopTab === 'relics' && !sh.minor && shopLvl < 3)
@@ -742,16 +742,9 @@
       ${flowFoot(minorRest + reroll + `<button class="btn gold" data-a="leaveNode">${sh.minor ? 'Continuar expedición ›' : 'Volver al mapa'}</button>`)}
     </main>`, '.shop .pad');
     if (shopLvlUpFx) {
+      const from = shopLvlUpFx.from, to = shopLvlUpFx.to;
       shopLvlUpFx = false;
-      const root = $('.shop');
-      if (root) {
-        const fl = document.createElement('div');
-        fl.className = 'shop-lvlup-flash';
-        const flArt = UI.art && UI.art('fx.shop_levelup');
-        if (flArt) fl.innerHTML = `<img src="${flArt}" alt="">`;
-        root.appendChild(fl);
-        setTimeout(() => fl.remove(), 850);
-      }
+      if (UI.fx071 && UI.fx071.shopLevelUp) UI.fx071.shopLevelUp(from, to);
     }
     if (shopFx) {
       shopFx = false;
@@ -856,6 +849,7 @@
   UI.actions.shopUpgrade = () => {
     const run = App.run;
     if (shopBusy || !Run.canUpgradeShop || !Run.canUpgradeShop(run)) return sfx.play('nope');
+    const fromLvl = Run.shopLevel ? Run.shopLevel(run) : 1;
     const res = Run.upgradeShop(run);
     if (!res || !res.ok) { sfx.play('nope'); if (res && res.reason) UI.toast(res.reason); return shopScreen(); }
     sfx.play('coin');
@@ -863,8 +857,7 @@
     App.save();
     visibleShop = run.shop;
     shopFx = true;
-    shopLvlUpFx = true;
-    UI.toast(`¡Tienda mejorada al nivel ${res.level}! Oferta renovada.`);
+    shopLvlUpFx = { from: fromLvl, to: res.level };
     shopScreen();
   };
   UI.actions.shopLevelInfo = () => {

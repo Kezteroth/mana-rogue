@@ -1,0 +1,72 @@
+/* Mana Rogue v0.2.71 — banner de nivel de tienda, transformación al mejorar y presentación en grande (ui-fx-071.js). */
+
+/* ── Banner de nivel: el emblema ilustrado se ve grande, con su número y la progresión de 7 niveles ── */
+.shop-level-bar { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+.shop-level-bar .shop-lvl-badge {
+  position: relative; display: inline-flex; align-items: center; gap: 10px;
+  padding: 6px 16px 6px 6px; border-radius: 18px; min-height: 0;
+  border: 1.5px solid rgba(235, 198, 108, .75);
+  background: radial-gradient(120% 140% at 20% 50%, #2c3c57 0%, #141d2c 70%);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .5), inset 0 0 0 1px rgba(255, 230, 160, .12);
+  color: #f6e7c1; cursor: pointer; text-align: left;
+}
+.shop-lvl-emblem { position: relative; flex: none; width: 84px; height: 84px; display: grid; place-items: center; }
+.shop-lvl-emblem::before { content: ''; position: absolute; inset: 6%; border-radius: 50%; background: radial-gradient(circle, rgba(255, 214, 120, .45), rgba(255, 180, 60, .12) 55%, transparent 72%); animation: fx71EmbGlow 2.6s ease-in-out infinite; }
+.shop-lvl-badge .shop-lvl-img { position: relative; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .6)); animation: fx71EmbFloat 3.4s ease-in-out infinite; }
+.shop-lvl-badge .shop-lvl-crest { position: relative; width: 56px; height: 56px; font-size: 28px; }
+.shop-lvl-text { display: flex; flex-direction: column; gap: 1px; line-height: 1.1; }
+.shop-lvl-text b { font: 700 20px var(--serif, Georgia, serif); color: #ffe9b3; text-shadow: 0 1px 0 #0008, 0 0 12px rgba(255, 210, 110, .35); }
+.shop-lvl-text small { font-size: 11px; color: #c9b892; opacity: .9; }
+.shop-lvl-pips { display: flex; gap: 4px; margin-top: 5px; }
+.shop-lvl-pips i { width: 9px; height: 9px; border-radius: 50%; background: #ffffff1c; box-shadow: inset 0 0 0 1px #ffffff2a; }
+.shop-lvl-pips i.on { background: radial-gradient(circle at 35% 35%, #fff3c4, #e0a73a 70%); box-shadow: 0 0 6px rgba(255, 200, 90, .8); }
+.shop-level-bar.lvl-7 .shop-lvl-badge { border-color: rgba(255, 170, 255, .8); box-shadow: 0 4px 18px rgba(170, 80, 255, .45), inset 0 0 0 1px rgba(255, 220, 255, .2); }
+.shop-level-bar .shop-upgrade-btn { flex-direction: row; gap: 8px; min-height: 52px; padding: 6px 14px; }
+.shop-level-bar .shop-upgrade-btn > span { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.1; }
+.shop-level-bar .shop-upgrade-btn small { font-size: 12px; opacity: .95; }
+.shop-level-bar .shop-upg-ic { width: 34px; height: 34px; object-fit: contain; }
+.shop-lvl-badge.lvl-pop .shop-lvl-emblem { animation: fx71EmbPop 700ms cubic-bezier(.2, 1.4, .35, 1); }
+@keyframes fx71EmbGlow { 0%, 100% { opacity: .7; transform: scale(.96); } 50% { opacity: 1; transform: scale(1.05); } }
+@keyframes fx71EmbFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes fx71EmbPop { 0% { transform: scale(1); } 35% { transform: scale(1.35); filter: brightness(1.8); } 100% { transform: scale(1); filter: none; } }
+@media (max-width: 360px) { .shop-lvl-emblem { width: 68px; height: 68px; } .shop-lvl-text b { font-size: 17px; } }
+
+/* ── Transformación al mejorar la tienda ── */
+.fx71-lvl-stage { position: fixed; inset: 0; z-index: 120; display: block; background: radial-gradient(circle at 50% 42%, rgba(30, 22, 8, .55), rgba(5, 8, 12, .88) 70%); cursor: pointer; }
+.fx71-lvl-glow { position: absolute; left: 50%; top: 42%; width: 120vmin; height: 120vmin; transform: translate(-50%, -50%); background: radial-gradient(circle, rgba(255, 214, 120, .38), rgba(255, 170, 60, .1) 45%, transparent 68%); pointer-events: none; }
+.fx71-lvl-emb { position: absolute; left: 50%; top: 42%; width: min(68vw, 300px); aspect-ratio: 1; margin-left: calc(min(68vw, 300px) / -2); margin-top: calc(min(68vw, 300px) / -2); display: grid; place-items: center; opacity: 0; }
+.fx71-lvl-emb img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 10px 20px #000c); }
+.fx71-lvl-star { font-size: 120px; color: #ffd36a; }
+.fx71-lvl-burst, .fx71-lvl-coins { position: absolute; left: 50%; top: 42%; width: min(150vw, 680px); aspect-ratio: 1; transform: translate(-50%, -50%); mix-blend-mode: screen; opacity: 0; pointer-events: none; object-fit: contain; }
+.fx71-lvl-burst.css { border-radius: 50%; background: radial-gradient(circle, #fff6d0, rgba(255, 200, 80, .6) 30%, transparent 65%); }
+.fx71-lvl-coins { width: min(110vw, 520px); }
+.fx71-lvl-title { position: absolute; left: 50%; top: calc(42% + min(34vw, 150px) + 18px); transform: translate(-50%, 0); text-align: center; opacity: 0; white-space: nowrap; }
+.fx71-lvl-title small { display: block; font: 600 13px var(--sans, sans-serif); letter-spacing: .14em; text-transform: uppercase; color: #e9d7a6; }
+.fx71-lvl-title b { display: block; font: 800 40px var(--serif, Georgia, serif); color: #ffe7a6; text-shadow: 0 2px 0 #000a, 0 0 24px rgba(255, 200, 90, .7); }
+
+/* ── Presentación en grande (cartas que entran, contadores y otros efectos sobre una sola carta) ── */
+.fx71-spot { position: fixed; inset: 0; z-index: 70; pointer-events: auto; }   /* bloquea toques: el juego «se detiene» mientras dura */
+.fx71-spot-dim { position: absolute; inset: 0; background: radial-gradient(circle at 50% 44%, rgba(8, 12, 18, .35), rgba(4, 6, 10, .78) 70%); opacity: 0; }
+.fx71-spot.nodim .fx71-spot-dim { display: none; }
+.fx71-spot-holder { position: absolute; left: 50%; top: 44%; width: min(56vw, 230px); aspect-ratio: 63 / 88; margin-left: calc(min(56vw, 230px) / -2); margin-top: calc(min(56vw, 230px) * 88 / 63 / -2); transform-origin: 50% 50%; }
+.fx71-spot-holder .card.fx71-spot-card { --cw: min(56vw, 230px); position: relative; z-index: 2; transform-origin: 50% 50%; }
+.fx71-spot-fx { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
+.fx71-spot-fx.back { z-index: 1; }
+.fx71-spot-fx.front { z-index: 3; }
+.fx71-spot-cap { position: absolute; left: 50%; top: calc(44% - min(56vw, 230px) * 1.12); transform: translateX(-50%); font: 800 20px var(--serif, Georgia, serif); color: #f5ffe0; text-shadow: 0 2px 0 #000b, 0 0 14px rgba(120, 255, 160, .6); white-space: nowrap; }
+.fx71-orb { position: absolute; left: 0; top: 0; width: 96px; height: 96px; transform: translate(-50%, -50%); mix-blend-mode: screen; }
+.fx71-orb.big { width: 120px; height: 120px; }
+.fx71-orb img { width: 100%; height: 100%; object-fit: contain; }
+.fx71-orb b { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; font: 900 26px var(--sans, sans-serif); color: #fff; background: radial-gradient(circle, #9effa8, #2a9a4c 60%, transparent 72%); }
+.fx71-orb.minus b { background: radial-gradient(circle, #d4a2ff, #5a2a8a 60%, transparent 72%); }
+.fx71-ring, .fx71-burst { position: absolute; left: 0; top: 0; width: 380px; height: 380px; transform: translate(-50%, -50%); mix-blend-mode: screen; opacity: 0; }
+.fx71-ring.big { width: 460px; height: 460px; }
+.fx71-burst { width: 560px; height: 560px; }
+.fx71-ring img, .fx71-burst img { width: 100%; height: 100%; object-fit: contain; }
+.fx71-ring:empty { border-radius: 50%; box-shadow: 0 0 40px 10px rgba(120, 255, 160, .7), inset 0 0 30px rgba(120, 255, 160, .6); }
+.fx71-burst:empty { border-radius: 50%; background: radial-gradient(circle, rgba(200, 255, 190, .9), rgba(80, 220, 120, .4) 40%, transparent 68%); }
+.fx71-burst.minus:empty { background: radial-gradient(circle, rgba(220, 180, 255, .9), rgba(110, 50, 170, .4) 40%, transparent 68%); }
+/* efectos de entrada colgados de la presentación grande */
+.fx71-spot-fx .fx71-layer { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); mix-blend-mode: screen; pointer-events: none; }
+.fx71-spot-fx .fx71-layer img { width: 100%; height: 100%; object-fit: contain; }
+@media (prefers-reduced-motion: reduce) { .shop-lvl-emblem::before, .shop-lvl-badge .shop-lvl-img { animation: none; } }

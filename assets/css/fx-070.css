@@ -99,25 +99,6 @@
   border-color: rgba(110, 198, 255, 0.65);
   background: rgba(110, 198, 255, 0.10);
 }
-.shopitem.uncommon-glow {
-  position: relative;
-}
-.shopitem.uncommon-glow .uncommon-halo {
-  position: absolute;
-  inset: -6px;
-  border-radius: 14px;
-  pointer-events: none;
-  z-index: 0;
-  background: radial-gradient(circle, rgba(78, 178, 255, 0.42) 0%, rgba(44, 130, 235, 0.18) 55%, transparent 78%);
-  box-shadow: 0 0 18px rgba(78, 178, 255, 0.55), inset 0 0 10px rgba(130, 212, 255, 0.35);
-  animation: fx70HaloPulse 2.2s ease-in-out infinite;
-}
-.shopitem.uncommon-glow .uncommon-halo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  mix-blend-mode: screen;
-}
 .new.tag-u {
   background: linear-gradient(135deg, #2b7de9, #55b6ff);
   color: #fff;
@@ -586,19 +567,6 @@
   box-shadow: 0 0 28px rgba(145, 70, 240, .65);
   mix-blend-mode: screen;
 }
-.flip .pack-halo.pack-halo-uncommon {
-  aspect-ratio: 63 / 88;
-  width: 118%;
-  height: auto;
-  object-fit: contain;
-  mix-blend-mode: screen;
-  pointer-events: none;
-  animation: fx70-uncommon-pack-pulse 680ms ease-in-out infinite alternate;
-}
-@keyframes fx70-uncommon-pack-pulse {
-  from { opacity: .68; transform: translate(-50%, -50%) scale(.98); }
-  to   { opacity: .96; transform: translate(-50%, -50%) scale(1.04); }
-}
 .btn-surrender.has-plate {
   border-style: solid;
   border-width: 12px 18px;
@@ -617,48 +585,6 @@
   object-fit: contain;
 }
 
-/* ── Halos por rareza: dorado (rara) y carmesí (mítica) en tienda y sobres ── */
-.shopitem.rare-glow,
-.shopitem.mythic-glow {
-  position: relative;
-}
-.shopitem .rarity-halo {
-  position: absolute;
-  inset: -6px;
-  border-radius: 14px;
-  pointer-events: none;
-  z-index: 0;
-  animation: fx70HaloPulse 2.2s ease-in-out infinite;
-}
-.shopitem .rarity-halo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  mix-blend-mode: screen;
-}
-.shopitem.rare-glow .rarity-halo-rare {
-  background: radial-gradient(circle, rgba(246, 202, 74, 0.46) 0%, rgba(214, 154, 28, 0.22) 55%, transparent 78%);
-  box-shadow: 0 0 20px rgba(246, 202, 74, 0.62), inset 0 0 12px rgba(255, 228, 130, 0.42);
-}
-.shopitem.mythic-glow .rarity-halo-mythic {
-  background: radial-gradient(circle, rgba(224, 46, 74, 0.50) 0%, rgba(168, 22, 48, 0.24) 55%, transparent 78%);
-  box-shadow: 0 0 22px rgba(224, 46, 74, 0.68), inset 0 0 12px rgba(255, 110, 130, 0.45);
-}
-.flip .pack-halo.pack-halo-rare,
-.flip .pack-halo.pack-halo-mythic {
-  aspect-ratio: 63 / 88;
-  width: 118%;
-  height: auto;
-  object-fit: contain;
-  mix-blend-mode: screen;
-  pointer-events: none;
-}
-.flip .pack-halo.pack-halo-rare {
-  filter: drop-shadow(0 0 16px rgba(246, 202, 74, 0.68));
-}
-.flip .pack-halo.pack-halo-mythic {
-  filter: drop-shadow(0 0 18px rgba(224, 46, 74, 0.78));
-}
 
 /* ── v0.2.70-fix: visibilidad nítida de sprites Tanda 3 y halos de rareza en tienda y sobres ── */
 @keyframes fx70ShowHoldFade {
@@ -732,70 +658,7 @@
   justify-content: center;
   overflow: visible;
 }
-.shop-card-wrap .card {
-  position: relative;
-  z-index: 1;
-}
-.shop-card-wrap .rarity-halo {
-  position: absolute;
-  inset: -16px;
-  border-radius: 16px;
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0.96;
-  animation: fx70HaloPulse 2.1s ease-in-out infinite;
-}
-.shop-card-wrap .rarity-halo img {
-  width: 100%;
-  height: 100%;
-  object-fit: fill;
-  mix-blend-mode: screen;
-}
-.shop-card-wrap.uncommon-glow .rarity-halo-uncommon {
-  background: radial-gradient(circle, rgba(78, 178, 255, 0.56) 0%, rgba(44, 130, 235, 0.24) 60%, transparent 82%);
-  box-shadow: 0 0 24px rgba(78, 178, 255, 0.72);
-}
-.shop-card-wrap.uncommon-glow .card {
-  box-shadow: 0 0 0 2px rgba(102, 198, 255, 0.92), 0 0 18px rgba(64, 168, 255, 0.78), 0 .3em .9em #000a;
-}
-.shop-card-wrap.rare-glow .rarity-halo-rare {
-  background: radial-gradient(circle, rgba(248, 206, 82, 0.62) 0%, rgba(214, 154, 28, 0.28) 60%, transparent 82%);
-  box-shadow: 0 0 26px rgba(248, 206, 82, 0.8);
-}
-.shop-card-wrap.rare-glow .card {
-  box-shadow: 0 0 0 2.5px rgba(252, 214, 98, 0.96), 0 0 22px rgba(245, 192, 56, 0.86), 0 .3em .9em #000a;
-}
-.shop-card-wrap.mythic-glow .rarity-halo-mythic {
-  background: radial-gradient(circle, rgba(236, 48, 82, 0.66) 0%, rgba(178, 22, 52, 0.3) 60%, transparent 82%);
-  box-shadow: 0 0 28px rgba(236, 48, 82, 0.86);
-}
-.shop-card-wrap.mythic-glow .card {
-  box-shadow: 0 0 0 2.5px rgba(255, 86, 114, 0.98), 0 0 24px rgba(236, 42, 74, 0.92), 0 .3em .9em #000a;
-}
-
-/* Halos por rareza al revelar sobres (solo visibles al abrir .flip.open) */
-.flip:not(.open) .pack-halo {
-  opacity: 0 !important;
-  animation: none !important;
-}
-.flip.open .pack-halo.pack-halo-uncommon,
-.flip.open .pack-halo.pack-halo-rare,
-.flip.open .pack-halo.pack-halo-mythic {
-  width: 158%;
-  height: 158%;
-  opacity: 1 !important;
-  mix-blend-mode: screen;
-  z-index: 0;
-}
-.flip.open.r2:not(.myth) .f-front .card {
-  box-shadow: 0 0 0 2px rgba(102, 198, 255, 0.92), 0 0 22px rgba(64, 168, 255, 0.8);
-}
-.flip.open.r3:not(.myth) .f-front .card {
-  box-shadow: 0 0 0 2.5px rgba(252, 214, 98, 0.96), 0 0 26px rgba(245, 192, 56, 0.88);
-}
-.flip.open.myth .f-front .card {
-  box-shadow: 0 0 0 2.5px rgba(255, 86, 114, 0.98), 0 0 28px rgba(236, 42, 74, 0.94);
-}
+/* v0.2.71: halos de rareza de tienda y sobres en la sección «HALOS 071» al final de este archivo. */
 
 /* Texturas de salida del campo. Las capas mantienen su animación original. */
 #fx .has-fx-texture {
@@ -808,3 +671,38 @@
   mask: none;
   filter: none;
 }
+
+/* ══ HALOS 071 · un único halo ilustrado por rareza, sin bordes de color que lo tapen ══
+ * Poco común: marco azul (halo_uncommon.png, proporción de carta). Rara y mítica: estallido (halo_rare / halo_mythic).
+ * Sin imagen (respaldo) se dibuja un resplandor CSS suave. La carta queda encima (z-index 1) y el halo detrás. */
+.shop-card-wrap { position: relative; isolation: isolate; display: inline-block; }
+.shop-card-wrap .card { position: relative; z-index: 1; box-shadow: 0 .3em .9em #000a; }
+.shop-card-wrap .rarity-halo { position: absolute; inset: 0; z-index: 0; pointer-events: none; background: none; box-shadow: none; border-radius: 0; animation: fx71HaloBreath 2.4s ease-in-out infinite; }
+.shop-card-wrap .rarity-halo img { position: absolute; left: 50%; top: 50%; max-width: none; transform: translate(-50%, -50%); mix-blend-mode: screen; }
+.shop-card-wrap .rarity-halo-uncommon img { width: 124%; height: 118%; object-fit: fill; }
+.shop-card-wrap .rarity-halo-rare img, .shop-card-wrap .rarity-halo-mythic img { width: 190%; height: auto; aspect-ratio: 1; object-fit: contain; animation: fx71ImgSpin 14s linear infinite; }
+/* respaldo sin imagen */
+.shop-card-wrap .rarity-halo:not(.has-art) { inset: -8%; border-radius: 18px; }
+.shop-card-wrap .rarity-halo-uncommon:not(.has-art) { box-shadow: 0 0 22px rgba(78, 178, 255, .7), inset 0 0 0 3px rgba(110, 200, 255, .85); }
+.shop-card-wrap .rarity-halo-rare:not(.has-art) { background: radial-gradient(closest-side, rgba(248, 206, 82, .55), transparent); }
+.shop-card-wrap .rarity-halo-mythic:not(.has-art) { background: radial-gradient(closest-side, rgba(255, 120, 40, .6), transparent); }
+.flip .pack-halo { position: absolute; left: 50%; top: 50%; z-index: 0; pointer-events: none; mix-blend-mode: screen; background: none; box-shadow: none; max-width: none; }
+.flip .pack-halo-uncommon { width: 124%; height: 118%; }
+img.pack-halo-uncommon { object-fit: fill; }
+.flip .pack-halo-rare, .flip .pack-halo-mythic { width: 190%; height: auto; aspect-ratio: 1; }
+/* sobres: el halo aparece al voltear la carta (.flip.on) */
+.flip { position: relative; }
+.flip .pack-halo { object-fit: contain; opacity: 0; transform: translate(-50%, -50%) scale(.45); transition: opacity .5s ease, transform .7s cubic-bezier(.2, .9, .3, 1); }
+.flip.on .pack-halo { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.flip.on .pack-halo-rare, .flip.on .pack-halo-mythic { animation: fx71PackHaloSpin 14s linear .7s infinite; }
+.flip.on .pack-halo-uncommon { animation: fx71PackHaloBreath 1.6s ease-in-out .7s infinite alternate; }
+.flip .f-front .card { box-shadow: 0 .4em 1.2em #000c; }
+/* respaldo de sobre sin imagen */
+span.pack-halo-uncommon { height: 118%; box-shadow: 0 0 22px rgba(78, 178, 255, .7), inset 0 0 0 3px rgba(110, 200, 255, .85); border-radius: 12px; }
+span.pack-halo-rare { background: radial-gradient(closest-side, rgba(248, 206, 82, .55), transparent); }
+span.pack-halo-mythic { background: radial-gradient(closest-side, rgba(255, 120, 40, .6), transparent); }
+@keyframes fx71HaloBreath { 0%, 100% { opacity: .82; } 50% { opacity: 1; } }
+@keyframes fx71ImgSpin { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+@keyframes fx71PackHaloSpin { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+@keyframes fx71PackHaloBreath { from { opacity: .78; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .shop-card-wrap .rarity-halo, .shop-card-wrap .rarity-halo img, .flip.on .pack-halo { animation: none !important; } }
