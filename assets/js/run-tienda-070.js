@@ -456,7 +456,8 @@
 
     // 3. Reliquias: conserva las bloqueadas con candado (y vendidas); niveles 1–2 no tienen reliquias
     if (spec.relics <= 0) {
-      sh.relics = [];
+      // v0.2.73: sin huecos de reliquia solo sobreviven las bloqueadas (tiendas guardadas antes de 0.2.70 quedan en nivel 1)
+      sh.relics = (sh.relics || []).filter(r => r.locked && !r.sold);
     } else {
       const kept = (sh.relics || []).filter(r => r.sold || r.locked);
       const nextRelics = genRelicsByLevel(run, level, kept, oldRelicIds);

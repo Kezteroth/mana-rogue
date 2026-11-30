@@ -7430,28 +7430,28 @@
       "img": "art/packs/c1.webp"
     },
     "c2": {
-      "img": "art/packs/c2.png",
-      "coverImage": "art/packs/c2.png"
+      "img": "art/packs/c2.webp",
+      "coverImage": "art/packs/c2.webp"
     },
     "c3": {
-      "img": "art/packs/c3.png",
-      "coverImage": "art/packs/c3.png"
+      "img": "art/packs/c3.webp",
+      "coverImage": "art/packs/c3.webp"
     },
     "c4": {
-      "img": "art/packs/c4.png",
-      "coverImage": "art/packs/c4.png"
+      "img": "art/packs/c4.webp",
+      "coverImage": "art/packs/c4.webp"
     },
     "c5": {
-      "img": "art/packs/c5.png",
-      "coverImage": "art/packs/c5.png"
+      "img": "art/packs/c5.webp",
+      "coverImage": "art/packs/c5.webp"
     },
     "c6": {
-      "img": "art/packs/c6.png",
-      "coverImage": "art/packs/c6.png"
+      "img": "art/packs/c6.webp",
+      "coverImage": "art/packs/c6.webp"
     },
     "c7": {
-      "img": "art/packs/c7.png",
-      "coverImage": "art/packs/c7.png"
+      "img": "art/packs/c7.webp",
+      "coverImage": "art/packs/c7.webp"
     }
   },
   "characters": {

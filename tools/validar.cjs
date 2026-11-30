@@ -19,6 +19,13 @@ if (withoutPrint.length) {
   if (process.argv.includes('--fichas-estrictas')) errs.push(message);
   else console.log(message);
 }
+// 0.2.73: las imágenes declaradas por sobres, reliquias y personajes deben existir (c2-c4 apuntaban a .png inexistentes).
+for (const [kind, obj, keys] of [['Sobre', MR.PACKS, ['img', 'coverImage']], ['Reliquia', MR.RELICS, ['img']], ['Personaje', MR.CHARACTERS, ['img']]]) {
+  for (const [id, o] of Object.entries(obj)) for (const k of keys) {
+    const v = o[k];
+    if (typeof v === 'string' && v && !/^(data:|https?:)/.test(v) && !fs.existsSync(path.resolve(assets, v))) errs.push(`${kind} ${id}: ${k} apunta a «${v}», que no existe`);
+  }
+}
 const n = o => Object.keys(o).length;
 console.log(`Contenido: ${n(MR.CARDS)} cartas · ${n(MR.RELICS)} reliquias · ${n(MR.CHARACTERS)} personajes (${n(MR.STARTERS)} jugables, ${n(MR.FOES)} rivales, ${MR.BOSSES.filter(Boolean).length} jefes) · ${n(MR.PACKS)} sobres · ${MR.ACTS.length} actos`);
 for (const p of Object.values(MR.PACKS)) if (p.names) { const pend = MR.packPending(p); console.log(`Sobre ${p.name}: ${p.names.length - pend.length} de ${p.names.length} cartas disponibles${pend.length ? ` · ${pend.length} pendientes de incorporar` : ''}`); }
@@ -52,6 +59,7 @@ require('../tests/test_revision_cartas_067.cjs');
 require('../tests/test_revision_cartas_068.cjs');
 require('../tests/test_revision_cartas_069.cjs');
 require('../tests/test_revision_cartas_072.cjs');
+require('../tests/test_revision_cartas_073.cjs');
 require('../tests/test_enganches_ui.cjs');
 require('../tests/test_tienda_niveles_070.cjs');
 require('../tests/test_fx_070_dom.cjs');
@@ -61,4 +69,23 @@ const enProceso = f => require('node:child_process').execFileSync(process.execPa
 enProceso('test_fx_071_dom.cjs');
 // 0.2.72: sucesoras de las 6 pruebas antiguas retiradas (conservan sus casos vigentes)
 for (const f of ['test_legado_022_cartas.cjs', 'test_legado_024_artifices.cjs', 'test_legado_024_ui.cjs', 'test_legado_mana_ui.cjs', 'test_legado_026_dom.cjs', 'test_legado_017_dom.cjs']) enProceso(f);
+// 0.2.73: sucesoras de las 22 pruebas antiguas (las lentas, con estreses de duelos IA, van solo en npm test)
+for (const f of [
+  'test_legado_023_animaciones.cjs',
+  'test_legado_021_reliquias_dom.cjs',
+  'test_legado_019_paso_final.cjs',
+  'test_legado_016_mayhem.cjs',
+  'test_legado_020_tienda.cjs',
+  'test_legado_020_tienda_dom.cjs',
+  'test_legado_018_pendientes_dom.cjs',
+  'test_legado_029_expedicion.cjs',
+  'test_legado_026_dinosaurios.cjs',
+  'test_legado_cartas_completas.cjs',
+  'test_legado_b1.cjs',
+  'test_legado_b2.cjs',
+  'test_legado_coleccion.cjs',
+  'test_legado_grimgrin.cjs',
+  'test_legado_pantlaza.cjs',
+  'test_legado_034_heroes.cjs'
+]) enProceso(f);
 console.log('✓ Sin errores');

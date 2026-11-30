@@ -7,7 +7,12 @@
 > - el detalle de qué se retiró y qué se conservó está en `CAMBIOS-v0.2.72.md`;
 > - al hacerlo apareció un fallo real, Dragon Egg (lote 072).
 >
-> El resto de esta tabla sigue pendiente de decisión.
+> **Actualización v0.2.73:** también se revisaron las 22 restantes de `npm test`:
+> - sus casos vigentes pasan en sucesoras `test_legado_*.cjs`, detalladas en `CAMBIOS-v0.2.73.md`;
+> - aparecieron 3 fallos reales: «destruye» ignoraba la indestructibilidad, Dwarven Mattock no daba su protección y la tienda perdía reliquias bloqueadas;
+> - `npm test` ya termina en verde.
+>
+> Esta tabla queda como registro histórico.
 
 | Test | Resultado en línea base | Causa observada | Recomendación |
 |---|---|---|---|

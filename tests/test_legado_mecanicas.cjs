@@ -1,10 +1,13 @@
+/* Sucesora de test_mecanicas (v0.2.73). Retirado: los 7 casos de compatibilidad entre los sobres B1, B2 y colección
+ * (afinidad, reducciones, equipos, aura y costes adicionales), que usaban cartas B1/B2 fuera del catálogo; esos sobres ya
+ * no existen. Colossus Hammer sigue cubierto por test_revision_cartas_047-049. */
 /* Pruebas del intérprete genérico de mecánicas (engine-mecanicas.js): cada mecánica se define una vez y las cartas de
  * colección, B1 y B2 la comparten. Aquí se comprueba la normalización de datos antiguos y, sobre todo, que mecánicas
  * de sobres distintos interactúan bien entre sí. */
 const assert=require('assert');
 const MR=require('./load-rules-fixtures.cjs'),{CARDS:C,Duel,AI}=MR;
 let n=0,failed=0;
-function test(name,fn){n++;try{fn();console.log('PASS MEC '+name);}catch(e){failed++;console.log('FAIL MEC '+name+'\n     '+(e.stack||e).toString().split('\n').slice(0,3).join('\n     '));}}
+function test(name,fn){n++;try{fn();console.log('PASS L-MEC '+name);}catch(e){failed++;console.log('FAIL L-MEC '+name+'\n     '+(e.stack||e).toString().split('\n').slice(0,3).join('\n     '));}}
 function lab(){const g=new Duel({seed:9,players:[{name:'A',deck:Array(30).fill('mtg_forest')},{name:'B',deck:Array(30).fill('mtg_mountain')}]});g.keep();g.takeFx();for(const p of g.s.players)p.hand=[];return g;}
 const put=(g,pl,id,o)=>{const c=g.enter(pl,g.mk(id),o||{});c.sick=false;c.tapped=false;g.flush();return c;};
 const give=(g,pl,id)=>{const c=g.mk(id);g.P(pl).hand.push(c);return c;};
@@ -46,12 +49,6 @@ test('Guardar y cargar a mitad del estímulo continúa el lanzamiento',()=>{
   assert.equal(g.s.pending.action.kind,'mech');const h=Duel.restore(JSON.parse(JSON.stringify(g.s)));pick(h,label('Pagar'));drain(h);
   assert.equal(h.P(0).field.find(x=>x.id==='mt_hidra').counters,4);});
 
-test('Afinidad B1 cuenta artefactos de cualquier sobre (Tesoros y equipo B2)',()=>{
-  const g=lab();g.makeTokens(0,'treasure',2);put(g,0,'b2_blanco_30');skip(g);g._b1CostPl=0;try{assert.equal(g.costOf(C.b1_tmt_43,[]).g,3,'6 − 3');}finally{delete g._b1CostPl;}});
-
-test('Las reducciones de fuentes de B1 y B2 se suman en un mismo hechizo',()=>{
-  const g=lab();put(g,0,'b1_plst_j22_548');put(g,0,'b2_rojo_07');assert.equal(g.spellCost(0,C.mt_trasgo,{zone:'hand',targets:[]}).g,1,'3 − 1 (Trasgo, B1) − 1 (Guerrero, B2)');});
-
 test('Tesoro y Comida son las mismas fichas para todos los sobres',()=>{
   const g=lab();g.op({k:'b2',a:'treasure',n:1},{pl:0,targets:[]});g.op({k:'mech',a:'treasure',n:1,tapped:true},{pl:0,targets:[]});g.op({k:'b2',a:'food',n:1},{pl:0,targets:[]});
   const tr=g.P(0).field.filter(c=>g.isTreasure(c)),fo=g.P(0).field.filter(c=>g.isFood(c));assert.equal(tr.length,2);assert(tr.every(c=>c.id===M.tokens.treasure));assert.equal(fo.length,1);assert.equal(fo[0].id,M.tokens.food);
@@ -62,32 +59,6 @@ test('Contadores con palabra clave: el de arrollar de B1 y el de B2 son el mismo
   const g=lab();const c=put(g,0,'v_oso');g.op({k:'b2',a:'trampleCounter'},{pl:0,targets:[c.uid]});g.addKwCounter(c,'trample');g.op({k:'mech',a:'kwCounter',kw:'flying'},{pl:0,targets:[c.uid]});
   assert.deepEqual(c.counterKw,['trample','flying']);assert(g.kw(c,'trample')&&g.kw(c,'flying'));g.endTurn(0);assert(g.kw(c,'trample'),'no caduca');
   const base=g.stats(c);g.addCounters(c,2);g.addCounters(c,-1);assert.deepEqual(g.stats(c),{p:base.p+1,t:base.t+1},'+1/+1 y -1/-1 se anulan');assert.equal(c.counters,1);});
-
-test('Equipos de colección, B1 y B2 en la misma criatura: se suman y «pierde vuelo» gana a «da vuelo»',()=>{
-  const g=lab();const b=put(g,0,'v_oso'),base=g.stats(b),sp=put(g,0,'col_hob_108'),ham=put(g,0,'b1_afc_202'),b30=put(g,0,'b2_blanco_30');skip(g);
-  for(const e of [sp,ham,b30])e.attached={uid:b.uid,instance:b.instance};
-  assert.deepEqual(g.stats(b),{p:base.p+2+10+2,t:base.t+0+10+2});assert(!g.kw(b,'flying'),'el martillo quita vuelo');assert(g.kw(b,'first'),'primer golpe de B2');
-  g.die([ham]);g.flush();assert(g.kw(b,'flying'),'sin martillo vuelve el vuelo');g.die([b]);g.flush();assert(!sp.attached&&!b30.attached,'se desanexan al morir la criatura');});
-
-test('Equipar es una sola habilidad: la reducción de Dwarven Mauler (B1) abarata el equipo B2',()=>{
-  const g=lab();const m=put(g,0,'b1_hob_95'),eq=put(g,0,'b2_blanco_30');skip(g);assert(!eq.attached);put(g,0,'mtg_plains');put(g,0,'mtg_plains');
-  const k=g.abilities(eq).findIndex(a=>a.kind==='equip');assert(k>=0,'habilidad Equipar');assert.equal(g.abilities(eq)[k].label,'Equipar · {2SS}');
-  assert(g.abilityOK(eq,g.abilities(eq)[k],k),'con solo WW basta si el objetivo es el Mauler');assert(g.useAbility(0,{uid:eq.uid,instance:eq.instance},k,m.uid));g.flush();
-  assert.equal(eq.attached.uid,m.uid);assert.deepEqual(g.stats(m),{p:C.b1_hob_95.p+2,t:C.b1_hob_95.t+2});});
-
-test('Aura B2 que anula y fija la base + equipo B1: base 3/3 más +10/+10 y sin habilidades; al morir cae el aura',()=>{
-  const g=lab();const b=put(g,1,'s_raptor'),ham=put(g,1,'b1_afc_202');ham.attached={uid:b.uid,instance:b.instance};
-  const au=g.enter(0,g.mk('b2_verde_21'),{targets:[b.uid]});g.flush();assert.equal(au.attached.uid,b.uid);
-  assert(g.blanked(b));assert.deepEqual(g.stats(b),{p:13,t:13});for(const k of C.s_raptor.kw||[])assert(!g.kw(b,k),'pierde '+k);
-  g.die([b]);g.flush();assert(!g.P(0).field.some(x=>x.uid===au.uid),'el aura va al cementerio');assert(!ham.attached);});
-
-test('Coste adicional de colección pagado sacrificando un Tesoro: no se usa como maná y se sacrifica al pagar',()=>{
-  const g=lab();const sw=put(g,0,'mtg_swamp');const [tr]=g.makeTokens(0,'treasure',1);const t=put(g,1,'v_oso');const c=give(g,0,'col_hob_84');
-  assert(g.play(0,c.uid,[t.uid]));pick(g,x=>x.value===tr.uid);drain(g);assert(!g.find(tr.uid),'Tesoro sacrificado');assert(sw.tapped,'el pantano paga');assert(!g.find(t.uid),'objetivo destruido');});
-
-test('Coste adicional de B2 pagado con maná alternativo no existe, pero el de colección sí ofrece «Pagar {4}»',()=>{
-  const g=lab();for(let k=0;k<5;k++)put(g,0,'mtg_swamp');const t=put(g,1,'v_oso');const c=give(g,0,'col_hob_84');assert(g.play(0,c.uid,[t.uid]));
-  assert(g.s.pending.choices.some(x=>x.value==='mana'&&!x.disabled));pick(g,x=>x.value==='mana');drain(g);assert(!g.find(t.uid));assert.equal(g.P(0).field.filter(x=>x.tapped).length,5);});
 
 test('Una mecánica nueva se añade con MR.mech.define y se combina con las existentes',()=>{
   const spec=M.define('pruebaConvocar',{read:d=>d.mech&&d.mech.pruebaConvocar,discount(pl,d,m){return this.creatures(pl).filter(c=>!c.tapped).length*m.n;}});

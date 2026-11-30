@@ -1,8 +1,10 @@
+/* Sucesora de test_endstep_019 (v0.2.73). Retirado: la mitad «sin máximo de mano», que usaba Wizard Class
+ * (b2_azul_14), ya fuera del catálogo; ninguna carta actual concede noMaxHand. */
 const assert=require('node:assert/strict');
 const M=require('./load.cjs'),{Duel,CARDS:C}=M;
 const legacy=require('./fixtures-endstep-018.json');
 let tests=0,failed=0;
-function test(name,fn){tests++;try{fn();console.log('PASS 019 '+name);}catch(e){failed++;console.error('FAIL 019 '+name+'\n'+e.stack);}}
+function test(name,fn){tests++;try{fn();console.log('PASS L019 '+name);}catch(e){failed++;console.error('FAIL L019 '+name+'\n'+e.stack);}}
 function lab(ai=false){const g=new Duel({seed:23,players:[{deck:Array(60).fill('mtg_swamp'),ai},{deck:Array(60).fill('mtg_island'),ai:true}]});g.keep();g.s.phase='main2';g.P(0).hand=[g.mk('c1_093')];g.takeFx();return g;}
 const put=(g,id,pl=0)=>{const c=g.enter(pl,g.mk(id));g.flush();return c;};
 function death(g){const c=put(g,'c1_002',1);g.die([c]);g.flush();}
@@ -50,8 +52,7 @@ test('El exceso de mano va a descarte después de los disparos y luego cambia de
  choose(g,g.P(0).hand.find(c=>c.id==='c1_093').uid);assert.equal(g.s.phase,'discard');assert.equal(g.s.active,0);
  while(g.s.active===0&&g.P(0).hand.length>g.handLimit(0))assert(g.discard(0,g.P(0).hand[0].uid));next(g);assert.equal(g.P(0).hand.length,7);
 });
-test('Sin máximo de mano y máximo ocho se aplican al terminar el paso final',()=>{
- const unlimited=lab();put(unlimited,'b2_azul_14');unlimited.P(0).hand=Array.from({length:10},()=>unlimited.mk('c1_093'));unlimited.endTurn(0);next(unlimited);assert.equal(unlimited.P(0).hand.length,10);
+test('El máximo de mano ocho se aplica al terminar el paso final',()=>{
  const eight=lab();put(eight,'c1_025');eight.P(0).hand=Array.from({length:8},()=>eight.mk('c1_093'));eight.endTurn(0);next(eight);assert.equal(eight.P(0).hand.length,8);
 });
 test('Los disparos finales clásicos siguen ejecutándose una sola vez',()=>{

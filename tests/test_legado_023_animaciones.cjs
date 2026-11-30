@@ -1,9 +1,11 @@
+/* Sucesora de test_animaciones_023 (v0.2.73). Adaptado: shatter usa 6 esquirlas desde la optimización móvil, el
+ * sobre pk_coleccion ya no existe (se usa c1) y los efectos se prueban dentro de un duelo, que es donde se limpian. */
 /* 0.2.23 · causa de cada salida del campo (motor) y efectos visuales de quiebre, explosión, ceniza y agujero negro (DOM).
  * Motor: cartas reales del catálogo, sin piezas sintéticas. DOM: linkedom (MANAROGUE_DOM_MODULE si no está instalado). */
 const assert = require('node:assert/strict'), fs = require('fs'), path = require('path'), vm = require('vm');
 const M = require('./load.cjs'), { CARDS: C, Duel } = M;
 let tests = 0, failed = 0;
-async function test(name, fn) { tests++; try { await fn(); console.log('PASS 023 ' + name); } catch (e) { failed++; console.log('FAIL 023 ' + name + '\n' + e.stack); } }
+async function test(name, fn) { tests++; try { await fn(); console.log('PASS L023 ' + name); } catch (e) { failed++; console.log('FAIL L023 ' + name + '\n' + e.stack); } }
 const LAND = Object.values(C).find(d => d.type === 'land' && d.name === 'Mountain').id;
 const VANILLA = 'mtg_archghoul_of_thraben';
 function lab() { const g = new Duel({ seed: 5, first: 0, players: [{ name: 'A', deck: Array(30).fill(LAND) }, { name: 'B', deck: Array(30).fill(LAND) }] }); g.keep(); for (let k = 0; k < 20 && g.s.pending; k++) g.autoChoose(); g.takeFx(); return g; }
@@ -51,19 +53,22 @@ const deaths = g => g.takeFx().filter(e => e.t === 'die').map(e => e.cause);
     for (const f of ['ui-core.js', 'ui-duel.js', 'ui-packs.js', 'ui-run.js']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../assets/js', f), 'utf8'), context);
     const { UI } = M; UI.sfx.on = false;
     await test('DOM: los cuatro efectos montan sus capas en #fx y se limpian solos', async () => {
+      /* Desde 0.2.62 la limpieza (fxLater) solo corre dentro del duelo que la lanzó; fuera, la hace UI.fx070.clear(). */
+      const g = new M.Duel({ seed: 23, players: [{ deck: Array(40).fill('mtg_island') }, { deck: Array(40).fill('mtg_island') }] }); g.keep();
+      UI.fast = true; UI.startDuel(g, {}); await new Promise(r => setTimeout(r, 300)); document.querySelector('#fx').innerHTML = '';
       const kinds = { shatter: '.fxbox.shatter', explode: '.fireball', dissolve: '.fxbox.dissolve', void: '.blackhole' };
       for (const [k, sel] of Object.entries(kinds)) {
         UI.fast = false; const n = document.createElement('div'); n.className = 'perm'; n.innerHTML = '<div class="p-in"></div>';
         UI.leaveFx({ r: { left: 10, top: 20, width: 80, height: 100 }, w: 80, h: 100, n }, k);
         assert(document.querySelector('#fx ' + sel), k + ' no montó ' + sel);
-        if (k === 'shatter') assert(document.querySelectorAll('#fx .fxbox.shatter .ghost').length >= 8, 'esquirlas');
+        if (k === 'shatter') assert(document.querySelectorAll('#fx .fxbox.shatter .ghost').length >= 6, 'esquirlas (6 desde la optimización móvil de shatter)');
       }
-      await new Promise(r => setTimeout(r, 2400)); assert.equal(document.querySelector('#fx').children.length, 0, 'cada efecto retira sus capas al terminar');
+      await new Promise(r => setTimeout(r, 3000)); assert.equal(document.querySelector('#fx').children.length, 0, 'cada efecto retira sus capas al terminar: ' + [...document.querySelector('#fx').children].map(c => c.className).join(' | ')); UI.stopDuel();
     });
     await test('DOM: menú principal con versión, sobres ilustrados y botones de siempre', () => {
       UI.fast = true; UI.home(); const home = document.querySelector('.home');
       assert(home.textContent.includes(require('../package.json').version)); assert.equal(M.VERSION, require('../package.json').version);
-      for (const a of ['newRun', 'practice', 'howTo', 'packInfo:pk_coleccion']) assert(document.querySelector(`[data-a="${a}"]`), a);
+      for (const a of ['newRun', 'practice', 'howTo', 'packInfo:c1']) assert(document.querySelector(`[data-a="${a}"]`), a);
       assert(document.querySelectorAll('.packrow .packtile img').length >= 4, 'sobres con su ilustración'); assert(document.querySelector('.home-bg'));
     });
   }

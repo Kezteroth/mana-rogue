@@ -363,7 +363,7 @@ mox41_c9_king_of_the_pride;King of the Pride;C9;art/cards/mox_c1_c15/mh1-16.webp
 mox41_c9_leonin_skyhunter;Leonin Skyhunter;C9;art/cards/mox_c1_c15/fdn-498.webp;Pendiente de revisión individual;;;;
 col_fdn_499;Leonin Vanguard;C9;art/cards/collection/col_fdn_499.jpg;Pendiente de revisión individual;;;;
 mox41_prava_of_the_steel_legion;Prava of the Steel Legion;C9;art/cards/mox_c1_c15/cmr-38.webp;Comprobada;0.2.51;Durante tu turno, tus fichas de criatura reciben +1/+4. Pagas {3}{W} para crear un Soldado blanco 1/1 y el efecto de Prava lo convierte en 2/5 mientras es tu turno. Las criaturas que no son fichas quedan fuera. Partner es una regla de construcción de Commander y no interviene en los duelos actuales.;https://magic.wizards.com/en/rules;tests/test_revision_cartas_051.cjs
-mox41_c9_stroke_of_midnight;Stroke of Midnight;C9;art/cards/mox_c1_c15/woe-33.webp;Pendiente de revisión individual;;;;
+mox41_c9_stroke_of_midnight;Stroke of Midnight;C9;art/cards/mox_c1_c15/woe-33.webp;Corregida;0.2.73;Destruía permanentes indestructibles (llamaba a die() directamente); ahora pasa por destroyPermanents y el Humano 1/1 se crea igual;https://scryfall.com/search?q=%21%22Stroke+of+Midnight%22;tests/test_revision_cartas_073.cjs
 mox41_ironpaw_aspirant;Ironpaw Aspirant;C9;art/cards/mox_c1_c15/lci-18.webp;Pendiente de revisión individual;;;;
 mox41_c9_hop_to_it;Hop to It;C9;art/cards/mox_c1_c15/blb-16.webp;Corregida;0.2.51;Crea tres fichas Conejo blancas 1/1 usando la ficha con arte local. El hechizo no necesita objetivo.;https://magic.wizards.com/en/news/feature/bloomburrow-release-notes;tests/test_revision_cartas_051.cjs
 mox41_repel_calamity;Repel Calamity;C9;art/cards/mox_c1_c15/blb-27.webp;Comprobada;0.2.47;Una criatura es legal si alcanza cuatro de fuerza o cuatro de resistencia. Probado cada lado de la condición y la exclusión de una criatura 1/1.;https://scryfall.com/search?q=%21%22Repel+Calamity%22;tests/test_revision_cartas_047.cjs
@@ -391,7 +391,7 @@ c35_adeline_cathar;Adeline, Resplendent Cathar;C9;art/cards/c8-c19/c35_adeline_c
 mox41_grand_crescendo;Grand Crescendo;C9, C18;art/cards/mox_c1_c15/tdc-118.webp;Corregida;0.2.52;Crea X fichas Ciudadano verdes y blancas 1/1. A continuación, todas tus criaturas, incluidas las fichas nuevas, ganan indestructible hasta el final del turno. Elegir X igual a cero aún otorga indestructible.;https://magic.wizards.com/en/rules;tests/test_revision_cartas_052.cjs
 mox41_c9_kemba_kha_enduring;Kemba, Kha Enduring;C9;art/cards/mox_c1_c15/one-19.webp;Pendiente de revisión individual;;;;
 mox41_c9_ojer_taq_deepest_foundation;Ojer Taq, Deepest Foundation;C9;art/cards/mox_c1_c15/lci-26.webp;Pendiente de revisión individual;;;;
-mox41_c9_get_lost;Get Lost;C9;art/cards/mox_c1_c15/lci-14.webp;Pendiente de revisión individual;;;;
+mox41_c9_get_lost;Get Lost;C9;art/cards/mox_c1_c15/lci-14.webp;Corregida;0.2.73;Destruía criaturas/encantamientos indestructibles; ahora respeta indestructible y regeneración y los dos Mapas se crean igual;https://scryfall.com/search?q=%21%22Get+Lost%22;tests/test_revision_cartas_073.cjs
 mox41_c9_kutzil_s_flanker;Kutzil's Flanker;C9;art/cards/mox_c1_c15/lci-20.webp;Pendiente de revisión individual;;;;
 b1_mh3_38;Ocelot Pride;C9;art/cards/b1/b1_mh3_38.jpg;Pendiente de revisión individual;;;;
 mox41_c9_caretaker_s_talent;Caretaker's Talent;C9;art/cards/mox_c1_c15/blb-6.webp;Pendiente de revisión individual;;;;
@@ -513,7 +513,7 @@ mox41_giott_king_of_the_dwarves;Giott, King of the Dwarves;C12;art/cards/mox_c1_
 mox41_mechanical_glider;Mechanical Glider;C12;art/cards/mox_c1_c15/tle-256.webp;Pendiente de revisión individual;;;;
 mox41_bifur_melodic_rider;Bifur, Melodic Rider;C12;art/cards/mox_c1_c15/hob-147.webp;Pendiente de revisión individual;;;;
 b1_hob_95;Dwarven Mauler;C12;art/cards/b1/b1_hob_95.jpg;Pendiente de revisión individual;;;;
-mox41_dwarven_mattock;Dwarven Mattock;C12;art/cards/mox_c1_c15/hob-172.webp;Pendiente de revisión individual;;;;
+mox41_dwarven_mattock;Dwarven Mattock;C12;art/cards/mox_c1_c15/hob-172.webp;Corregida;0.2.73;Daba +2/+2 pero no la protección {1} (ward); el equipo pasa al bloque b1 con ward 1 y conserva el equipar al entrar a un Enano propio;https://scryfall.com/search?q=%21%22Dwarven+Mattock%22;tests/test_revision_cartas_073.cjs
 b1_hob_94;Dori, Bearer of Friends;C12;art/cards/b1/b1_hob_94.jpg;Comprobada;0.2.51;Tiene arrollar. Al entrar crea un Tesoro que se puede girar y sacrificar para producir un maná de cualquier color.;https://magic.wizards.com/en/rules;tests/test_revision_cartas_051.cjs
 mox41_iron_hills;Iron Hills;C12;art/cards/mox_c1_c15/hob-185.webp;Pendiente de revisión individual;;;;
 mox41_well_worn_spatula;Well-Worn Spatula;C12;art/cards/mox_c1_c15/hob-180.webp;Comprobada;0.2.52;Al entrar te hace ganar 2 vidas. Equipar cuesta {1} y permite anexarla a una criatura que controlas en el momento de un conjuro. La criatura equipada recibe +1/+1.;https://magic.wizards.com/en/rules;tests/test_revision_cartas_052.cjs
@@ -854,7 +854,7 @@ b1_fic_19;Gatta and Luzzu;C18;art/cards/b1/b1_fic_19.jpg;Pendiente de revisión 
 mox41b_katara_water_tribe_s_hope;Katara, Water Tribe's Hope;C18;art/cards/mox_c1_c15/tla-231.webp;Pendiente de revisión individual;;;;
 mox41b_white_lotus_tile;White Lotus Tile;C18;art/cards/mox_c1_c15/tla-262.webp;Pendiente de revisión individual;;;;
 mox41b_c18_suki_courageous_rescuer;Suki, Courageous Rescuer;C18;art/cards/mox_c1_c15/tla-37.webp;Pendiente de revisión individual;;;;
-mox41b_erode;Erode;C18;art/cards/mox_c1_c15/sos-15.webp;Pendiente de revisión individual;;;;
+mox41b_erode;Erode;C18;art/cards/mox_c1_c15/sos-15.webp;Corregida;0.2.73;Destruía criaturas indestructibles; ahora respeta indestructible y regeneración y la tierra básica se busca igual;https://scryfall.com/search?q=%21%22Erode%22;tests/test_revision_cartas_073.cjs
 b3_blanco_azul_02;Bard, King of Dale;C18;art/cards/official-expansions/b3_blanco_azul_02.webp;Pendiente de revisión individual;;;;
 b3_blanco_azul_03;Bard's Company;C18;art/cards/official-expansions/b3_blanco_azul_03.webp;Pendiente de revisión individual;;;;
 b1_tdc_205;Beetleback Chief;C19;art/cards/b1/b1_tdc_205.jpg;Comprobada;0.2.46;Al entrar crea dos fichas de criatura Trasgo rojas 1/1. Probado mediante lanzamiento.;https://scryfall.com/card/tdc/205/beetleback-chief;tests/test_revision_cartas_046.cjs
@@ -934,7 +934,7 @@ mox41b_c20_goblin_bombardment;Goblin Bombardment;C20;art/cards/mox_c1_c15/mar-23
 mox41b_terminate;Terminate;C20;art/cards/mox_c1_c15/mar-40.webp;Corregida;0.2.47;Destruye una criatura propia o rival. Se probó que ignora un escudo de regeneración y que la destrucción ordinaria sí consume ese escudo.;https://scryfall.com/search?q=%21Terminate;tests/test_revision_cartas_047.cjs
 mox41b_kindred_dominance;Kindred Dominance;C20;art/cards/mox_c1_c15/msc-156.webp;Pendiente de revisión individual;;;;
 mox41b_c20_infernal_grasp;Infernal Grasp;C20;art/cards/mox_c1_c15/mar-18.webp;Corregida;0.2.47;El objetivo puede ser una criatura propia o rival. Tras resolver contra un objetivo legal, el lanzador pierde dos vidas. Probado con una criatura propia y exclusión de artefacto y encantamiento no criatura.;https://scryfall.com/card/mid/107/infernal-grasp;tests/test_revision_cartas_047.cjs
-mox41b_saw_in_half;Saw in Half;C20;art/cards/mox_c1_c15/mar-21.webp;Pendiente de revisión individual;;;;
+mox41b_saw_in_half;Saw in Half;C20;art/cards/mox_c1_c15/mar-21.webp;Corregida;0.2.73;Destruía criaturas indestructibles y creaba copias aunque no muriera; ahora solo crea las dos copias si la criatura muere así;https://scryfall.com/search?q=%21%22Saw+in+Half%22;tests/test_revision_cartas_073.cjs
 c1_096;Venom, Eddie Brock;C20;art/cards/official-expansions/c1_096.webp;Pendiente de revisión individual;;;;
 c1_009;Carnage, Crimson Chaos;C20;art/cards/official-expansions/c1_009.webp;Pendiente de revisión individual;;;;
 c1_066;Mysterio, Master of Illusion;C20;art/cards/official-expansions/c1_066.webp;Pendiente de revisión individual;;;;

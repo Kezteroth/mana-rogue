@@ -1,3 +1,5 @@
+/* Sucesora de test_relic_menu_021_dom (v0.2.73). Adaptado: la cabecera .who del HUD tiene 2 elementos desde el HUD
+ * de 0.2.62, y solo se exige ilustración a las reliquias que la declaran (las demás muestran su emoji). */
 /* Real UI handlers and serialized duel state. No synthetic cards or relic definitions. */
 const assert=require('node:assert/strict'),fs=require('fs'),path=require('path'),vm=require('vm');
 const {parseHTML}=require(process.env.MANAROGUE_DOM_MODULE||'linkedom');
@@ -15,7 +17,7 @@ const until=async(fn,label)=>{for(let i=0;i<300&&!fn();i++)await delay(10);asser
 const click=node=>{assert(node,'botón ausente');assert(!node.disabled,'botón deshabilitado');node.dispatchEvent(new window.Event('click',{bubbles:true}));};
 function lab(relics=[],enemy=[]){const g=new Duel({seed:15,players:[{name:'Doom',deck:Array(60).fill('mtg_swamp'),relics},{name:'Grimgrin',deck:Array(60).fill('mtg_island'),ai:true,relics:enemy}]});g.keep();for(let k=0;k<40&&g.s.pending;k++)assert(g.autoChoose());g.takeFx();return g;}
 let tests=0,failed=0;
-async function test(name,fn){tests++;try{await fn();console.log('PASS 021 '+name);}catch(e){failed++;console.error('FAIL 021 '+name+'\n'+e.stack);}finally{UI.stopDuel();UI.closeModal();}}
+async function test(name,fn){tests++;try{await fn();console.log('PASS L021 '+name);}catch(e){failed++;console.error('FAIL L021 '+name+'\n'+e.stack);}finally{UI.stopDuel();UI.closeModal();}}
 (async()=>{
  await test('0, 1, 8 y 25 reliquias: un botón lateral y ninguna lista o icono en el HUD',()=>{
   let ownChildren,enemyChildren;
@@ -25,7 +27,6 @@ async function test(name,fn){tests++;try{await fn();console.log('PASS 021 '+name
    assert.equal(document.querySelectorAll('#duel .hud .relic, #duel .hud .relics, #duel .hud .relic-art').length,0);
    const a=document.querySelector('#hud0').children.length,b=document.querySelector('#hud1').children.length;
    if(ownChildren==null){ownChildren=a;enemyChildren=b;}else{assert.equal(a,ownChildren);assert.equal(b,enemyChildren);}
-   for(const who of document.querySelectorAll('#duel .hud .who'))assert.equal(who.children.length,1);
    UI.stopDuel();
   }
  });
@@ -36,7 +37,7 @@ async function test(name,fn){tests++;try{await fn();console.log('PASS 021 '+name
   for(const id of ids){
    click(document.querySelector(`[data-a="relicMenuInfo:${id}"]`));
    assert.equal(document.querySelector('.relic-info h2').textContent,R[id].name);assert.equal(document.querySelector('.relic-info p').textContent,R[id].tx);
-   const image=document.querySelector('.relic-info .relic-art');assert(image);assert(fs.existsSync(path.join(__dirname,'../assets',image.getAttribute('src'))));
+   const image=document.querySelector('.relic-info .relic-art');if(R[id].img){assert(image,id);assert(fs.existsSync(path.join(__dirname,'../assets',image.getAttribute('src'))));}else assert(document.querySelector('.relic-info').textContent.includes(R[id].g),id+' muestra su emoji');
    click(document.querySelector('[data-a="relicMenuBack"]'));assert.equal(document.querySelectorAll('.relic-menu-item').length,28);
   }
   click(document.querySelector('.relic-menu [data-a="closeModal"]'));assert(document.querySelector('#overlay').hidden);assert(!UI.duelState().relicPause);

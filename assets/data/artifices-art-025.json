@@ -13,16 +13,16 @@
   },
   "packs": {
     "c2": {
-      "img": "art/packs/c2.png",
-      "coverImage": "art/packs/c2.png"
+      "img": "art/packs/c2.webp",
+      "coverImage": "art/packs/c2.webp"
     },
     "c3": {
-      "img": "art/packs/c3.png",
-      "coverImage": "art/packs/c3.png"
+      "img": "art/packs/c3.webp",
+      "coverImage": "art/packs/c3.webp"
     },
     "c4": {
-      "img": "art/packs/c4.png",
-      "coverImage": "art/packs/c4.png"
+      "img": "art/packs/c4.webp",
+      "coverImage": "art/packs/c4.webp"
     }
   },
   "cover_references": {

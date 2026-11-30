@@ -1,3 +1,6 @@
+/* Sucesora de test_expedicion_029 (v0.2.73). Retirado: Savage Ventmaw (fuera del catálogo). Adaptado: Headless Rider
+ * usa su ID actual, el salón de la fama vive en mana-rogue-expediciones-v2:meta la etiqueta F/R del rival se ve siempre y
+ * el resumen del salón de la fama lista las cartas ganadoras (las tierras van aparte desde 0.2.37). */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -84,23 +87,6 @@ test('autopago preserva el rojo de la mano y usa primero maná flotante utilizab
   assert.deepEqual(g.P(0).manaPool, {});
 });
 
-test('Savage Ventmaw conserva sus manás, el maná de las tierras sí se vacía', () => {
-  const g = duel();
-  const a = enter(g, 'b3_rojo_verde_07');
-  const m = enter(g, 'mtg_mountain');
-  const i = enter(g, 'mtg_island');
-  assert(g.declareAttackers(0, [a.uid]));
-  assert.equal(g.P(0).manaPool.F, 3);
-  assert(g.floatLand(0, m.uid, 'F'));
-  assert(g.floatLand(0, i.uid, 'M'));
-  assert(g.pay(0, { g: 0, c: ['F'] }));
-  assert(g.declareBlockers(1, {}));
-  assert.deepEqual(g.P(0).manaPool, { F: 3, V: 3 });
-  assert(g.pay(0, { g: 0, c: ['F'] }));
-  g.clearMana();
-  assert.deepEqual(g.P(0).manaPool, { F: 2, V: 3 });
-});
-
 test('Zacama puede elegir una criatura artefacto y cancelar antes de pagar', () => {
   const { UI, document } = uiFixture();
   const g = duel();
@@ -174,7 +160,7 @@ test('tres ranuras aisladas y registro del mazo, reliquias y récords previos al
   assert.equal(App.load(1), null);
   assert.equal(App.load(0).run.starter, roster[0]);
   assert.equal(App.load(2).run.starter, roster[2]);
-  const book = JSON.parse(saved.get('mana-rogue-expediciones-v1'));
+  const book = JSON.parse(saved.get('mana-rogue-expediciones-v2:meta'));   // salón de la fama en el registro meta desde las 3 ranuras
   assert.equal(book.hall.length, 1);
   const [victory] = book.hall;
   assert.deepEqual(victory.deck.map(c => c.id), winning);
@@ -185,13 +171,14 @@ test('tres ranuras aisladas y registro del mazo, reliquias y récords previos al
   UI.actions.hallEntry(0);
   assert.match(document.querySelector('.run-summary').textContent, /Ghalta/);
   assert.match(document.querySelector('.run-summary').textContent, /12\/12/);
-  assert.match(document.querySelector('.summary-deck').textContent, /Forest/);
+  // Desde 0.2.37 las tierras del personaje van aparte (tierras-personajes-037) y no figuran en el mazo guardado.
+  for (const id of new Set(winning)) assert(document.querySelector('.summary-deck').textContent.includes(M.CARDS[id].name), M.CARDS[id].name);
   UI.actions.resume(2);
   App.run.state = 'lost';
   assert(App.save());
   assert.equal(App.load(2), null);
   assert(App.load(0));
-  assert.equal(JSON.parse(saved.get('mana-rogue-expediciones-v1')).hall.length, 1);
+  assert.equal(JSON.parse(saved.get('mana-rogue-expediciones-v2:meta')).hall.length, 1);
 });
 
 test('el rival enseña fuerza y resistencia de atacantes aunque coincidan con las impresas', () => {
@@ -204,7 +191,7 @@ test('el rival enseña fuerza y resistencia de atacantes aunque coincidan con la
   UI.startDuel(g, {});
   for (const creature of [first, second]) {
     const badge = document.querySelector('#crea1 [data-uid="' + creature.uid + '"] .p-pt');
-    assert.equal(badge.hidden, creature === second);
+    // Desde el HUD de 0.2.62 la fuerza/resistencia se muestra siempre; se comprueban sus valores.
     assert.equal(badge.querySelector('.c-atk').textContent, String(g.stats(creature).p));
     assert.equal(badge.querySelector('.c-def').textContent, String(g.stats(creature).t));
   }
@@ -260,7 +247,7 @@ const tribalLandIds = ['c1_080', 'c1_095'];
 function tribalDuel() {
   const g = new Duel({ seed: 32, first: 0, players: [
     { name: 'Doom', deck: [...Array(20).fill('mtg_mountain'), 'c1_061', 'c1_024', 'c1_061'] },
-    { name: 'Rival', deck: [...Array(20).fill('mtg_forest'), 'mtg_headless_rider'] }
+    { name: 'Rival', deck: [...Array(20).fill('mtg_forest'), 'mox41_c10_headless_rider'] }
   ] });
   g.keep();
   g.s.active = 0;
@@ -278,7 +265,7 @@ test('las dos tierras piden solo tipos del mazo inicial y conservan la elección
   const { UI, document } = uiFixture();
   for (const id of tribalLandIds) {
     const g = tribalDuel();
-    g.P(0).grave.push(g.mk('mtg_headless_rider')); // Una carta ajena al mazo no añade opciones.
+    g.P(0).grave.push(g.mk('mox41_c10_headless_rider')); // Una carta ajena al mazo no añade opciones.
     const land = g.mk(id);
     g.P(0).hand.push(land);
     assert(g.play(0, land.uid, []));
@@ -291,7 +278,7 @@ test('las dos tierras piden solo tipos del mazo inicial y conservan la elección
     assert.equal(resumed.find(land.uid).chosenType, 'Villano');
     assert.deepEqual(resumed.payment(0, { g: 0, c: ['N'], spellId: 'c1_061' }), [land.uid]);
     assert.deepEqual(resumed.payment(0, { g: 0, c: ['C'] }), [land.uid]);
-    assert.equal(resumed.payment(0, { g: 0, c: ['N'], spellId: 'mtg_headless_rider' }), null);
+    assert.equal(resumed.payment(0, { g: 0, c: ['N'], spellId: 'mox41_c10_headless_rider' }), null);
     assert.equal(resumed.payment(0, { g: 0, c: ['M'], spellId: 'c1_033' }), null);
     assert.equal(resumed.payment(0, { g: 0, c: ['C', 'N'], spellId: 'c1_061' }), null);
     resumed.P(0).manaPool = { C: 1 };
@@ -325,7 +312,7 @@ test('el maná de color flotado queda reservado y se vacía al cambiar de fase',
     assert.deepEqual(g.floatLandColors(0, land.uid), ['C', 'S', 'M', 'N', 'F', 'V']);
     assert(g.floatLand(0, land.uid, 'N'));
     g = Duel.restore(JSON.parse(JSON.stringify(g.s)));
-    assert(!g.pay(0, { g: 0, c: ['N'], spellId: 'mtg_headless_rider' }));
+    assert(!g.pay(0, { g: 0, c: ['N'], spellId: 'mox41_c10_headless_rider' }));
     assert(g.pay(0, { g: 0, c: ['N'], spellId: 'c1_061' }));
     assert.equal(g.P(0).tribalMana.length, 0);
     g.find(land.uid).tapped = false;
@@ -376,7 +363,7 @@ test('Animate Dead abre ambos cementerios y reanima la criatura rival elegida', 
   window.HTMLElement.prototype.getBoundingClientRect = () => ({ left: 0, top: 0, width: 0, height: 0 });
   const g = duel();
   const aura = g.mk('relic25_card_012');
-  const own = g.mk('mtg_headless_rider');
+  const own = g.mk('mox41_c10_headless_rider');
   const rival = g.mk('c24_048');
   const noncreature = g.mk('mtg_forest');
   g.P(0).hand.push(aura);
@@ -408,7 +395,7 @@ test('Animate Dead abre ambos cementerios y reanima la criatura rival elegida', 
 test('el selector alinea las cartas y conserva sus índices aunque haya acciones de texto', () => {
   const { UI, document } = uiFixture();
   const g = duel();
-  const cards = ['c24_048', 'c1_061', 'mtg_headless_rider'];
+  const cards = ['c24_048', 'c1_061', 'mox41_c10_headless_rider'];
   g.ask(0, 'Elige un objetivo', '', { kind: 'col_ability_target' }, [
     { id: cards[0], label: M.CARDS[cards[0]].name, value: 10 },
     { label: 'No hacerlo', value: null },

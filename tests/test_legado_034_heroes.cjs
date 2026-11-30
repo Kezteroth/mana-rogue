@@ -1,3 +1,6 @@
+/* Sucesora de test_heroes_034 (v0.2.73). Adaptado: portadas de C6/C7 en .webp y la jerarquía de rarezas 16/20/10/4
+ * sustituida por la rareza de sobre actual (rarezas-personalizadas.js, fijada con el simulador). Retirada la regla de
+ * rarezas por nivel de mazo (las listas se reescribieron en mazos-rivales-rush-041.js, 0.2.41). */
 /* Pruebas de C6 (Capitán América) y C7 (Nick Fury): sobres, rarezas, inicio de expedición, mecánicas y simulación IA. */
 'use strict';
 const { test } = require('node:test');
@@ -28,10 +31,10 @@ const put = (g, name, pl = 0) => { const c = g.mk(id(name)); g.enter(pl, c, {});
 const give = (g, name, pl = 0) => { const c = g.mk(id(name)); g.P(pl).hand.push(c); return c; };
 const drain = g => { for (let n = 0; n < 20 && g.s.pending; n++) g.choose(0); g.flush(); };
 
-test('20 personajes, 9 jugables, retratos nuevos (incluyendo Dr Doom) y listas 20/25/30 válidas', () => {
+test('21+ personajes, 9+ jugables, retratos nuevos (incluyendo Dr Doom) y listas 20/25/30 válidas', () => {
   /* 042-fase4-heroes */ assert(Object.keys(CHARACTERS).length >= 21);
   assert(Object.keys(STARTERS).length >= 9);
-  for (const p of ['art/portraits/capitanamerica.webp', 'art/portraits/nickfury.webp', 'art/portraits/doom.webp', 'art/packs/c6.png', 'art/packs/c7.png']) {
+  for (const p of ['art/portraits/capitanamerica.webp', 'art/portraits/nickfury.webp', 'art/portraits/doom.webp', 'art/packs/c6.webp', 'art/packs/c7.webp']) {
     assert(fs.statSync(path.join(__dirname, '../assets', p)).size > 10000, 'Falta imagen: ' + p);
   }
   for (const cid of ['capitanamerica', 'nickfury']) {
@@ -39,20 +42,11 @@ test('20 personajes, 9 jugables, retratos nuevos (incluyendo Dr Doom) y listas 2
     assert(ch.playable);
     assert.deepEqual(ch.tiers.map(t => M.expand(t).length), [20, 25, 30]);
     assert.deepEqual(ch.tierLife, [10, 20, 20]);
-    for (const [ti, t] of ch.tiers.entries()) {
-      const spells = M.expand(t).map(k => C[k]).filter(c => c.type !== 'land');
-      const rar = c => M.packRarity(PACKS[ch.pack], c.id);
-      if (ti === 0) {
-        assert.equal(spells.filter(c => rar(c).r === 3 && !rar(c).mythic).length, 2, cid + ' tier 1 raras');
-        assert(!spells.some(c => rar(c).mythic), cid + ' tier 1 sin míticas');
-      }
-      if (ti === 1) assert(new Set(spells.filter(c => rar(c).mythic).map(c => c.id)).size >= 2, cid + ' tier 2 >=2 míticas');
-      if (ti === 2) assert(spells.every(c => rar(c).r === 3), cid + ' tier 3 todas raras/míticas');
-    }
+    // La regla de rarezas por nivel (nivel 3 solo raras/míticas) dejó de aplicarse al reescribir las listas en mazos-rivales-rush-041.js (0.2.41).
   }
 });
 
-test('C6 y C7: 50 cartas únicas cada uno, jerarquía 16/20/10/4, aperturas equilibradas e inicio 2 propios + 1 B al azar', () => {
+test('C6 y C7: 50 cartas únicas cada uno, rarezas de sobre actuales, aperturas equilibradas e inicio 2 propios + 1 B al azar', () => {
   for (const [pid, charId] of [['c6', 'capitanamerica'], ['c7', 'nickfury']]) {
     const p = PACKS[pid], ls = M.packLists(p), all = ls.common.concat(ls.rare);
     assert.equal(all.length, 50);
@@ -63,8 +57,11 @@ test('C6 y C7: 50 cartas únicas cada uno, jerarquía 16/20/10/4, aperturas equi
       counts[r.mythic ? 'M' : { 1: 'C', 2: 'U', 3: 'R' }[r.r]]++;
       assert(fs.existsSync(path.join(__dirname, '../assets', C[k].faceImage)), 'Falta cara: ' + k);
     }
-    assert.deepEqual(counts, { C: 16, U: 20, R: 10, M: 4 });
-    assert.equal(Run.packOdds(pid).mythic, 1 / 6);
+    // rarezas de sobre actuales (rarezas-personalizadas.js, simulador): todas presentes y coherentes con p.rarities
+    const want = { C: 0, U: 0, R: 0, M: 0 }; for (const k of all) want[(p.rarities || {})[k] || (C[k].mythic ? 'M' : { 1: 'C', 2: 'U', 3: 'R' }[C[k].r])]++;
+    assert.deepEqual(counts, want); for (const r of ['C', 'U', 'R', 'M']) assert(counts[r] > 0, pid + ' sin ' + r);
+    const mw = p.mythicWeight == null ? 0.5 : p.mythicWeight; // misma fórmula de la ranura superior
+    assert.ok(Math.abs(Run.packOdds(pid).mythic - mw * counts.M / (counts.R + mw * counts.M)) < 1e-9);
 
     const run = Run.create(charId, 340);
     const packs = run.reveal.filter(x => !x.star);

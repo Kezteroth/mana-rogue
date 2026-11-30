@@ -2360,8 +2360,8 @@
     "mythicWeight": 0.5,
     "characterCardId": "mtg_pantlaza_sun_favored",
     "sub": "Sobre de personaje · 50 cartas",
-    "img": "art/packs/c5.png",
-    "coverImage": "art/packs/c5.png"
+    "img": "art/packs/c5.webp",
+    "coverImage": "art/packs/c5.webp"
   },
   "tokens": {
     "egg": "c5t_egg",

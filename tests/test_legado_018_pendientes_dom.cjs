@@ -1,4 +1,6 @@
-/* Regression: real UI pump, AI abilities and human decisions. No synthetic cards. */
+/* Sucesora de test_pending_018_dom (v0.2.73): bomba de la interfaz real, habilidades de la IA y decisiones humanas.
+ * Thermo-Alchemist (b3_rojo_10) salió del catálogo; como lo que se prueba es el menú de habilidad de la IA
+ * (col_ability), se usa una ficha de prueba con su misma habilidad. Goblin Electromancer usa su ID actual. */
 const assert=require('node:assert/strict'),fs=require('fs'),path=require('path'),vm=require('vm');
 const {parseHTML}=require(process.env.MANAROGUE_DOM_MODULE||'linkedom');
 const M=require('./load.cjs');
@@ -10,15 +12,17 @@ window.HTMLElement.prototype.getBoundingClientRect=()=>({left:0,top:0,width:80,h
 const timers=new Set();const timer=(fn,ms)=>{const t=setTimeout(()=>{timers.delete(t);fn();},ms);timers.add(t);return t;};
 const errors=[];const context=vm.createContext({window,document,localStorage,setTimeout:timer,clearTimeout,console:{log:console.log,error:e=>errors.push(String(e))}});
 for(const f of ['ui-core.js','ui-duel.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../assets/js',f),'utf8'),context);
-const {UI,Duel,CARDS:C}=M;UI.fast=true;UI.sfx.on=false;UI.init();
+const {UI,Duel,CARDS:C}=M;
+/* Ficha solo de prueba (nunca la carga la app): la habilidad de Thermo-Alchemist, «Girar: 1 daño a cada oponente». */
+C.fx018_thermo={id:'fx018_thermo',name:'Thermo-Alchemist (ficha de prueba)',type:'creature',cost:'1F',r:1,el:'F',p:0,t:3,cardTypes:['creature'],types:['Humano','Chamán'],kw:['defender'],g:'🧪',mech:{abilities:[{label:'Girar: 1 daño a cada oponente',cost:'',tap:true,ops:[{k:'dmg',n:1,w:'opp'}]}]}};UI.fast=true;UI.sfx.on=false;UI.init();
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 const until=async(fn,label)=>{for(let i=0;i<150&&!fn();i++)await delay(10);assert(fn(),label);};
 const click=n=>{assert(n,'botón ausente');assert(!n.disabled,'botón deshabilitado');n.dispatchEvent(new window.Event('click',{bubbles:true}));};
 function lab(active=0){const g=new Duel({seed:21,players:[{name:'Dr Doom',img:'art/portraits/doom.webp',deck:Array(40).fill('mtg_island')},{name:'Vivi',img:'art/portraits/vivi.webp',deck:Array(40).fill('mtg_mountain'),ai:true}]});g.keep();for(const p of g.s.players)p.hand=[];g.s.active=active;g.s.phase='main1';g.takeFx();return g;}
 const put=(g,pl,id)=>{const c=g.enter(pl,g.mk(id));c.sick=false;c.tapped=false;g.flush();return c;};
-function thermoPending(){const g=lab(1);put(g,0,'c1_094');put(g,1,'b3_azul_rojo_04');const t=put(g,1,'b3_rojo_10');assert(g.activate(1,t.uid));assert.equal(g.s.pending.pl,1);assert.equal(g.s.pending.action.kind,'col_ability');g.takeFx();return {g,t};}
+function thermoPending(){const g=lab(1);put(g,0,'c1_094');put(g,1,'c35_goblin_electromancer');const t=put(g,1,'fx018_thermo');assert(g.activate(1,t.uid));assert.equal(g.s.pending.pl,1);assert.equal(g.s.pending.action.kind,'col_ability');g.takeFx();return {g,t};}
 let tests=0,failed=0;
-async function test(name,fn){tests++;try{await fn();console.log('PASS 018 '+name);}catch(e){failed++;console.error('FAIL 018 '+name+'\n'+e.stack);}finally{UI.stopDuel();UI.closeModal();}}
+async function test(name,fn){tests++;try{await fn();console.log('PASS L018 '+name);}catch(e){failed++;console.error('FAIL L018 '+name+'\n'+e.stack);}finally{UI.stopDuel();UI.closeModal();}}
 (async()=>{
  await test('Thermo-Alchemist enemigo: el menú de habilidad pendiente se resuelve y causa el daño',async()=>{
   const {g,t}=thermoPending();UI.startDuel(g,{});
@@ -26,7 +30,7 @@ async function test(name,fn){tests++;try{await fn();console.log('PASS 018 '+name
   assert(t.tapped);assert(!g.s.pending);assert(!document.querySelector('#hint').textContent.includes('Elige una carta'));
  });
  await test('Turno real de Vivi: el pump activa Thermo-Alchemist y devuelve el control al jugador',async()=>{
-  const g=lab(1);const t=put(g,1,'b3_rojo_10');g.takeFx();UI.startDuel(g,{});
+  const g=lab(1);const t=put(g,1,'fx018_thermo');g.takeFx();UI.startDuel(g,{});
   await until(()=>g.s.active===0&&g.s.phase==='main1'&&!g.s.pending&&!UI.duelState().busy,'el turno del rival no termina');
   assert.equal(g.P(0).life,19);assert(t.tapped);assert(!document.querySelector('#primary').disabled);
  });

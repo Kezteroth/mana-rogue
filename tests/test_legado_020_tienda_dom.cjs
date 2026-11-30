@@ -1,3 +1,7 @@
+/* Sucesora de test_shop_020_dom (v0.2.73). Adaptado: la tienda empieza en nivel 3, el primero que ofrece reliquias
+ * desde la tienda por niveles de 0.2.70, y la recompensa usa relic25_023 en lugar de relic25_025 (retirada).
+ * Retirado: las medidas de mano y permanentes (clientWidth desde 0.2.62; linkedom no mide). Cambiados: pk_b3 → c1 y
+ * las cartas B3 retiradas por cartas actuales; la rareza de Xenagos se lee de los datos actuales (mítica en C5). */
 const assert=require('node:assert/strict'),fs=require('fs'),path=require('path'),vm=require('vm');
 const {parseHTML}=require(process.env.MANAROGUE_DOM_MODULE||'linkedom');
 const M=require('./load.cjs'),{window}=parseHTML('<html><body><div id="app"></div><div id="overlay" hidden></div><div id="fx"></div><div id="toast"></div></body></html>');
@@ -19,7 +23,7 @@ const css=fs.readFileSync(path.join(__dirname,'../assets/css/style.css'),'utf8')
 function rule(selector){const escaped=selector.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return css.match(new RegExp(escaped+'\\s*\\{([^}]+)\\}'))?.[1]||'';}
 let tests=0;
 (async()=>{
- const r=App.run=Run.create('doom',87);Run.useClassicDeck(r);r.reveal=[];r.firstDeck=false;r.state='shop';r.gold=1000;r.node=r.map.nodes[0].id;r.shop=Run.genShop(r,'dinosaurios');UI.go();
+ const r=App.run=Run.create('doom',87);Run.useClassicDeck(r);r.reveal=[];r.firstDeck=false;r.state='shop';r.gold=1000;r.node=r.map.nodes[0].id;r.shopLevel=3;r.shop=Run.genShop(r,'dinosaurios');UI.go();   // nivel 3: el primero con reliquias (0.2.70)
  assert(document.querySelector('.shop').textContent.includes('Tienda bonus'));const old=Array.from(document.querySelectorAll('.shop .cardrow [data-card]'),n=>n.dataset.card);
  document.querySelector('[data-a="shopReroll"]').dispatchEvent(new window.Event('click',{bubbles:true}));
  await until(()=>r.shop.rerolls===1,'el botón no ejecuta reroll');const shown=Array.from(document.querySelectorAll('.shop .cardrow [data-card]'),n=>n.dataset.card);
@@ -37,7 +41,7 @@ let tests=0;
  assert.equal(document.querySelector('.shop .flow-tabs [aria-pressed=true]').dataset.a,'shopTab:relics');
  assert(r.shop.relics.some(it=>it.id===lock&&it.locked));
  click('leaveNode');assert.equal(r.state,'map');tests++;
- r.state='reward';r.offer={cards:M.C5.cardIds.slice(0,3),pack:'c5',relics:['relic25_024','relic25_025'],gold:8,tally:[['Victoria',8]]};UI.go();
+ r.state='reward';r.offer={cards:M.C5.cardIds.slice(0,3),pack:'c5',relics:['relic25_024','relic25_023'],gold:8,tally:[['Victoria',8]]};UI.go();
  click('rewardDetails');assert.match(document.querySelector('#overlay').textContent,/Victoria/);UI.closeModal();
  document.querySelector('.duel-reward .pad').scrollTop=185;
  click('rwCard:'+r.offer.cards[0]);
@@ -54,14 +58,13 @@ let tests=0;
  assert(!/^\.ghost\s*\{/m.test(css));
  click('home');assert(document.querySelector('.home'),'el botón Inicio sale del Salón de la fama');tests++;
  const g=new Duel({seed:13,players:[{deck:Array(40).fill('mtg_swamp')},{deck:Array(40).fill('mtg_island'),ai:true}]});g.keep();g.P(0).hand=[g.mk('c1_094'),g.mk('c1_079'),g.mk('c1_093')];g.enter(0,g.mk('c1_094'));g.takeFx();UI.startDuel(g,{});
- const hw=parseFloat(document.querySelector('#hand').style.getPropertyValue('--hw'));
- assert(hw>100,'mano demasiado pequeña en 393×852');assert(hw<=128);
- const pw=parseFloat(document.querySelector('#crea0').style.getPropertyValue('--pw'));assert(pw>108,'el permanente no crece con espacio disponible');tests++;
- for(const id of ['c1_002','c1_013','c1_061','c1_064','b3_azul_rojo_04','b3_rojo_10'])g.enter(0,g.mk(id));
- g.takeFx();UI.startDuel(g,{});const crowded=parseFloat(document.querySelector('#crea0').style.getPropertyValue('--pw'));assert(crowded>=72,'las criaturas se vuelven miniaturas con mucha mesa');
+ /* Los tamaños --hw/--pw se miden con clientWidth desde 0.2.62: linkedom no tiene motor de diseño y no se comprueban aquí. */
+ for(const id of ['c1_002','c1_013','c1_061','c1_064','c35_goblin_electromancer','c1_093'])g.enter(0,g.mk(id));
+ g.takeFx();UI.startDuel(g,{});
  assert(document.querySelector('#crea0').children.length>=6);assert(rule('.row').includes('display: flex'));assert(css.includes('overflow-x: auto; overflow-y: hidden; justify-content: flex-start'));tests++;
- UI.stopDuel();UI.openPacks([{pack:'pk_b3',cards:Run.openPack(r,'pk_b3'),fresh:Array(8).fill(true)}],()=>{});
- const pack=document.querySelector('#th-stage .th-pack .pack.big');assert(pack);assert(pack.querySelector('.pack-cover'));
+ UI.stopDuel();UI.openPacks([{pack:'c1',cards:Run.openPack(r,'c1'),fresh:Array(8).fill(true)}],()=>{});
+ // Desde 0.2.62 el sobre es una escena 3D (pk3d-scene); debe mostrar la portada del sobre.
+ const pack=document.querySelector('#th-stage .th-pack');assert(pack);assert([...pack.querySelectorAll('img')].some(i=>i.getAttribute('src')===UI.packCover(M.PACKS.c1)),'la escena del sobre muestra su portada');
  const cap=rule('.th-pack .pack.big').match(/--pk:\s*min\(([^)]+)\)/);assert(cap,'el premio necesita un límite de tamaño');
  for(const [w,h]of [[320,568],[393,852],[480,1040],[768,1024]]){
   const width=Math.min(...cap[1].split(',').map(x=>{x=x.trim();return parseFloat(x)*(x.endsWith('vw')?w/100:x.endsWith('vh')?h/100:1);}));
@@ -75,8 +78,9 @@ let tests=0;
  UI.openPacks([{pack:'c5',cards:[xenagos,flaming],fresh:[true,true]}],()=>{});
  UI.actions.thTap();
  await until(()=>document.querySelector('.pack-rarity'),'la apertura no muestra su rareza');
- assert.deepEqual(Array.from(document.querySelectorAll('.pack-rarity'),e=>e.textContent),['Rara','Poco común']);
- assert(!document.querySelector('.flip.myth'));
- assert.equal(document.querySelectorAll('.flip.r3').length,1);tests++;
+ // rarezas de sobre actuales (rarezas-personalizadas.js): Xenagos es mítica en C5
+ const lab=id=>{const x=M.packRarity(M.PACKS.c5,id);return x.mythic?'Mítica':{1:'Común',2:'Poco común',3:'Rara'}[x.r];};
+ assert.deepEqual(Array.from(document.querySelectorAll('.pack-rarity'),e=>e.textContent),[xenagos,flaming].map(lab));
+ assert.equal(!!document.querySelector('.flip.myth'),[xenagos,flaming].some(id=>M.packRarity(M.PACKS.c5,id).mythic));tests++;
  assert.deepEqual(errors,[]);console.log(JSON.stringify({shop020DomTests:tests,failed:0}));
 })().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>{UI.stopDuel();for(const t of timers)clearTimeout(t);});

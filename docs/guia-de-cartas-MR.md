@@ -8,6 +8,20 @@ Esta guía cubre las 1065 plazas de los 21 sobres C, con **1008 IDs** correspond
 
 **Cobertura de fuentes.** Se leyó automáticamente el arte de 1008/1008 IDs de C. Para su texto principal local hay 242 registros con campo `oracle`, 490 con `text`, 274 con `tx` y 2 cartas sin texto local (las fichas desarrolladas identifican las dos criaturas sin habilidades). 49 IDs de C cuentan con ficha desarrollada específicamente. La lectura masiva no sustituye la revisión humana de cada impresión ni verifica cada carta de forma individual en Gatherer. El OCR puede omitir símbolos, cortar reglas o confundir citas de ambientación. El arte exacto, los enlaces y las marcas de revisión quedan junto a cada ficha.
 
+### Revisión individual de cartas en la v0.2.73
+
+Se revisaron **8 cartas**, detectadas al revisar las 22 pruebas antiguas: sus casos fallaban con el ID actual de la carta y el fallo era del juego.
+
+- **Corregidas (5):**
+  - `mox41_c9_stroke_of_midnight` (*Stroke of Midnight*), `mox41_c9_get_lost` (*Get Lost*), `mox41b_erode` (*Erode*) y `mox41b_saw_in_half` (*Saw in Half*).
+    - **Antes:** llamaban a `die()` directamente y destruían permanentes indestructibles (por ejemplo, Darksteel Plate). Saw in Half creaba además sus copias aunque la criatura no muriera.
+    - **Ahora:** pasan por `destroyPermanents`, que respeta indestructible y regeneración (`assets/js/engine-lote-073.js`). Lo que el texto hace siempre (Humano, Mapas, tierra) se mantiene. Saw in Half solo copia si la criatura muere.
+  - `mox41_dwarven_mattock` (*Dwarven Mattock*): daba +2/+2 pero no la protección {1} (ward). El equipo pasa al bloque `b1` con `ward: 1` (`assets/content/revision-cartas-073.js`) y conserva el equipar al entrar a un Enano propio.
+- **Sin cambios de estado (3):** *Generous Gift*, *Rapid Hybridization* y *Feed the Swarm* ya respetaban la indestructibilidad. Siguen «Corregida» por los lotes 048-049, y sus manejadores antiguos se corrigen igual por coherencia.
+- **Comprobación:** `tests/test_revision_cartas_073.cjs`. Las 5 corregidas fallan en la v0.2.72 (`MR_AUDIT_LOADER`) y pasan en la v0.2.73.
+
+**Acumulado global en `docs/revision-cartas-MR.csv` (1.050 IDs):** 357 corregidas, 202 comprobadas y 491 pendientes de revisión individual.
+
 ### Revisión individual de cartas en la v0.2.72
 
 Se revisó **1 carta**, detectada al retirar la prueba antigua `test_decks_022`. Su caso de Dragon Egg fallaba con el ID actual de la carta.

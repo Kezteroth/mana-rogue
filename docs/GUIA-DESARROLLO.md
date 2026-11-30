@@ -1,7 +1,7 @@
 # Mana Rogue — Guía de desarrollo para personas y agentes
 
 **Verificada contra el código el 30-11-2026.**
-- **Base:** `main`, v0.2.72 (`versionCode 73`).
+- **Base:** `main`, v0.2.73 (`versionCode 74`).
 
 Las secciones 1 a 13 describen cómo funciona hoy el proyecto. La sección 14 reúne las decisiones ya tomadas y las mejoras propuestas, que todavía no están hechas.
 
@@ -51,8 +51,8 @@ Las secciones 1 a 13 describen cómo funciona hoy el proyecto. La sección 14 re
    `style.css` → `hud.css` → `pulido-063.css` → `pulido-e1.css` … `pulido-e4.css` → `fx-070.css` → `fx-071.css` → `themes-070.css`.
    > Los temas (`themes-070.css`) van **siempre al final**, para poder pisar marcos y botones. Un CSS nuevo se inserta antes que ellos.
 2. **Núcleo:** `js/ns.js` → `js/cards.js`.
-3. **Contenido:** `content/*.js` (personajes, reliquias, sobres, mazos, fichas `fichas-050.js`, revisiones `revision-cartas-047.js` … `069.js` y `072.js`, rarezas).
-4. **Motor:** `engine.js` → expansiones → `ai.js` → `engine-lote-057.js` … `069.js` → `engine-fx-070.js`.
+3. **Contenido:** `content/*.js` (personajes, reliquias, sobres, mazos, fichas `fichas-050.js`, revisiones `revision-cartas-047.js` … `069.js`, `072.js` y `073.js`, rarezas).
+4. **Motor:** `engine.js` → expansiones → `ai.js` → `engine-lote-057.js` … `069.js` → `engine-lote-073.js` → `engine-fx-070.js`.
 5. **Expedición:** `run.js` → `run-expediciones-20.js` → `run-tienda-070.js`.
 6. **Interfaz y arranque:**
    `ui-core.js` → `ui-perf.js` → `arte.js` → `ui-duel.js` → `ui-hud.js` → `ui-audio.js` → `ui-anim-063.js` → `ui-present.js` → `ui-dev.js` → `ui-stack.js` → `ui-combat-preview.js` → `ui-drag.js` → `ui-fx-bus.js` → `ui-fx-070.js` → `ui-themes-070.js` → `ui-expedition-fx.js` → `ui-deck.js` → `ui-packs.js` → `ui-run.js` → `ui-fx-071.js` → `main.js`.
@@ -94,6 +94,7 @@ Las secciones 1 a 13 describen cómo funciona hoy el proyecto. La sección 14 re
 - **Daño de combate:** se reconoce con `this._b2Combat`, que pone `combatDamage`.
 - **Ataque:** `declareAttackers(pl, uids)` se llama desde `phase === 'main1'`.
 - **Descarte por efecto:** `discard(pl, uid, true)`, con `inner = true`.
+- **«Destruye» siempre con `destroyPermanents(perms, noRegen)`,** nunca con `die()` directamente: `die()` es «morir» y se salta indestructible y regeneración. El lote 073 corrigió cuatro cartas que lo hacían (Stroke of Midnight, Get Lost, Erode y Saw in Half). Sacrificar sí ignora la indestructibilidad: ahí `sacrifice()` o `die()` son correctos.
 - **Lanzar una carta ya fuera de su zona, o una copia:** `launch(pl, cast)` con `zone: null`, y el coste se controla con `P.spellCost`.
 - **IDs:** nunca borres IDs, alias ni campos que lean las partidas guardadas. Que una carta deje de ofrecerse no significa que se pueda borrar su ID.
 - **Serialización:** todo estado nuevo en `g.s` debe sobrevivir a `Duel.restore(JSON.parse(JSON.stringify(g.s)))`. Nada de funciones, nodos DOM ni referencias circulares.
@@ -232,10 +233,11 @@ node tools/validar.cjs --fichas-estrictas      # debe terminar con código 0
 
 **Qué incluye:**
 - la integridad del catálogo, las imágenes y las fichas (con hash SHA-256);
-- los lotes `test_revision_cartas_046` … `069` y `072`;
+- los lotes `test_revision_cartas_046` … `069`, `072` y `073`;
 - `test_reglas_tribales`, `test_fichas_050` y `test_enganches_ui`;
 - `test_tienda_niveles_070`, `test_fx_070_dom` y `test_fx_071_dom`;
-- las sucesoras de las pruebas antiguas retiradas en la 0.2.72: `test_legado_022_cartas`, `test_legado_024_artifices`, `test_legado_024_ui`, `test_legado_mana_ui`, `test_legado_026_dom` y `test_legado_017_dom`.
+- las sucesoras de las pruebas antiguas (`test_legado_*.cjs`, retiradas en la 0.2.72 y la 0.2.73) que tardan menos de 5 s, cada una en su propio proceso;
+- la comprobación de que toda imagen declarada por sobres, reliquias y personajes existe (0.2.73).
 
 **No comprueba** que las tres versiones coincidan. Eso es manual: ver la sección 10.
 
@@ -245,17 +247,22 @@ node tools/validar.cjs --fichas-estrictas      # debe terminar con código 0
 - **`test_enganches_ui` exige exactamente 7 líneas con `UI.hud`** en `ui-duel.js`, además de al menos 5 llamadas `UI.anim063?.` y 25 enganches. Si un cambio legítimo altera ese número, actualiza la prueba a propósito y explícalo en la entrega. No esquives la comprobación.
 - **Pruebas DOM:** usan `linkedom`, que no tiene diseño real. Validan estructura y limpieza, no si algo se ve bien. Lo visual se comprueba con capturas (Playwright o Chrome) o en un dispositivo.
 
-### `npm test` sigue en rojo (heredado)
+### `npm test` está en verde (desde la 0.2.73)
 
-`npm test` encadena las pruebas con `&&` y se para en la primera que falla (`test_expedicion_029`). En la 0.2.72, si se ejecutan una a una las 35 entradas de `npm test` y `npm run test:ui`, **pasan 13 y fallan 22**. Son pruebas de versiones antiguas con conteos y pantallas desfasados (ver `docs/DIAGNOSTICO-TESTS-ANTIGUOS-E5.md`). **No uses `npm test` como puerta:** la puerta es `validar.cjs`.
+`npm test` y `npm run test:ui` terminan con código 0 (unos 4 min 20 s). Encadenan las pruebas con `&&`, así que la primera que falle detiene el resto. Las 28 pruebas antiguas que fallaban se revisaron caso por caso en la 0.2.72 y la 0.2.73 (`CAMBIOS-v0.2.72.md` y `CAMBIOS-v0.2.73.md`).
 
-**Cómo se retira una prueba antigua** (método de la 0.2.72):
+**Reparto:**
+- **`validar.cjs`** sigue siendo la puerta obligatoria.
+- **`npm test`** añade las sucesoras lentas, con estreses de duelos con IA: C1, B3, mecánicas, reliquias y `test_rivales_sin_espejo`.
+
+**Cómo se retira una prueba antigua** (método de la 0.2.72 y la 0.2.73):
 1. Ejecuta cada caso y clasifícalo:
    - **obsoleto:** comprueba datos cambiados a propósito (conteos, listas, cartas retiradas del catálogo, rutas de archivos de entonces);
    - **vigente:** comprueba algo que el juego sigue haciendo.
 2. **Los casos vigentes van a una sucesora** (`test_legado_*.cjs`), adaptando solo IDs o datos y no lo que comprueban. Una carta con otro ID de impresión sigue siendo la misma carta.
 3. **Si un caso vigente falla con el ID actual, es un fallo real:** se corrige en un lote de cartas con su prueba. Así apareció Dragon Egg (lote 072).
-4. Antes de dar un dato por cambiado «a propósito», busca la fuente: `rarezas-personalizadas.js` (simulador de rarezas), las purgas `reestructura-035.js` y `sincro-mazos-poda-041.js`, o los `CAMBIOS-v*.md`.
+4. **Para separar cartas eliminadas de fallos reales,** ejecuta la prueba con un precargador que haga fallar `Duel.prototype.mk` (y la búsqueda por nombre de la prueba) con un error reconocible (`CARTA_RETIRADA <id>`) cuando la carta no exista: `node -r precargador.cjs tests/x.cjs`. Lo que falle por otra causa se investiga uno a uno. Así aparecieron Stroke of Midnight, Dwarven Mattock y la tienda que perdía reliquias bloqueadas.
+5. Antes de dar un dato por cambiado «a propósito», busca la fuente: `rarezas-personalizadas.js` (simulador de rarezas), las purgas `reestructura-035.js` y `sincro-mazos-poda-041.js`, o los `CAMBIOS-v*.md`.
 
 Además hay pruebas que **no ejecuta ningún comando**. Resultado en la 0.2.70 y en la 0.2.71 (idéntico en ambas):
 
@@ -364,7 +371,7 @@ Nada se fusiona a `main` ni se publica sin la aprobación del responsable.
 | # | Decisión |
 |---|---|
 | D1 | La versión se sube en **cada entrega** (sección 10). |
-| D2 | Se retiraron las 6 pruebas obsoletas del diagnóstico, conservando sus casos vigentes en sucesoras (sección 9). **Pendiente:** decidir qué se hace con las 22 antiguas que siguen fallando. |
+| D2 | Se retiraron las 28 pruebas antiguas que fallaban (6 en la 0.2.72 y 22 en la 0.2.73), conservando sus casos vigentes en sucesoras. `npm test` ya está en verde. |
 | D3 | La v0.2.71 está fusionada en `main`. |
 | D4 | `fx-071.css` va antes de `themes-070.css`. Los estilos calculados del banner y del botón de mejora no cambian en ninguno de los 6 temas. |
 
@@ -395,8 +402,10 @@ Nada se fusiona a `main` ni se publica sin la aprobación del responsable.
 9. **CI:** cuando estén hechos D2 y los puntos 1 y 2. Un flujo de GitHub Actions con `npm ci` y `node tools/validar.cjs --fichas-estrictas` en Node 22, con las acciones fijadas a un SHA revisado. Nada de secretos ni firma en CI.
 10. **`assets/art/portraits.rar`:** sacarlo de `assets/` (o borrarlo) tras confirmar que los retratos ya están extraídos. El APK baja 7 MB.
 11. **Reliquias:** 17 imágenes `assets/art/relics/relic25_*.webp` no las usa ninguna reliquia actual y se empaquetan sin necesidad; 16 de las 25 reliquias muestran todavía su emoji.
-12. **Sobres c2, c3 y c4:** su `img`/`coverImage` apunta a `art/packs/cN.png`, que no existe. Viene de `assets/data/official-art-manifest.json`. No falla porque `UI.packCover` fuerza `.webp`, pero cualquier código nuevo que lea `pack.img` directamente fallaría.
-13. **Rendimiento:** `Run.create` tarda unos 0,5 s y `Run.genMap` unos 0,25 s por acto en Node. Conviene medirlo en el móvil.
-14. **Inventario de efectos:** una tabla `docs/fx-cobertura.csv` con evento → quién lo emite → quién lo consume → clave de arte → prueba. Sirve para detectar arte registrado que nunca se usa.
+12. **Hulk:** es jugable pero nunca aparece como rival, porque no tiene mazos de rival (`tiers`). Decidir si debe tenerlos.
+13. **Reliquias `rel_*`:** las 17 nuevas no tienen pruebas.
+14. **Prueba de humo de los sobres C:** lanzar cada carta de cada sobre C y pasar un fin de turno, como hacía la retirada `test_sobres` con B2 y B3.
+15. **Rendimiento:** `Run.create` tarda unos 0,5 s y `Run.genMap` unos 0,25 s por acto en Node. Conviene medirlo en el móvil.
+16. **Inventario de efectos:** una tabla `docs/fx-cobertura.csv` con evento → quién lo emite → quién lo consume → clave de arte → prueba. Sirve para detectar arte registrado que nunca se usa.
 
 Git LFS **no hace falta** por ahora: ningún archivo se acerca al límite de 100 MB de GitHub. Si el repositorio sigue creciendo, mide antes de migrar, y no reescribas el historial sin autorización.
