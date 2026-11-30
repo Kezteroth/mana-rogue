@@ -1,5 +1,7 @@
 # Mana Rogue v0.2.70
 
+> Guía de desarrollo (arquitectura, guardado, pruebas, firma y trabajo con agentes): [`docs/GUIA-DESARROLLO.md`](docs/GUIA-DESARROLLO.md). Las reglas obligatorias están en [`AGENTS.md`](AGENTS.md).
+
 Proyecto Android de Mana Rogue con el motor, la interfaz y los recursos para jugar sin conexión. El paquete es `com.david.manarogue`, con código de versión 71 y Android 8 como mínimo.
 
 - `assets/index.html` define el orden de carga. `assets/js/` contiene el motor y la interfaz, `assets/content/` contiene las cartas y `assets/art/` y `assets/audio/` contienen los recursos locales.

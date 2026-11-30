@@ -3,6 +3,7 @@
 Este archivo define las reglas y convenciones fijas de **Mana Rogue** (`com.david.manarogue`). Se aplica en todas las sesiones de Antigravity (Orchestrator, subagentes y CLI `agy`).
 
 ## 1. Arquitectura y carga del motor
+- La guía detallada (guardado y compatibilidad, trampas de las pruebas, firma del APK, trabajo con varios agentes) está en `docs/GUIA-DESARROLLO.md`. Si contradice este archivo, manda este archivo.
 - El orden de carga de scripts vive en `assets/index.html`. **`tests/load.cjs` lee ese mismo orden** (omitiendo `ui-*.js` y `main.js`), por lo que todo módulo nuevo de contenido o motor debe registrarse en `assets/index.html`.
 - Las definiciones de cartas están en `assets/content/` y la lógica del motor en `assets/js/engine*.js`.
 - Para cada lote de auditoría `NNN` (ej. `058`), usa archivos dedicados en lugar de reescribir módulos históricos:
