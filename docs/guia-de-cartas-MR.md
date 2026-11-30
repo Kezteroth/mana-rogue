@@ -8,6 +8,32 @@ Esta guía cubre las 1065 plazas de los 21 sobres C, con **1008 IDs** correspond
 
 **Cobertura de fuentes.** Se leyó automáticamente el arte de 1008/1008 IDs de C. Para su texto principal local hay 242 registros con campo `oracle`, 490 con `text`, 274 con `tx` y 2 cartas sin texto local (las fichas desarrolladas identifican las dos criaturas sin habilidades). 49 IDs de C cuentan con ficha desarrollada específicamente. La lectura masiva no sustituye la revisión humana de cada impresión ni verifica cada carta de forma individual en Gatherer. El OCR puede omitir símbolos, cortar reglas o confundir citas de ambientación. El arte exacto, los enlaces y las marcas de revisión quedan junto a cada ficha.
 
+### Revisión individual de cartas en la v0.2.75
+
+Se revisaron **25 cartas** pendientes: las **10 últimas del sobre C7 (Nick Fury)** —cerrando `C7` con **0 pendientes**— y las **15 primeras del sobre C8 (Ghalta)**, quedando **27 pendientes** en `C8`. Según la comparación empírica frente a la base `v0.2.74` (`origin/main`, `MR_AUDIT_LOADER`), se corrigieron **18** y se comprobaron **7**. Con este lote van **609 de 1.050 IDs** revisados (**394 corregidos** y **215 comprobados**) y quedan **441 por revisar** (`C1`–`C7`: 0 pendientes, `C8`: 27 pendientes). Los 25 escenarios se reproducen en `tests/test_revision_cartas_075.cjs` (`assets/content/revision-cartas-075.js` y `assets/js/engine-lote-075.js`).
+
+Principales correcciones y verificaciones del lote `v0.2.75`:
+
+- **Corregidas (18)**:
+  - `c7_014` (*Cosmic Cube*): Rebatir `{2}` y al atacar mira las 6 superiores ofreciendo elegir un hechizo de VM ≤ mayor fuerza atacante para lanzarlo gratis por la pila; respeta `blanked`.
+  - `c7_020` (*Hercules, Olympian Hero*): el disparo de contadores por daño pasa a la cola y comprueba supervivencia tras SBA (`l75HerculesCounters`), evitando poner contadores tras daño letal.
+  - `c7_023` (*Hyperion, Supreme Hero*): sincroniza `blanked` en `hurt` y `damageToPlayer` para desactivar su escudo cuando pierde habilidades.
+  - `c7_026` (*Jennifer Walters / The Sensational She-Hulk*): extiende el silencio del oponente en tu turno a exilio (`canExternal`) y cementerio (`canCastGrave`) para no-tierras, y sustituye el reflejo de She-Hulk por disparo opcional en cola 1/turno incluso si la criatura dañada muere, respetando Rebatir/Velo y declinaciones.
+  - `c7_032` (*Multiversal Incursion*): usa `createTokens` con `notLegendary` para aplicar multiplicadores de fichas (p. ej. duplicadores) sin activar regla de leyendas ni copiar fichas previas.
+  - `c7_033` (*Nick Fury, Agent of S.H.I.E.L.D.*): permite elegir interactivamente el Héroe, Equipo o Vehículo entre las 7 superiores (`l75_nick_fury_pick`) y decidir si transformar cartas de doble cara (`l75_nick_fury_transform`).
+  - `c7_040` (*Scarlet Witch, Chaotic Avenger*): exilia las 2 superiores boca abajo vinculadas por instancia y ofrece elegir qué Héroe o hechizo no-criatura lanzar gratis por la pila.
+  - `c7_041` (*Shang-Chi, Martial Mentor*): duplica también contadores `+1/+1` con los que entran las criaturas (`opt.counters` en `P.enter`) y respeta `blanked`.
+  - `c7_042` (*Shang-Chi, Master of Kung Fu*): prisa de habilidades aplicada también a habilidades de maná en `manaSources`, y `{T}` produce dos manás del mismo color utilizables exclusivamente en habilidades activadas de fuentes criatura (`creatureAbilityMana`).
+  - `c6_045` (*The Mighty Thor, Jane Foster*): selector legal hasta 1 artefacto o criatura no ficha respetando Velo, Antimaleficio y Rebatir, con reingreso girado bajo su propietario y robo al entrar un Equipo.
+  - `mox41_c8_thrashing_brontodon` (*Thrashing Brontodon*): `{1}`, sacrificar pasa por `destroyPermanents` para respetar *Indestructible*.
+  - `mox41_c8_garruk_s_uprising` (*Garruk's Uprising*) y `mox41_c8_up_the_beanstalk` (*Up the Beanstalk*): migrados a `garrukUprising75` y `beanstalk75` respetando `blanked` y contemplando el valor de `X` en la pila.
+  - `mox41_entish_restoration` (*Entish Restoration*): permite elegir qué tierra sacrificar y buscar interactivamente hasta 2 básicas (o hasta 3 con fuerza ≥ 4) giradas y barajar.
+  - `mox41_c8_poison_dart_frog` (*Poison Dart Frog*): corrige su definición retirando `deathtouch` estático, añadiendo `{2}: toque mortal hasta fin de turno` en `col.abilities` y reparando `manaSources` cuando `colors` venía vacío (`'SMNFV'`).
+  - `mox41_c8_pathfinding_axejaw` (*Pathfinding Axejaw*): implementa *Explorar* completo (tierra a la mano o no-tierra con contador `+1/+1` y elección arriba/cementerio).
+  - `mox41_c8_armored_kincaller` (*Armored Kincaller*): gana 3 vidas si controlas otro Dinosaurio o si revelas una carta de Dinosaurio de tu mano.
+  - `mox41_c8_cavern_stomper` (*Cavern Stomper*): cambia `c35Scry` inexistente por `{ k: 'mech', a: 'scry', n: 2 }` (`b2_scry`) y añade `{3}{G}` impidiendo bloqueadores con fuerza ≤ 2 ese turno.
+- **Comprobadas (7)**: `b1_j25_646` (*Colossal Dreadmaw*), `mox41_c8_colossal_majesty` (*Colossal Majesty*), `mox41_c8_ram_through` (*Ram Through*), `b1_iko_174` (*Titanoth Rex*), `mox41_c8_snakeskin_veil` (*Snakeskin Veil*), `mox41_c8_bite_down` (*Bite Down*) y `b1_lci_183` (*Earthshaker Dreadmaw*).
+
 ### Revisión individual de cartas en la v0.2.74
 
 Se revisaron **25 cartas** pendientes del **sobre C7 (Nick Fury)**, quedando **10 pendientes** en `C7` (`c7_014`, `c7_020`, `c7_023`, `c7_026`, `c7_032`, `c7_033`, `c7_040`, `c7_041`, `c7_042`, `c6_045`). Según la comparación empírica frente a la base `v0.2.73` (`origin/main`, `MR_AUDIT_LOADER`), se corrigieron **19** y se comprobaron **6**. Con este lote van **584 de 1.050 IDs** revisados (**376 corregidos** y **208 comprobados**) y quedan **466 por revisar** (`C1`–`C6`: 0 pendientes, `C7`: 10 pendientes). Los 25 escenarios se reproducen en `tests/test_revision_cartas_074.cjs` (`assets/content/revision-cartas-074.js` y `assets/js/engine-lote-074.js`).

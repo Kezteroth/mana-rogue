@@ -7,6 +7,7 @@ import pathlib
 import shutil
 import subprocess
 import sys
+import tempfile
 import zipfile
 
 
@@ -142,13 +143,29 @@ def trim_transparent_packs(assets_dir: pathlib.Path):
 IGNORED_OS_FILES = {"desktop.ini", "thumbs.db", ".ds_store"}
 
 
+def rmtree_force(dst: pathlib.Path):
+    if not dst.exists():
+        return
+    for p in dst.rglob("*"):
+        try:
+            os.chmod(p, 0o777)
+        except OSError:
+            pass
+    try:
+        os.chmod(dst, 0o777)
+    except OSError:
+        pass
+    shutil.rmtree(dst, ignore_errors=True)
+
+
 def stage_clean_dir(src: pathlib.Path, dst: pathlib.Path):
     """Copia un directorio a build/ excluyendo metadatos del sistema operativo (p. ej. desktop.ini)."""
-    shutil.rmtree(dst, ignore_errors=True)
+    rmtree_force(dst)
     shutil.copytree(
         src,
         dst,
         ignore=shutil.ignore_patterns("desktop.ini", "Desktop.ini", "Thumbs.db", ".DS_Store", "*.bak"),
+        dirs_exist_ok=True,
     )
 
 
@@ -253,8 +270,9 @@ def main():
     run = lambda *a: subprocess.run([str(x) for x in a], cwd=root, check=True)
 
     # Enlazar recursos, manifiesto y assets de forma 100% nativa con aapt2 (-A assets), filtrando metadatos de Drive/SO
-    stage_res = out / "stage_res"
-    stage_assets = out / "stage_assets"
+    stage_root = pathlib.Path(tempfile.mkdtemp(prefix="stage_", dir=out))
+    stage_res = stage_root / "res"
+    stage_assets = stage_root / "assets"
     try:
         stage_clean_dir(root / "android" / "res", stage_res)
         stage_clean_dir(assets_dir, stage_assets)
@@ -265,8 +283,7 @@ def main():
             "-A", stage_assets, "--auto-add-overlay", out / "res.zip",
         )
     finally:
-        shutil.rmtree(stage_res, ignore_errors=True)
-        shutil.rmtree(stage_assets, ignore_errors=True)
+        rmtree_force(stage_root)
 
     classes = out / "classes"
     shutil.rmtree(classes, ignore_errors=True)
