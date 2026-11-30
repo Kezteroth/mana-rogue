@@ -8,6 +8,32 @@ Esta guía cubre las 1065 plazas de los 21 sobres C, con **1008 IDs** correspond
 
 **Cobertura de fuentes.** Se leyó automáticamente el arte de 1008/1008 IDs de C. Para su texto principal local hay 242 registros con campo `oracle`, 490 con `text`, 274 con `tx` y 2 cartas sin texto local (las fichas desarrolladas identifican las dos criaturas sin habilidades). 49 IDs de C cuentan con ficha desarrollada específicamente. La lectura masiva no sustituye la revisión humana de cada impresión ni verifica cada carta de forma individual en Gatherer. El OCR puede omitir símbolos, cortar reglas o confundir citas de ambientación. El arte exacto, los enlaces y las marcas de revisión quedan junto a cada ficha.
 
+### Revisión individual de cartas en la v0.2.76
+
+Se revisaron **25 cartas** pendientes del **sobre C8 (Ghalta)**, quedando solo **2 pendientes** en `C8` (`mox41_c8_lumbering_worldwagon`, `mox41_radagast_of_rhosgobel`). Según la comparación empírica frente a la base `v0.2.75` (`antigravity/lote-075`, `MR_AUDIT_LOADER`), se corrigieron **17** y se comprobaron **8**. Con este lote van **634 de 1.050 IDs** revisados (**411 corregidos** y **223 comprobados**) y quedan **416 por revisar** (`C1`–`C7`: 0 pendientes, `C8`: 2 pendientes). Los 25 escenarios se reproducen en `tests/test_revision_cartas_076.cjs` (`assets/content/revision-cartas-076.js` y `assets/js/engine-lote-076.js`).
+
+Principales correcciones y verificaciones del lote `v0.2.76`:
+
+- **Corregidas (17)**:
+  - `mox41_c8_staggering_size` (*Staggering Size*): cambia `tg` de `own` a `c` para poder hacer objetivo a cualquier criatura conforme al Oracle.
+  - `mox41_glorious_decay` (*Glorious Decay*): el modo 3 declara `target: 'grave_card_any'` y exilia exactamente la carta objetivo elegida antes de robar una carta (`l76GloriousExileDraw`).
+  - `col_msh_185` (*Savage Land Dinosaur*): repara *Ciclo de tierra básica {2}* en modo Rush buscando y barajando sobre `basicSearchZone` (`landLib`).
+  - `mox41_c8_return_of_the_wildspeaker` (*Return of the Wildspeaker*): implementa elección modal oficial (robar cartas igual a la mayor fuerza de tus criaturas no Humano sin tope de 5, o dar `+3/+3` a tus criaturas no Humano).
+  - `mox41_c8_the_great_henge` (*The Great Henge*): marcada `legendary: true`, descuento `{X}` por mayor fuerza, `{T}: Agrega {V}{V}. Ganas 2 vidas.` en pago automático y habilidad activada, y disparador ETB limitado a criaturas no ficha respetando `blanked`.
+  - `mox41_c8_heroic_intervention` (*Heroic Intervention*): protege todos los permanentes que controlas (incluidos artefactos, encantamientos y tierras) y corrige `P.legal` para respetar *Antimaleficio* y *Velo* en objetivos no criatura.
+  - `mox41_rampaging_brontodon` (*Rampaging Brontodon*): envuelve `mox41PumpPerLand` para suprimir el disparo al atacar si perdió habilidades (`blanked`).
+  - `mox41_c8_overwhelming_stampede` (*Overwhelming Stampede*): corrige `c35Stampede` pasando `kw: ['trample']` como arreglo en vez de cadena para otorgar arrollar real además de `+X/+X`.
+  - `mox41_mosswort_bridge` (*Mosswort Bridge*): entra girada (`tapped: true`), ejecuta *Escondite 4* serializable en JSON (`l76_mosswort_pick`) y permite pagar `{G}, {T}` sin auto-girarse para jugar la carta escondida gratis si tus criaturas suman fuerza 10+.
+  - `mox41_c8_carnage_tyrant` (*Carnage Tyrant*): añade `mech.static.uncounterable` para impedir contrarrestarlo en pila y opciones de respuesta rival.
+  - `mox41_c8_surrak_and_goreclaw` (*Surrak and Goreclaw*): marcada `legendary: true`, otorga arrollar a tus otras criaturas respetando `blanked` y pone `+1/+1` y prisa solo cuando entra otra criatura que no sea ficha.
+  - `mox41_c8_delighted_halfling` (*Delighted Halfling*): separa `{T}: {C}` general de maná de cualquier color exclusivo para hechizos legendarios, haciéndolos incontrarrestables al pagar con él (`l76HalflingLeg` / `l76LegPool`).
+  - `mox41_c8_ghalta_stampede_tyrant` (*Ghalta, Stampede Tyrant*): marcada `legendary: true` y permite elegir en JSON (`l76_ghalta_pick`) qué cartas de criatura de la mano entran simultáneamente al campo.
+  - `mox41_c8_pugnacious_hammerskull` (*Pugnacious Hammerskull*): añade contador de aturdimiento (*stun*) al atacar sin otro Dinosaurio y corrige CR 122.1d en `startTurn`/`emit` para remover contadores `stun` de uno en uno.
+  - `mox41_c8_vaultborn_tyrant` (*Vaultborn Tyrant*): migra ETB a `vaultborn76` (fuerza 4+, propia y aliadas, respetando `blanked`) y al morir no ficha crea una ficha copia que también es artefacto (`cpMods.cardTypes: ['artifact']`).
+  - `mox41_c8_agonasaur_rex` (*Agonasaur Rex*): añade `b1.cycling: { g: 2, c: ['V'] }` y disparador serializable sobre hasta una criatura o Vehículo objetivo (`+2/+2` en contadores, arrollar e indestructible hasta fin de turno, respetando *Rebatir* y *Velo*/*Antimaleficio*).
+  - `mox41_c8_regal_imperiosaur` (*Regal Imperiosaur*): migra el bono `+1/+1` a `st.anthem` para respetar pérdida de habilidades (`blanked`).
+- **Comprobadas (8)**: `col_fdn_110` (*Quakestrider Ceratops*), `mox41_terrian_world_tyrant` (*Terrian, World Tyrant*), `col_spm_116` (*Spider-Rex, Daring Dino*), `col_fra_260` (*Ghalta the Unstoppable*), `mox41_gigantosaurus` (*Gigantosaurus*), `mox41_c8_beast_whisperer` (*Beast Whisperer*), `mox41_c8_unnatural_growth` (*Unnatural Growth*) y `mox41_c8_hulking_raptor` (*Hulking Raptor*).
+
 ### Revisión individual de cartas en la v0.2.75
 
 Se revisaron **25 cartas** pendientes: las **10 últimas del sobre C7 (Nick Fury)** —cerrando `C7` con **0 pendientes**— y las **15 primeras del sobre C8 (Ghalta)**, quedando **27 pendientes** en `C8`. Según la comparación empírica frente a la base `v0.2.74` (`origin/main`, `MR_AUDIT_LOADER`), se corrigieron **18** y se comprobaron **7**. Con este lote van **609 de 1.050 IDs** revisados (**394 corregidos** y **215 comprobados**) y quedan **441 por revisar** (`C1`–`C7`: 0 pendientes, `C8`: 27 pendientes). Los 25 escenarios se reproducen en `tests/test_revision_cartas_075.cjs` (`assets/content/revision-cartas-075.js` y `assets/js/engine-lote-075.js`).
