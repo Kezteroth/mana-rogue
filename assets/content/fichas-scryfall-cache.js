@@ -253,6 +253,17 @@
     "sourceUrl": "https://scryfall.com/card/tone/1/cat?utm_source=api",
     "artist": "April Prime",
     "sha256": "c854e69a9b3f1214d3d6a1783911ded621d2a65dd044c3eb7d816374ff5fa58b"
+  },
+  "token_elemental_11_ur": {
+    "faceImage": "art/cards/scryfall-tokens/222b8394-20e7-4808-8eec-cb048f548055.jpg",
+    "printing": {
+      "set": "TSOC",
+      "number": "21"
+    },
+    "scryfallId": "222b8394-20e7-4808-8eec-cb048f548055",
+    "sourceUrl": "https://scryfall.com/card/tsoc/21/elemental?utm_source=api",
+    "artist": "Bram Sels",
+    "sha256": "e3a9921fac4ffb92fa462743d08f64a3b377286022e6a84cad73f306ed494791"
   }
 };
 })(typeof module === 'object' && module.exports ? require('../js/ns.js') : window.MR);

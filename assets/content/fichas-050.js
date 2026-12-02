@@ -26,6 +26,10 @@
     sub: 'Gato', types: ['Gato'], el: 'S', p: 2, t: 2, kw: [], token: true,
     tx: 'Ficha de criatura Gato blanca 2/2.', printing: undefined,
     scryfallId: undefined, sourceUrl: undefined };
+  C.token_elemental_11_ur = { ...C.b2t_elemental, id: 'token_elemental_11_ur', name: 'Elemental',
+    el: 'MF', cardTypes: ['creature'], types: ['Elemental'], sub: 'Elemental', p: 1, t: 1, kw: [], token: true,
+    tx: 'Ficha de criatura Elemental azul y roja 1/1.', printing: undefined,
+    scryfallId: undefined, sourceUrl: undefined };
 
   const setArt = (id, d) => Object.assign(C[id], {
     faceImage: d.faceImage, img: d.faceImage, art: d.faceImage, faceKind: 'official',
@@ -64,7 +68,8 @@
     "token_zombie_rogue_55": {"set":"totj","number":"15","name":"Zombie Rogue","colors":"UB","pt":["2","2"],"text":""},
     "token_zombie_decayed": {"set":"tmid","number":"5","name":"Zombie","colors":"B","pt":["2","2"],"text":"Decayed"},
     "token_cat_soldier_vigilance": {"set":"tbng","number":"2","name":"Cat Soldier","colors":"W","pt":["1","1"],"text":"vigilance"},
-    "token_cat_22_white": {"set":"tone","number":"1","name":"Cat","colors":"W","pt":["2","2"],"text":""}
+    "token_cat_22_white": {"set":"tone","number":"1","name":"Cat","colors":"W","pt":["2","2"],"text":""},
+    "token_elemental_11_ur": {"set":"tsoc","number":"21","name":"Elemental","colors":"RU","pt":["1","1"],"text":""}
   };
 
   for (const [id, spec] of Object.entries(MR.IMPRESIONES_FICHAS)) {

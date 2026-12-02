@@ -8,6 +8,39 @@ Esta guía cubre las 1065 plazas de los 21 sobres C, con **1008 IDs** correspond
 
 **Cobertura de fuentes.** Se leyó automáticamente el arte de 1008/1008 IDs de C. Para su texto principal local hay 242 registros con campo `oracle`, 490 con `text`, 274 con `tx` y 2 cartas sin texto local (las fichas desarrolladas identifican las dos criaturas sin habilidades). 49 IDs de C cuentan con ficha desarrollada específicamente. La lectura masiva no sustituye la revisión humana de cada impresión ni verifica cada carta de forma individual en Gatherer. El OCR puede omitir símbolos, cortar reglas o confundir citas de ambientación. El arte exacto, los enlaces y las marcas de revisión quedan junto a cada ficha.
 
+### Revisión individual de cartas en la v0.2.83
+
+Se revisaron **25 cartas** pendientes: las **25 restantes del sobre C14 (Vivi Ornitier)** —cerrando `C14` con **0 pendientes** (sobres `C1`–`C14` al 100 % completados)—. Según la comparación empírica frente a la base `v0.2.82` (`antigravity/lote-082` `5a3fa33`, `MR_AUDIT_LOADER`), se corrigieron **24** y se comprobó **1**. Con este lote van **809 de 1.050 IDs** revisados (**542 corregidos** y **267 comprobados**, `77,0 %`) y quedan **241 por revisar** (`C1`–`C14`: 0 pendientes, inicio de `C15: Beorn` en el siguiente lote). Se añadió además la ficha oficial `token_elemental_11_ur` (`tsoc/21`, Elemental azul/rojo 1/1) en `assets/content/fichas-050.js`. Los 25 escenarios se reproducen en `tests/test_revision_cartas_083.cjs` (`assets/content/revision-cartas-083.js` y `assets/js/engine-lote-083.js`).
+
+Principales correcciones y verificaciones del lote `v0.2.83`:
+
+- **Corregidas (24)**:
+  - `c35_third_path_icono` (*Third Path Iconoclast*): migrada a `l83ThirdPathIcono` creando la ficha artefacto Soldado `1/1` incolora `b3t_artsoldier` al lanzar no criatura (respetando `blanked`).
+  - `mox41_c14_fiery_inscription` (*Fiery Inscription*): añade ETB *El Anillo te tienta* (sincronizando `ringLevel` para la UI) y limita los 2 daños a instantáneos/conjuros (`l83FieryInscription`).
+  - `c35_stormcatch_mentor` (*Stormcatch Mentor*): elimina `haste` duplicado en `kw` y migra a `l83Prowess` y `l83SpellDiscount` (`{1}`, respetando `blanked`).
+  - `mox41_c14_coruscation_mage` (*Coruscation Mage*): migra el disparo del mago y su ficha de Descendencia a `l83Coruscation` en pila respetando `blanked` y copias sin romper `test_fichas_050.cjs`.
+  - `mox41_c14_harnesser_of_storms` (*Harnesser of Storms*): dispara 1/turno por instancia en no criatura o Nutria (`l83Harnesser`), con elección opcional y exilio jugable este turno.
+  - `mox41_fire_magic` (*Fire Magic*): implementa *Escalonado* (`{0}`/`+{2}`/`+{5}`) elegido al lanzar (`l83FireMagic`), aplicando descuentos y registrando maná real gastado.
+  - `mox41_iguana_parrot` (*Iguana Parrot*): destreza migrada a `l83Prowess` respetando `blanked` y exclusión de copias.
+  - `mox41_prismari_charm` (*Prismari Charm*): modo 0 *Vigila 2* al cementerio y roba 1 (`l83PrismariSurveilDraw`); modo 1 elige 1 o 2 objetivos `any` distintos al lanzar; modo 2 rebota permanente no tierra.
+  - `mox41_muse_seeker` (*Muse Seeker*): *Opus* comprueba maná real gastado (`l83ManaSpent >= 5`) en lugar del valor de maná impreso y respeta `blanked`.
+  - `mox41_mizzix_s_mastery` (*Mizzix's Mastery*): normal exige objetivo en cementerio y *Sobrecarga* `{5}{F}{F}{F}` exilia todos lanzando copias gratis en cola serializable (`l83MizzixQueue`) antes de exiliarse.
+  - `mox41_archmage_emeritus` (*Archmage Emeritus*): *Habilidad de mago* (`l83Magecraft`) roba al lanzar y al copiar instantáneos/conjuros (incl. Galvanic Iteration y Tormenta).
+  - `mox41_rionya_fire_dancer` (*Rionya, Fire Dancer*): al comienzo del combate elige otra criatura objetivo (`l83_rionya_target`), crea `1 + N` copias con prisa (sin tope de 6) y las exilia al final vía `exileFromPlay`.
+  - `c35_veyran` (*Veyran, Voice of Duality*): `l83Magecraft` (`+1/+1` al lanzar o copiar) y `l83Veyran` duplicando disparadores al lanzar o copiar (sin duplicar disparadores de 1/turno).
+  - `c35_desperate_ritual` (*Galvanic Iteration*): reemplaza el texto antiguo por copia del próximo instantáneo/conjuro este turno (`cpCopyNext`) y *Retrospectiva* `{1}{M}{F}`.
+  - `mox41_gale_waterdeep_prodigy` (*Gale, Waterdeep Prodigy*): al lanzar de mano (incluso en turno rival) ofrece lanzar hasta 1 del otro tipo desde el cementerio y lo exilia en lugar de ir al cementerio.
+  - `mox41_c14_ashling_flame_dancer` (*Ashling, Flame Dancer*): marcada `legendary`, conserva maná rojo entre fases y turnos (`cleanup`) y aplica las 3 resoluciones de *Habilidad de mago* en el turno.
+  - `mox41_drake_hatcher` (*Drake Hatcher*): añade contadores de incubación por daño real sincronizados con `avCounters.incubation`, retira 3 como coste de activar y respeta `blanked`.
+  - `mox41_caldera_pyremaw` (*Caldera Pyremaw*): `l83CalderaPyremaw` valida objetivo oponente respetando `playerHexproof`, comete crimen, pone `+1/+1` y daña según fuerza.
+  - `mox41_will_of_the_jeskai` (*Will of the Jeskai*): habilita ambos modos solo con comandante real al lanzar, rueda opcional por jugador y retrospectiva en cementerio actual.
+  - `b3_azul_rojo_12` (*Vivi Ornitier*): activa `{0}` incluso girada y con mareo conservando el maná sobrante al pagar hechizos y sin disparar al copiar (`!b2copy`).
+  - `mox41_electro_assaulting_battery` (*Electro, Assaulting Battery*): conserva maná rojo entre fases/turnos, agrega `{F}` en inst/conj y LTB (`b2Left` + `exilePermanent`) permite pagar `{X}` para dañar al jugador objetivo.
+  - `mox41_prismari_pianist` (*Prismari Pianist*): crea `token_elemental_11_ur` (`tsoc/21`, Elemental `1/1` azul y rojo) o 3 si `MV >= 5` incluyendo `X` en pila.
+  - `mox41_flashback` (*Flashback*): requiere `tg: 'grave_spell'` y otorga retrospectiva por su coste de maná impreso sobre cartas incluso si ya tienen otra retrospectiva.
+  - `mox41_thor_guardian_of_midgard` (*Thor, Guardian of Midgard*): dispara solo en daño no de combate (`_b2Combat`), exilio opcional sin tope de 4 cartas jugables este turno y respeta `blanked`.
+- **Comprobada (1)**: `mox41_goblin_glasswright` (*Goblin Glasswright // Craft with Pride*).
+
 ### Revisión individual de cartas en la v0.2.82
 
 Se revisaron **25 cartas** pendientes: las **14 restantes del sobre C13 (Timothar)** —cerrando `C13` con **0 pendientes** (sobres `C1`–`C13` al 100 % completados)— y las **11 primeras del sobre C14 (Vivi Ornitier)**, quedando **25 pendientes** en `C14`. Según la comparación empírica frente a la base `v0.2.81` (`antigravity/lote-081` `1a01a70`, `MR_AUDIT_LOADER`), se corrigieron **19** y se comprobaron **6**. Con este lote van **784 de 1.050 IDs** revisados (**518 corregidos** y **266 comprobados**) y quedan **266 por revisar** (`C1`–`C13`: 0 pendientes, `C14`: 25 pendientes). Los 25 escenarios se reproducen en `tests/test_revision_cartas_082.cjs` (`assets/content/revision-cartas-082.js` y `assets/js/engine-lote-082.js`).
