@@ -8,6 +8,36 @@ Esta guía cubre las 1065 plazas de los 21 sobres C, con **1008 IDs** correspond
 
 **Cobertura de fuentes.** Se leyó automáticamente el arte de 1008/1008 IDs de C. Para su texto principal local hay 242 registros con campo `oracle`, 490 con `text`, 274 con `tx` y 2 cartas sin texto local (las fichas desarrolladas identifican las dos criaturas sin habilidades). 49 IDs de C cuentan con ficha desarrollada específicamente. La lectura masiva no sustituye la revisión humana de cada impresión ni verifica cada carta de forma individual en Gatherer. El OCR puede omitir símbolos, cortar reglas o confundir citas de ambientación. El arte exacto, los enlaces y las marcas de revisión quedan junto a cada ficha.
 
+### Revisión individual de cartas en la v0.2.81
+
+Se revisaron **25 cartas** pendientes: las **19 restantes del sobre C12 (Thorin)** —cerrando `C12` con **0 pendientes** (sobres `C1`–`C12` al 100 % completados)— y las **6 primeras del sobre C13 (Timothar)**, quedando **14 pendientes** en `C13`. Según la comparación empírica frente a la base `v0.2.80` (`antigravity/lote-080` `0d71965`, `MR_AUDIT_LOADER`), se corrigieron **21** y se comprobaron **4**. Con este lote van **759 de 1.050 IDs** revisados (**499 corregidos** y **260 comprobados**) y quedan **291 por revisar** (`C1`–`C12`: 0 pendientes, `C13`: 14 pendientes). Los 25 escenarios se reproducen en `tests/test_revision_cartas_081.cjs` (`assets/content/revision-cartas-081.js` y `assets/js/engine-lote-081.js`).
+
+Principales correcciones y verificaciones del lote `v0.2.81`:
+
+- **Corregidas (21)**:
+  - `mox41_c12_akroma_s_will` (*Akroma's Will*): migrada a `l81AkromaWill` con elección modal oficial (`volar`/`vigilancia`/`dañar dos veces` o `vínculo vital`/`indestructible`/protección contra cada color bloqueando objetivos, bloqueadores coloreados, daño coloreado y auras coloreadas hasta fin de turno, JSON-safe).
+  - `mox41_c12_magda_brazen_outlaw` (*Magda, Brazen Outlaw*): marcada `legendary: true`; `+1/+0` a otros Enanos (`st.anthem`), dispara al girarse cualquier Enano propio (por combate o activación/convocar), añade `{Sacrificar 5 Tesoros}` con búsqueda opcional de artefacto o Dragón al campo (`l81_magda_tutor`) y respeta `blanked`.
+  - `mox41_nettlecyst` (*Nettlecyst*): *Arma viviente* migrada a `l81LivingWeapon` (`mox41_tok_germ` `0/0`) y bono `l81Nettlecyst` (`+1/+1` por artefacto y/o encantamiento propio) respetando `blanked`.
+  - `mox41_lizard_blades` (*Lizard Blades*): implementa *Reconfigurar {2}* (`l81Reconfigure`): deja de ser criatura al anexarse, otorga únicamente *dañar dos veces* sin `+1/+1` extra y permite desanexar por `{2}` como conjuro.
+  - `mox41_c12_forge_anew` (*Forge Anew*): ETB devuelve un Equipo del cementerio al campo (`l81ForgeAnewEtb`), habilita equipar como instantáneo durante tu turno y reduce a `{0}` el primer equipar del turno (`hasFreeFirstEquip81`).
+  - `mox41_c12_gl_in_dwarf_emissary` (*Glóin, Dwarf Emissary*): marcada `legendary: true` Enano Consejero `3/3`; crea Tesoro 1/turno al lanzar hechizo histórico y `{T}, sacrificar un Tesoro: Incitar criatura objetivo` (`goadedBy`).
+  - `mox41_unfinished_business` (*Unfinished Business*): exige carta de criatura en cementerio para lanzarse, permite elegir criatura + hasta 2 Auras/Equipos para anexar (`l81_unfin_*`) y deja en el cementerio las Auras que no puedan encantarla.
+  - `b1_otj_133` (*Magda, the Hoardmaster*): amplía `P.crime` a cartas en cementerio rival, corrige el sacrificio de 3 Tesoros para usar `this.sacrifice` (no `die`) al crear Escorpión Dragón `4/4` (`bt_dragon`) y bloquea la habilidad al quedar `blanked`.
+  - `mox41_an_unexpected_party` (*An Unexpected Party // At the Door*): al entrar elige tipo de criatura (`l81_unexpected_type`, `+2/+2`, `blanked`-safe) y su Aventura *At the Door* (`{X}{2}{W}`, `l81_at_the_door_x`) crea `X` fichas Enano `2/2` rojas (`mox41_tok_dwarf22`).
+  - `mox41_the_lonely_mountain` (*The Lonely Mountain*): entra girada salvo controlar un Equipo, agrega `{R}` y su habilidad `{4}{R}` (`-1` por Equipo) crea ficha Enano `2/2` roja respetando `blanked`.
+  - `mox41_c12_ori_plate_stacker` (*Ori, Plate Stacker*): coste corregido a `{5}{W}{W}`, marcada `legendary: true` `3/3` y `l81OriEtb` destruye artefactos/encantamientos rivales vía `destroyPermanents` ganando 1 vida únicamente por cada permanente realmente destruido.
+  - `mox41_d_in_s_company` (*Dáin's Company*): `l81DainCompanyEtb` mira las 4 superiores con revelación opcional a la mano y fondo en orden aleatorio; *vínculo vital* condicional con otro Enano respeta `blanked`.
+  - `c35_fili_kili` (*Dáin of the Ancient Halls*): marcada `legendary: true` `4/5` con vigilancia y prisa, y disparo de ataque `l81DainBurn` respetando `blanked`.
+  - `c35_dwalin_axe` (*Dwalin, Weaponmaster*): marcada `legendary: true` `2/1` con *daña primero*; al entrar o atacar pone contador de afilado (`honeCounters`, `+1/+0` a la criatura equipada) sobre cada Equipo propio.
+  - `mox41_c12_balin_loremaster` (*Balin, Loremaster*): marcada `legendary: true` `4/4` con *Storied* real; al entrar Balin u otro Enano ofrece descartar tu mano, robar `X` cartas y hacer `X` daños al rival si tienes historia perdurable.
+  - `mox41_f_li_the_pathfinder` (*Fíli the Pathfinder*): migrada a `l80Storied`/`l81FiliAnthem` con estado persistente de historia perdurable (`+1/+1`, `blanked`-safe) y ficha Enano `2/2` por Enano no ficha.
+  - `mox41_k_li_the_resourceful` (*Kíli the Resourceful*): migrada a `l80Storied`/`l81Kili` con primer equipar `{0}` solo tras historia perdurable y robo 1/turno al entrar otro Enano o Equipo respetando `blanked`.
+  - `mox41_bloodline_necromancer` (*Bloodline Necromancer*): migrada a `l81BloodlineNecro` permitiendo declinar (`No devolver`) incluso con 1 solo candidato en cementerio y respetando `blanked`.
+  - `mox41_c13_markov_baron` (*Markov Baron*): implementa *Convocar* genérico por color (`l81_convoke`), *Demencia {2}{B}* (`madness57: '2N'`), *Vínculo vital* y `+1/+1` a otros Vampiros mediante `st.anthem` (`blanked`-safe).
+  - `mox41_arnyn_deathbloom_botanist` (*Arnyn, Deathbloom Botanist*): migrada a `l81Arnyn` calculando LKI de fuerza/resistencia ≤ 1 al morir, registrando crimen al oponente, drenando 2 vidas y respetando `blanked`.
+  - `c35_jet_medallion` (*Jet Medallion*): migrada a `l81JetMedallion` evaluando hechizos negros (`el`/`cost` con `N`), apilando múltiples copias y respetando `blanked`.
+- **Comprobadas (4)**: `b1_ltc_32` (*Gimli of the Glittering Caves*), `b1_hoc_100` (*Thorin, Company's Leader*), `b1_inr_100` (*Captivating Vampire*) y `b1_lcc_189` (*Cordial Vampire*).
+
 ### Revisión individual de cartas en la v0.2.80
 
 Se revisaron las **25 primeras cartas** pendientes del **sobre C12 (Thorin)**, quedando **19 pendientes** en `C12` (`C1`–`C11`: 0 pendientes). Según la comparación empírica frente a la base `v0.2.79` (`origin/main` `943c147`, `MR_AUDIT_LOADER`), se corrigieron **16** y se comprobaron **9**. Con este lote van **734 de 1.050 IDs** revisados (**478 corregidos** y **256 comprobados**) y quedan **316 por revisar** (`C1`–`C11`: 0 pendientes, `C12`: 19 pendientes). Los 25 escenarios se reproducen en `tests/test_revision_cartas_080.cjs` (`assets/content/revision-cartas-080.js`, `assets/js/engine-lote-080.js` y lista blanca `own_artifact_creature` en `assets/js/cards.js`).
