@@ -1,6 +1,6 @@
 {
   "name": "mana-rogue",
-  "version": "0.2.76",
+  "version": "0.2.77",
   "private": true,
   "description": "Roguelike de cartas offline para Android (WebView). Motor, contenido e interfaz en assets/.",
   "scripts": {

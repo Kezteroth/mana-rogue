@@ -8,6 +8,28 @@ Esta guía cubre las 1065 plazas de los 21 sobres C, con **1008 IDs** correspond
 
 **Cobertura de fuentes.** Se leyó automáticamente el arte de 1008/1008 IDs de C. Para su texto principal local hay 242 registros con campo `oracle`, 490 con `text`, 274 con `tx` y 2 cartas sin texto local (las fichas desarrolladas identifican las dos criaturas sin habilidades). 49 IDs de C cuentan con ficha desarrollada específicamente. La lectura masiva no sustituye la revisión humana de cada impresión ni verifica cada carta de forma individual en Gatherer. El OCR puede omitir símbolos, cortar reglas o confundir citas de ambientación. El arte exacto, los enlaces y las marcas de revisión quedan junto a cada ficha.
 
+### Revisión individual de cartas en la v0.2.77
+
+Se revisaron **25 cartas** pendientes: las **2 últimas del sobre C8 (Ghalta)** —cerrando `C8` con **0 pendientes**— y las **23 primeras del sobre C9 (Arahbo)**, quedando **10 pendientes** en `C9`. Según la comparación empírica frente a la base `v0.2.76` (`origin/main` `50e15f9`, `MR_AUDIT_LOADER`), se corrigieron **15** y se comprobaron **10**. Con este lote van **659 de 1.050 IDs** revisados (**426 corregidos** y **233 comprobados**) y quedan **391 por revisar** (`C1`–`C8`: 0 pendientes, `C9`: 10 pendientes). Los 25 escenarios se reproducen en `tests/test_revision_cartas_077.cjs` (`assets/content/revision-cartas-077.js`, `assets/content/fichas-050.js` y `assets/js/engine-lote-077.js`).
+
+Principales correcciones y verificaciones del lote `v0.2.77`:
+
+- **Corregidas (15)**:
+  - `mox41_c8_lumbering_worldwagon` (*Lumbering Worldwagon*): Vehículo `*/4` con *Tripular 4*, fuerza igual al número de tierras respetando `blanked` y búsqueda opcional en JSON de tierra básica girada al entrar o atacar (`l77_worldwagon_ramp`).
+  - `mox41_radagast_of_rhosgobel` (*Radagast of Rhosgobel*): otorga `- {2}` y *Destello* al primer hechizo de criatura que lances cada turno (incluido combate y turno rival) respetando `blanked`.
+  - `mox41_c9_intangible_virtue` (*Intangible Virtue*) y `mox41_c9_king_of_the_pride` (*King of the Pride*): migrados a `st.anthem` para respetar pérdida de habilidades (`blanked`).
+  - `mox41_ironpaw_aspirant` (*Ironpaw Aspirant*): selector `l77_ctr_any` filtrando *Antimaleficio* rival, *Velo*, *Rebatir* y respaldando `blanked`.
+  - `mox41_c9_hinterland_sanctifier` (*Hinterland Sanctifier*): migrada a `allyEtb` para respetar `blanked`.
+  - `col_j25_32` (*Qala, Ajani's Pridemate*): `q_from_attack` suma todo tipo de contadores (`+1/+1`, `stun`, `shield`, etc.) y respeta `blanked`.
+  - `mox41_spiritcall_enthusiast` (*Spiritcall Enthusiast // Scrollboost*): preparar al entrar ficha respeta `blanked`; *Scrollboost* exige objetivo legal y filtra `hexproof`/`shroud`/`ward`.
+  - `mox41_dusk` (*Dusk // Dawn*): *Dusk* pasa por `destroyPermanents` respetando *Indestructible* y *Regeneración*; *Dawn* (Secuela) recupera criaturas con fuerza ≤ 2 desde el cementerio.
+  - `mox41_hour_of_reckoning` (*Hour of Reckoning*): implementa *Convocar* real girando criaturas en JSON (`l77_convoke`) y destruye criaturas no ficha respetando *Indestructible*.
+  - `mox41_c9_authority_of_the_consuls` (*Authority of the Consuls*) y `mox41_c9_felidar_retreat` (*Felidar Retreat*): migradas a `authority77` y `felidarRetreat77` para respetar `blanked` conservando `c35_mox41_felidar`.
+  - `mox41_c9_brimaz_king_of_oreskos` (*Brimaz, King of Oreskos*): marcado `legendary: true`; incorpora ficha oficial impresa `token_cat_soldier_vigilance` (`tbng/2`, Gato Soldado 1/1 blanco con vigilancia) que entra atacando (enderezada) al atacar o bloqueando al bloquear.
+  - `mox41_c9_jazal_goldmane` (*Jazal Goldmane*): marcado `legendary: true`.
+  - `c35_adeline_cathar` (*Adeline, Resplendent Cathar*): fuerza `*/4` que cae a `0/4` si queda `blanked` y crea ficha Humano `1/1` girada y atacando al único rival 1v1 cada vez que atacas.
+- **Comprobadas (10)**: `b1_plst_fdn_135` (*Ajani's Pridemate*), `col_fdn_146` (*Savannah Lions*), `mox41_inspiring_roar` (*Inspiring Roar*), `b1_fdn_573` (*Felidar Cub*), `mox41_c9_leonin_skyhunter` (*Leonin Skyhunter*), `col_fdn_499` (*Leonin Vanguard*), `mox41_c9_claws_out` (*Claws Out*), `mox41_coeurl` (*Coeurl*), `mox41_ajani_s_response` (*Ajani's Response*) y `mox41_honorbound_page` (*Honorbound Page // Forum's Favor*).
+
 ### Revisión individual de cartas en la v0.2.76
 
 Se revisaron **25 cartas** pendientes del **sobre C8 (Ghalta)**, quedando solo **2 pendientes** en `C8` (`mox41_c8_lumbering_worldwagon`, `mox41_radagast_of_rhosgobel`). Según la comparación empírica frente a la base `v0.2.75` (`antigravity/lote-075`, `MR_AUDIT_LOADER`), se corrigieron **17** y se comprobaron **8**. Con este lote van **634 de 1.050 IDs** revisados (**411 corregidos** y **223 comprobados**) y quedan **416 por revisar** (`C1`–`C7`: 0 pendientes, `C8`: 2 pendientes). Los 25 escenarios se reproducen en `tests/test_revision_cartas_076.cjs` (`assets/content/revision-cartas-076.js` y `assets/js/engine-lote-076.js`).

@@ -231,6 +231,17 @@
     "sourceUrl": "https://scryfall.com/card/tdrc/4/shapeshifter?utm_source=api",
     "artist": "Filip Burburan",
     "sha256": "fa63f67847432e3b15edbab8c0b6f99b8b0e65e44ce3ba1c74e6544feb260601"
+  },
+  "token_cat_soldier_vigilance": {
+    "faceImage": "art/cards/scryfall-tokens/921d6192-6b6d-4aa1-be80-bc0b9f503e33.jpg",
+    "printing": {
+      "set": "TBNG",
+      "number": "2"
+    },
+    "scryfallId": "921d6192-6b6d-4aa1-be80-bc0b9f503e33",
+    "sourceUrl": "https://scryfall.com/card/tbng/2/cat-soldier?utm_source=api",
+    "artist": "Scott Chou",
+    "sha256": "228bf41db508241179fabee06edf4324500d4c7dce737b80b71f4b87d0d2c2f9"
   }
 };
 })(typeof module === 'object' && module.exports ? require('../js/ns.js') : window.MR);
