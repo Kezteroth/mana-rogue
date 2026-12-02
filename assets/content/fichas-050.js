@@ -22,6 +22,10 @@
     sub: 'Gato Soldado', types: ['Gato', 'Soldado'], el: 'S', p: 1, t: 1, kw: ['vigilance'], token: true,
     tx: 'Vigilancia. Ficha de criatura Gato Soldado blanca 1/1.', printing: undefined,
     scryfallId: undefined, sourceUrl: undefined };
+  C.token_cat_22_white = { ...C.ct_cat, id: 'token_cat_22_white', name: 'Gato',
+    sub: 'Gato', types: ['Gato'], el: 'S', p: 2, t: 2, kw: [], token: true,
+    tx: 'Ficha de criatura Gato blanca 2/2.', printing: undefined,
+    scryfallId: undefined, sourceUrl: undefined };
 
   const setArt = (id, d) => Object.assign(C[id], {
     faceImage: d.faceImage, img: d.faceImage, art: d.faceImage, faceKind: 'official',
@@ -59,7 +63,8 @@
     "c21t_shapeshifter": {"set":"tdrc","number":"4","name":"Shapeshifter","colors":"U","pt":["2","2"],"text":"changeling"},
     "token_zombie_rogue_55": {"set":"totj","number":"15","name":"Zombie Rogue","colors":"UB","pt":["2","2"],"text":""},
     "token_zombie_decayed": {"set":"tmid","number":"5","name":"Zombie","colors":"B","pt":["2","2"],"text":"Decayed"},
-    "token_cat_soldier_vigilance": {"set":"tbng","number":"2","name":"Cat Soldier","colors":"W","pt":["1","1"],"text":"vigilance"}
+    "token_cat_soldier_vigilance": {"set":"tbng","number":"2","name":"Cat Soldier","colors":"W","pt":["1","1"],"text":"vigilance"},
+    "token_cat_22_white": {"set":"tone","number":"1","name":"Cat","colors":"W","pt":["2","2"],"text":""}
   };
 
   for (const [id, spec] of Object.entries(MR.IMPRESIONES_FICHAS)) {

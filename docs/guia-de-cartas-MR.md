@@ -8,6 +8,33 @@ Esta guía cubre las 1065 plazas de los 21 sobres C, con **1008 IDs** correspond
 
 **Cobertura de fuentes.** Se leyó automáticamente el arte de 1008/1008 IDs de C. Para su texto principal local hay 242 registros con campo `oracle`, 490 con `text`, 274 con `tx` y 2 cartas sin texto local (las fichas desarrolladas identifican las dos criaturas sin habilidades). 49 IDs de C cuentan con ficha desarrollada específicamente. La lectura masiva no sustituye la revisión humana de cada impresión ni verifica cada carta de forma individual en Gatherer. El OCR puede omitir símbolos, cortar reglas o confundir citas de ambientación. El arte exacto, los enlaces y las marcas de revisión quedan junto a cada ficha.
 
+### Revisión individual de cartas en la v0.2.78
+
+Se revisaron **25 cartas** pendientes: las **10 últimas del sobre C9 (Arahbo)** —cerrando `C9` con **0 pendientes**— y las **15 primeras del sobre C11 (Smaug)**, quedando **25 pendientes** en `C11`. Según la comparación empírica frente a la base `v0.2.77` (`origin/main` `dafb240`, `MR_AUDIT_LOADER`), se corrigieron **19** y se comprobaron **6**. Con este lote van **684 de 1.050 IDs** revisados (**445 corregidos** y **239 comprobados**) y quedan **366 por revisar** (`C1`–`C10`: 0 pendientes, `C11`: 25 pendientes). Los 25 escenarios se reproducen en `tests/test_revision_cartas_078.cjs` (`assets/content/revision-cartas-078.js`, `assets/content/fichas-050.js` y `assets/js/engine-lote-078.js`).
+
+Principales correcciones y verificaciones del lote `v0.2.78`:
+
+- **Corregidas (19)**:
+  - `mox41_c9_kemba_kha_enduring` (*Kemba, Kha Enduring*): marcada `legendary: true`; restringe `+1/+1` exclusivamente a criaturas equipadas propias; al entrar Kemba u otro Gato ofrece anexar un Equipo (`l78_kemba_attach`) y añade `{3}{W}{W}` con ficha oficial Gato `2/2` blanca `token_cat_22_white` (`TONE/1`).
+  - `mox41_c9_ojer_taq_deepest_foundation` (*Ojer Taq, Deepest Foundation // Temple of Civilization*): marcada `legendary: true`; agrega cara trasera `Temple of Civilization` (`__b`, tierra `{T}: {W}`); al morir regresa girada transformada y permite volver al frente pagando `{2}{W}, {T}` como conjuro si atacaste con 3+ criaturas ese turno (restaurando cara frontal al salir por otra zona, CR 712.8a).
+  - `mox41_c9_kutzil_s_flanker` (*Kutzil's Flanker*): corrige el lanzamiento por *Destello* en combate (`moltenExhale78` ya no bloquea instantáneos/destello en `P.launch`); contabiliza salidas no mortales (`bounce`/`exileFromPlay`) de criaturas propias; implementa adivinar 2 interactivo (`b2_scry`) y permite exiliar el cementerio rival o el propio.
+  - `mox41_c9_caretaker_s_talent` (*Caretaker's Talent*): migra Nivel 1 y Nivel 3 a `caretaker78` respetando `blanked`; en Nivel 2 exige una ficha objetivo legal que controlas (sin regalar Gato si no existe objetivo) y permite elegirla.
+  - `col_fdn_23` (*Skyknight Squire*): respeta `blanked` al calcular subtipos ganados (`Caballero` se suprime al perder habilidades).
+  - `c35_basri_champion` (*Basri, Tomorrow's Champion*): implementa *Esforzar* al activar `{W}, {T}` (salta el próximo paso de enderezar) y añade `Ciclo {2}{W}` con disparo de *Antimaleficio* e *Indestructible* hasta el final del turno para tus Gatos.
+  - `mox41_mirrormind_crown` (*Mirrormind Crown*): rastrea globalmente por turno/jugador la primera creación de fichas y ofrece opcionalmente copiar al portador solo la primera vez en el turno (`l78_mirrormind`).
+  - `mox41_sally_pride_lioness_leader` (*Sally Pride, Lioness Leader*): su disparo de ataque usa `l78SallyAtk` para respetar `blanked`.
+  - `mox41_c11_dragonlord_s_servant` y `mox41_c11_dragonspeaker_shaman`: migrados a `dragonDiscount78` respetando `blanked` e incluyendo hechizos Dragón no-criatura.
+  - `mox41_hazoret_s_monument` (*Hazoret's Monument*): reducción `{1}` y disparo de saqueo migran a `hazoretDiscount78`/`hazoretTrigger78` respetando `blanked` y ejecutando `this.discard(..., true)` real (compatible con *Mayhem*) tanto en jugador como en IA.
+  - `b2_rojo_14` (*Swashbuckler Extraordinaire*): al atacar permite sacrificar hasta todos los Tesoros disponibles (`l78_swash_sac`) y elegir hasta esa cantidad de criaturas objetivo distintas (atacantes o no) respetando *Antimaleficio* y *Rebatir* (`l78_swash_target`).
+  - `b2_rojo_02` (*Patron of the Arts*): su disparo al morir (`patron78`) respeta `blanked`.
+  - `b2_rojo_01` (*Reckless Barbarian*): permite sacrificarse por `{R}{R}` aunque esté girada y conserva el `{R}` sobrante en la reserva de maná.
+  - `mox41_breaching_dragonstorm` (*Breaching Dragonstorm*): las tierras exiliadas en el proceso permanecen en el exilio (sin volver al mazo), permite elegir entre lanzar gratis la carta no-tierra (`VM ≤ 8`) o ponerla en la mano (`l78_breaching`) y regresa a la mano en cola al entrar un Dragón propio.
+  - `upd022_tdm_124` (*Stormshriek Feral // Flush Out*): *Flush Out* queda tipificado como conjuro (`sorcery: true` / `Augurio`) y su aliento `+1/+0` (`kind: 'b2'`) respeta `blanked` en `P.abilityOK`.
+  - `mox41_molten_exhale` (*Molten Exhale*): corrige su objetivo (`tg: 'c'`, criatura propia o rival) y añade *Destello* condicional contemplando un Dragón en campo o revelando uno en mano.
+  - `upd022_tdc_214` (*Gadrak, the Crown-Scourge*): la restricción de atacar salvo controlar 4+ artefactos (`gadrak78`) respeta `blanked`.
+  - `mox41_c11_terror_of_the_peaks` (*Terror of the Peaks*): aplica coste adicional de 3 vidas a los hechizos rivales que lo hagan objetivo (`P.legal` + `P.payAdditional`) y en su disparo al entrar otra criatura (`l78_terror_target`) permite elegir cualquier objetivo respetando *Rebatir*.
+- **Comprobadas (6)**: `b1_mh3_38` (*Ocelot Pride*), `col_fdn_2` (*Arahbo, the First Fang*), `upd022_afr_160` (*Red Dragon*), `upd022_afr_139` (*Dragon's Fire*), `b2_rojo_13` (*Ganax, Astral Hunter*) y `upd022_hob_109` (*Smaug, the Great Calamity // Spew Flame*).
+
 ### Revisión individual de cartas en la v0.2.77
 
 Se revisaron **25 cartas** pendientes: las **2 últimas del sobre C8 (Ghalta)** —cerrando `C8` con **0 pendientes**— y las **23 primeras del sobre C9 (Arahbo)**, quedando **10 pendientes** en `C9`. Según la comparación empírica frente a la base `v0.2.76` (`origin/main` `50e15f9`, `MR_AUDIT_LOADER`), se corrigieron **15** y se comprobaron **10**. Con este lote van **659 de 1.050 IDs** revisados (**426 corregidos** y **233 comprobados**) y quedan **391 por revisar** (`C1`–`C8`: 0 pendientes, `C9`: 10 pendientes). Los 25 escenarios se reproducen en `tests/test_revision_cartas_077.cjs` (`assets/content/revision-cartas-077.js`, `assets/content/fichas-050.js` y `assets/js/engine-lote-077.js`).

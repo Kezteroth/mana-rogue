@@ -242,6 +242,17 @@
     "sourceUrl": "https://scryfall.com/card/tbng/2/cat-soldier?utm_source=api",
     "artist": "Scott Chou",
     "sha256": "228bf41db508241179fabee06edf4324500d4c7dce737b80b71f4b87d0d2c2f9"
+  },
+  "token_cat_22_white": {
+    "faceImage": "art/cards/scryfall-tokens/11011596-4aa1-48a7-90d8-36cb7b27c711.jpg",
+    "printing": {
+      "set": "TONE",
+      "number": "1"
+    },
+    "scryfallId": "11011596-4aa1-48a7-90d8-36cb7b27c711",
+    "sourceUrl": "https://scryfall.com/card/tone/1/cat?utm_source=api",
+    "artist": "April Prime",
+    "sha256": "c854e69a9b3f1214d3d6a1783911ded621d2a65dd044c3eb7d816374ff5fa58b"
   }
 };
 })(typeof module === 'object' && module.exports ? require('../js/ns.js') : window.MR);
