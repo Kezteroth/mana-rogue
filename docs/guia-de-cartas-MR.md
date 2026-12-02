@@ -8,6 +8,34 @@ Esta guía cubre las 1065 plazas de los 21 sobres C, con **1008 IDs** correspond
 
 **Cobertura de fuentes.** Se leyó automáticamente el arte de 1008/1008 IDs de C. Para su texto principal local hay 242 registros con campo `oracle`, 490 con `text`, 274 con `tx` y 2 cartas sin texto local (las fichas desarrolladas identifican las dos criaturas sin habilidades). 49 IDs de C cuentan con ficha desarrollada específicamente. La lectura masiva no sustituye la revisión humana de cada impresión ni verifica cada carta de forma individual en Gatherer. El OCR puede omitir símbolos, cortar reglas o confundir citas de ambientación. El arte exacto, los enlaces y las marcas de revisión quedan junto a cada ficha.
 
+### Revisión individual de cartas en la v0.2.82
+
+Se revisaron **25 cartas** pendientes: las **14 restantes del sobre C13 (Timothar)** —cerrando `C13` con **0 pendientes** (sobres `C1`–`C13` al 100 % completados)— y las **11 primeras del sobre C14 (Vivi Ornitier)**, quedando **25 pendientes** en `C14`. Según la comparación empírica frente a la base `v0.2.81` (`antigravity/lote-081` `1a01a70`, `MR_AUDIT_LOADER`), se corrigieron **19** y se comprobaron **6**. Con este lote van **784 de 1.050 IDs** revisados (**518 corregidos** y **266 comprobados**) y quedan **266 por revisar** (`C1`–`C13`: 0 pendientes, `C14`: 25 pendientes). Los 25 escenarios se reproducen en `tests/test_revision_cartas_082.cjs` (`assets/content/revision-cartas-082.js` y `assets/js/engine-lote-082.js`).
+
+Principales correcciones y verificaciones del lote `v0.2.82`:
+
+- **Corregidas (19)**:
+  - `mox41_c13_nullpriest_of_oblivion` (*Nullpriest of Oblivion*): incorpora *Estímulo {3}{B}* (`kicker`) y reanimación al entrar estimulado (`l82NullpriestEtb`, JSON-safe y `blanked`-safe).
+  - `mox41_haunting_voyage` (*Haunting Voyage*): incorpora *Profetizar {5}{B}{B}* (`foretell52`), elección de tipo de criatura y regreso de hasta 2 criaturas del cementerio o todas si fue profetizada.
+  - `mox41_c13_olivia_s_wrath` (*Olivia's Wrath*): migrada a `l82OliviasWrath` aplicando `-X/-X` a todas las criaturas que no sean Vampiro (incluidas propias), donde `X` es el número de Vampiros propios.
+  - `mox41_queen_s_bay_paladin` (*Queen's Bay Paladin*): migrada a `l82QueensBay` ofreciendo opcionalidad (`No devolver`) incluso con 1 solo candidato, contador de finalidad (`c35Finality`) y pérdida de vidas.
+  - `mox41_dusk_legion_sergeant` (*Dusk Legion Sergeant*): su sacrificio ahora pasa por `this.sacrifice`, otorga *persistir* real hasta fin de turno a Vampiros no ficha y bloquea la habilidad al estar `blanked`.
+  - `mox41_vadmir_new_blood` (*Vadmir, New Blood*): migrada a `l82Vadmir` poniendo 1 contador `+1/+1` 1/turno al cometer crimen (incl. cementerio rival), otorgando *amenaza*/*vínculo vital* con 4+ contadores y respetando `blanked`.
+  - `mox41_c13_bloodthirsty_conqueror` (*Bloodthirsty Conqueror*): migrada a `l82Conqueror` escuchando pérdida de vidas rival por combate, daño directo o `lose`/`drain` y respetando `blanked`.
+  - `mox41_stensian_sanguinist` (*Stensian Sanguinist // Exsanguinate*): permite elegir criatura objetivo al atacar (*toque mortal*, crimen/*rebatir*), se prepara solo cuando esa criatura daña en combate al jugador y `Exsanguinate` permite elegir `X` pagando `{X}{B}{B}` (`l82_exsanguinate_x`).
+  - `mox41_scheming_silvertongue` (*Scheming Silvertongue // Sign in Blood*): prepara en `main2` tras ganar 2+ vidas (`blanked`-safe) y `Sign in Blood` permite elegir jugador objetivo (`l82_target_player`).
+  - `mox41_bloodline_recollector` (*Bloodline Recollector // Ancestral Craving*): prepara en cada paso final si murieron 3+ criaturas (`blanked`-safe) y `Ancestral Craving` permite elegir jugador objetivo.
+  - `mox41_c13_salt_vampire` (*Salt Vampire*): corrige coste a `{1}{B}`, subtipo a `Vampiro Cambiaformas` y reemplaza su ETB por inspección de mano rival con exilio opcional de carta no-tierra y robo de reemplazo (`l82SaltVampireEtb`).
+  - `mox41_c14_grapeshot` (*Grapeshot*): corrige objetivo a cualquier objetivo (`tg: 'any'`), 1 daño y *Tormenta* interactiva (`l82GrapeshotCopies`, JSON-safe).
+  - `mox41_c14_young_pyromancer` (*Young Pyromancer*): migrada a `l82YoungPyro` creando ficha Elemental `1/1` roja (`b2t_elemental`) al lanzar instantáneo o conjuro, respetando `blanked`.
+  - `mox41_desperate_ritual` (*Desperate Ritual*): añade *Empalmar en Arcano {1}{R}* (`l82SpliceArcane`) revelando desde mano sin gastar la carta.
+  - `mox41_c14_mana_geyser` (*Mana Geyser*): migrada a `l82ManaGeyser` agregando `{R}` según el número exacto de tierras giradas del oponente.
+  - `mox41_haze_of_rage` (*Haze of Rage*): añade *Recuperar {2}* (`l82Buyback`, regresa a mano al resolver salvo contrarrestada) y *Tormenta* acumulativa.
+  - `c35_goblin_electromancer` (*Goblin Electromancer*): migrada a `l82Electromancer` reduciendo instantáneos y conjuros en `{1}` y respetando `blanked`.
+  - `c35_expressive_iter` (*Expressive Iteration*): mira las 3 superiores, pone 1 en mano, 1 en el exilio jugable este turno y 1 al fondo (`l82ExpressiveIteration`).
+  - `c35_balmor` (*Balmor, Battlemage Captain*): marcada `legendary: true` y migrada a `l82Balmor` (`+1/+0` y *arrollar* al lanzar instantáneo o conjuro, `blanked`-safe).
+- **Comprobadas (6)**: `b1_j25_417` (*Crossway Troublemakers*), `b1_lcc_210` (*Timothar, Baron of Bats*), `mox41_emeritus_of_woe` (*Emeritus of Woe // Demonic Tutor*), `b3_rojo_04` (*Guttersnipe*), `mox41_c14_pyretic_ritual` (*Pyretic Ritual*) y `mox41_c14_seething_song` (*Seething Song*).
+
 ### Revisión individual de cartas en la v0.2.81
 
 Se revisaron **25 cartas** pendientes: las **19 restantes del sobre C12 (Thorin)** —cerrando `C12` con **0 pendientes** (sobres `C1`–`C12` al 100 % completados)— y las **6 primeras del sobre C13 (Timothar)**, quedando **14 pendientes** en `C13`. Según la comparación empírica frente a la base `v0.2.80` (`antigravity/lote-080` `0d71965`, `MR_AUDIT_LOADER`), se corrigieron **21** y se comprobaron **4**. Con este lote van **759 de 1.050 IDs** revisados (**499 corregidos** y **260 comprobados**) y quedan **291 por revisar** (`C1`–`C12`: 0 pendientes, `C13`: 14 pendientes). Los 25 escenarios se reproducen en `tests/test_revision_cartas_081.cjs` (`assets/content/revision-cartas-081.js` y `assets/js/engine-lote-081.js`).
