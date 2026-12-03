@@ -8,6 +8,27 @@ Esta guía cubre las 1065 plazas de los 21 sobres C, con **1008 IDs** correspond
 
 **Cobertura de fuentes.** Se leyó automáticamente el arte de 1008/1008 IDs de C. Para su texto principal local hay 242 registros con campo `oracle`, 490 con `text`, 274 con `tx` y 2 cartas sin texto local (las fichas desarrolladas identifican las dos criaturas sin habilidades). 49 IDs de C cuentan con ficha desarrollada específicamente. La lectura masiva no sustituye la revisión humana de cada impresión ni verifica cada carta de forma individual en Gatherer. El OCR puede omitir símbolos, cortar reglas o confundir citas de ambientación. El arte exacto, los enlaces y las marcas de revisión quedan junto a cada ficha.
 
+### Revisión individual de cartas en la v0.2.88
+
+Se revisaron las **41 últimas cartas pendientes** del proyecto (todas pertenecientes al sobre **C20 · Loki**), cerrando `C20` con **0 pendientes** y completando el **100,0 % del organigrama de sobres C (`C1`–`C22`)**. Según la comparación empírica frente a la base `v0.2.87` (`antigravity/lote-087` `04fda00`, `MR_AUDIT_LOADER`), se corrigieron **11** y se comprobaron **30**. Con este lote final quedan auditados **1.050 de 1.050 IDs** (**679 corregidos** y **371 comprobados**, `100,0 %`) y **0 cartas pendientes**. No hizo falta añadir ni descargar nuevas fichas (`c1t_villain`, `c1t_illusion`, `c1t_robot03`, `c1t_ape` y `ct_treasure` ya existen con arte oficial; `28/28` fichas verificadas). Los 41 escenarios se reproducen en `tests/test_revision_cartas_088.cjs` (`assets/content/revision-cartas-088.js` y `assets/js/engine-lote-088.js`).
+
+Principales correcciones y verificaciones del lote final `v0.2.88`:
+
+- **Corregidas (11)**:
+  - **Cierre C20 · Loki (`0` pendientes)**:
+    - `c1_018` (*Crossbones, Malicious Mercenary*): refuerza la restricción real «solo una vez por turno» con `oncePerTurn: true` e impide que entren múltiples Villanos en el mismo turno acumulando contadores.
+    - `c1_098` (*Villainous Hideout*): restringe la habilidad de confabular exclusivamente a criaturas Villano propias (`l88TargetVillainOwn`).
+    - `c1_048` (*Kingpin's Enforcers*): `{2}{N}`, sacrificar artefacto o criatura permite sacrificarse también a sí mismo (`l88KingpinEnforcers`) y elegir entre múltiples permanentes.
+    - `mox41b_c20_goblin_bombardment` (*Goblin Bombardment*): adopta `l87GoblinBombardment` con corrección `'P0'`/`'P1'` y elección interactiva de sacrificio.
+    - `mox41b_kindred_dominance` (*Kindred Dominance*): usa `creatureTypes` dinámicos (Changeling), elección interactiva por tipo y `destroyPermanents` para respetar *indestructible*.
+    - `c1_066` (*Mysterio, Master of Illusion*): exilia las fichas Ilusión vinculadas también al devolver o exiliar a Mysterio (no solo al morir).
+    - `c1_047` (*Kingpin, Wilson Fisk*): snapshot previo en `P.sacrifice` para crear dos Tesoros incluso al sacrificarse a sí mismo (`1/turno`).
+    - `c1_086` (*Taskmaster, Mercenary Mimic*): *Photographic Reflexes* ofrece copiar hasta una criatura del campo o cualquier carta de criatura de un cementerio conservando su nombre, legendaria y tipos propios.
+    - `c1_055` (*Loki's Scepter*): permite también enderezar, dar prisa y añadir el tipo Villano hasta el final del turno a una criatura propia.
+    - `c1_038` (*Helmut Zemo, Mastermind*): filtra hechizos lanzables pagables y con objetivos legales, exilia al resolver y solo añade el contador `+1/+1` tras completar el lanzamiento.
+    - `c1_092` (*Tri-Sentinel, Act of Vengeance*): *Desenterrar* (`avExileOnLeave`) exilia por reemplazo aunque intente regresar a la mano (`P.bounce`, CR 702.84a).
+- **Comprobadas (30)**: `c1_083`, `c1_013`, `c1_068`, `c1_058`, `c1_087`, `c1_041`, `c1_052`, `c1_032`, `c1_062` (con refuerzo para destruir fichas y hacer 2 al controlador), `c1_016`, `c1_003`, `c1_040`, `c1_002`, `c1_069`, `c1_096`, `c1_009`, `c1_023`, `c1_027`, `c1_044`, `c1_054`, `c1_028`, `c1_004`, `c1_017`, `c1_011`, `c1_067`, `c1_063`, `c1_001`, `c1_088`, `c1_046` (con elección del defensor cuando controla varios artefactos) y `c1_075`.
+
 ### Revisión individual de cartas en la v0.2.87
 
 Se revisaron **50 cartas** pendientes: las **12 restantes del sobre C18 (Bard, King of Dale)** —cerrando `C18` con **0 pendientes**—, las **33 cartas del sobre C19 (Krenko)** —cerrando `C19` con **0 pendientes** (sobres `C1`–`C19` al 100 % completados)— y las **5 primeras cartas del sobre C20 (Loki)** (dejando `C20` con **41** cartas por revisar globalmente). Según la comparación empírica frente a la base `v0.2.86` (`antigravity/lote-086` `f14acda`, `MR_AUDIT_LOADER`), se corrigieron **31** y se comprobaron **19**. Con este lote van **1.009 de 1.050 IDs** revisados (**668 corregidos** y **341 comprobados**, `96,1 %`) y quedan **41 por revisar**. Se añadieron y descargaron las fichas oficiales de Scryfall `token_warrior_red` (`ttdm/13`, Guerrero rojo `1/1`) para *Voice of Victory* y `token_dragon_spirit_55_r` (`tneo/7`, Espíritu dragón rojo `5/5` con vuelo) para *Goro-Goro, Disciple of Ryusei* (`28/28` fichas locales verificadas). Los 50 escenarios se reproducen en `tests/test_revision_cartas_087.cjs` (`assets/content/revision-cartas-087.js` y `assets/js/engine-lote-087.js`).
