@@ -46,6 +46,19 @@
     el: 'F', cardTypes: ['creature'], types: ['Dragón', 'Espíritu'], sub: 'Dragón Espíritu', p: 5, t: 5, kw: ['flying'], token: true,
     tx: 'Vuela. Ficha de criatura Espíritu dragón roja 5/5.', printing: undefined,
     scryfallId: undefined, sourceUrl: undefined };
+  C.token_blue_horror = { ...C.b2t_elemental, id: 'token_blue_horror', name: 'Blue Horror',
+    el: 'MF', cardTypes: ['creature'], types: ['Demonio', 'Horror'], sub: 'Demonio Horror', p: 2, t: 2, kw: [], token: true,
+    mech: { l89BlueHorror: true },
+    tx: 'Siempre que lances un hechizo de instantáneo o conjuro, esta ficha hace 1 punto de daño a cualquier objetivo.',
+    printing: undefined, scryfallId: undefined, sourceUrl: undefined };
+  C.token_elemental_xx_ur_fly_haste = { ...C.b2t_elemental, id: 'token_elemental_xx_ur_fly_haste', name: 'Elemental',
+    el: 'MF', cardTypes: ['creature'], types: ['Elemental'], sub: 'Elemental', p: 0, t: 0, kw: ['flying', 'haste'], token: true,
+    tx: 'Vuela, prisa. Ficha de criatura Elemental azul y roja X/X.',
+    printing: undefined, scryfallId: undefined, sourceUrl: undefined };
+  C.token_elemental_33_ur_fly = { ...C.b2t_elemental, id: 'token_elemental_33_ur_fly', name: 'Elemental',
+    el: 'MF', cardTypes: ['creature'], types: ['Elemental'], sub: 'Elemental', p: 3, t: 3, kw: ['flying'], token: true,
+    tx: 'Vuela. Ficha de criatura Elemental azul y roja 3/3.',
+    printing: undefined, scryfallId: undefined, sourceUrl: undefined };
 
   const setArt = (id, d) => Object.assign(C[id], {
     faceImage: d.faceImage, img: d.faceImage, art: d.faceImage, faceKind: 'official',
@@ -89,7 +102,10 @@
     "token_elemental_55_rg": {"set":"tecc","number":"9","name":"Elemental","colors":"RG","pt":["5","5"],"text":""},
     "token_elf_11_g": {"set":"thob","number":"8","name":"Elf","colors":"G","pt":["1","1"],"text":""},
     "token_warrior_red": {"set":"ttdm","number":"13","name":"Warrior","colors":"R","pt":["1","1"],"text":""},
-    "token_dragon_spirit_55_r": {"set":"tneo","number":"7","name":"Dragon Spirit","colors":"R","pt":["5","5"],"text":"flying"}
+    "token_dragon_spirit_55_r": {"set":"tneo","number":"7","name":"Dragon Spirit","colors":"R","pt":["5","5"],"text":"flying"},
+    "token_blue_horror": {"set":"t40k","number":"20","name":"Blue Horror","colors":"RU","pt":["2","2"],"text":"Whenever you cast an instant or sorcery spell, this creature deals 1 damage to any target."},
+    "token_elemental_xx_ur_fly_haste": {"set":"tsoc","number":"19","name":"Elemental","colors":"RU","pt":["*","*"],"text":"Flying, haste"},
+    "token_elemental_33_ur_fly": {"set":"tsos","number":"3","name":"Elemental","colors":"RU","pt":["3","3"],"text":"Flying"}
   };
 
   for (const [id, spec] of Object.entries(MR.IMPRESIONES_FICHAS)) {

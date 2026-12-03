@@ -308,6 +308,39 @@
     "sourceUrl": "https://scryfall.com/card/tneo/7/dragon-spirit?utm_source=api",
     "artist": "Andrey Kuzinskiy",
     "sha256": "b92a1edef49689dbadfac686ee0beef895b093e3c5f64bc545f753333d622a55"
+  },
+  "token_blue_horror": {
+    "faceImage": "art/cards/scryfall-tokens/4a3d2013-e10c-49aa-adf6-4a3a141e48ce.jpg",
+    "printing": {
+      "set": "T40K",
+      "number": "20"
+    },
+    "scryfallId": "4a3d2013-e10c-49aa-adf6-4a3a141e48ce",
+    "sourceUrl": "https://scryfall.com/card/t40k/20/blue-horror?utm_source=api",
+    "artist": "Andrey Nyarl",
+    "sha256": "ae8f1145bf1bdf401d8c37b9f988d371ad1ecf8161fe14dfa60f94315ab63a6d"
+  },
+  "token_elemental_xx_ur_fly_haste": {
+    "faceImage": "art/cards/scryfall-tokens/fe42cba4-e00f-4e34-8e26-99721727dced.jpg",
+    "printing": {
+      "set": "TSOC",
+      "number": "19"
+    },
+    "scryfallId": "fe42cba4-e00f-4e34-8e26-99721727dced",
+    "sourceUrl": "https://scryfall.com/card/tsoc/19/elemental?utm_source=api",
+    "artist": "Andrew Mar",
+    "sha256": "4f06565efd0ab722aac2e3e4067844071c91da32dfc90589e79b5ae57991a396"
+  },
+  "token_elemental_33_ur_fly": {
+    "faceImage": "art/cards/scryfall-tokens/b5b2df9c-228f-4441-a962-46b335bb356e.jpg",
+    "printing": {
+      "set": "TSOS",
+      "number": "3"
+    },
+    "scryfallId": "b5b2df9c-228f-4441-a962-46b335bb356e",
+    "sourceUrl": "https://scryfall.com/card/tsos/3/elemental?utm_source=api",
+    "artist": "Filipe Pagliuso",
+    "sha256": "4a45444e39f52080ae54835d556920bb16c15266e59ad4c48fc5c36cef51dfbe"
   }
 };
 })(typeof module === 'object' && module.exports ? require('../js/ns.js') : window.MR);
