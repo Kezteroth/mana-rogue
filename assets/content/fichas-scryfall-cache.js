@@ -275,6 +275,17 @@
     "sourceUrl": "https://scryfall.com/card/tecc/9/elemental?utm_source=api",
     "artist": "Brad Rigney",
     "sha256": "8319ee25fd3e1f6d2101a146db3a2b944bb7bad9910692d8e5a867dcef9d7845"
+  },
+  "token_elf_11_g": {
+    "faceImage": "art/cards/scryfall-tokens/761c7c31-c6c5-44e2-a845-f590542b6eda.jpg",
+    "printing": {
+      "set": "THOB",
+      "number": "8"
+    },
+    "scryfallId": "761c7c31-c6c5-44e2-a845-f590542b6eda",
+    "sourceUrl": "https://scryfall.com/card/thob/8/elf?utm_source=api",
+    "artist": "Hristo D. Chukov",
+    "sha256": "e581fd822dda752059d638b4bab5dd76aefa4f698d3f2566e75799cde1f69886"
   }
 };
 })(typeof module === 'object' && module.exports ? require('../js/ns.js') : window.MR);
