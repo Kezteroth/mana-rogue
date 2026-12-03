@@ -286,6 +286,28 @@
     "sourceUrl": "https://scryfall.com/card/thob/8/elf?utm_source=api",
     "artist": "Hristo D. Chukov",
     "sha256": "e581fd822dda752059d638b4bab5dd76aefa4f698d3f2566e75799cde1f69886"
+  },
+  "token_warrior_red": {
+    "faceImage": "art/cards/scryfall-tokens/7edc0515-a130-45a7-aa09-0e23bba41587.jpg",
+    "printing": {
+      "set": "TTDM",
+      "number": "13"
+    },
+    "scryfallId": "7edc0515-a130-45a7-aa09-0e23bba41587",
+    "sourceUrl": "https://scryfall.com/card/ttdm/13/warrior?utm_source=api",
+    "artist": "Forrest Imel",
+    "sha256": "41b63167334571737b202483c98aad2f5f9ca41eb9fdafdec9f7827e03aea686"
+  },
+  "token_dragon_spirit_55_r": {
+    "faceImage": "art/cards/scryfall-tokens/a4c06e08-2026-471d-a6d0-bbb0f040420a.jpg",
+    "printing": {
+      "set": "TNEO",
+      "number": "7"
+    },
+    "scryfallId": "a4c06e08-2026-471d-a6d0-bbb0f040420a",
+    "sourceUrl": "https://scryfall.com/card/tneo/7/dragon-spirit?utm_source=api",
+    "artist": "Andrey Kuzinskiy",
+    "sha256": "b92a1edef49689dbadfac686ee0beef895b093e3c5f64bc545f753333d622a55"
   }
 };
 })(typeof module === 'object' && module.exports ? require('../js/ns.js') : window.MR);

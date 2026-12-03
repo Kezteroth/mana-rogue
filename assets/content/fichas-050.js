@@ -38,6 +38,14 @@
     el: 'V', cardTypes: ['creature'], types: ['Elfo'], sub: 'Elfo', p: 1, t: 1, kw: [], token: true,
     tx: 'Ficha de criatura Elfo verde 1/1.', printing: undefined,
     scryfallId: undefined, sourceUrl: undefined };
+  C.token_warrior_red = { ...C.token_warrior_white, id: 'token_warrior_red', name: 'Guerrero',
+    el: 'F', cardTypes: ['creature'], types: ['Guerrero'], sub: 'Guerrero', p: 1, t: 1, kw: [], token: true,
+    tx: 'Ficha de criatura Guerrero roja 1/1.', printing: undefined,
+    scryfallId: undefined, sourceUrl: undefined };
+  C.token_dragon_spirit_55_r = { ...C.b2t_dragon, id: 'token_dragon_spirit_55_r', name: 'Espíritu dragón',
+    el: 'F', cardTypes: ['creature'], types: ['Dragón', 'Espíritu'], sub: 'Dragón Espíritu', p: 5, t: 5, kw: ['flying'], token: true,
+    tx: 'Vuela. Ficha de criatura Espíritu dragón roja 5/5.', printing: undefined,
+    scryfallId: undefined, sourceUrl: undefined };
 
   const setArt = (id, d) => Object.assign(C[id], {
     faceImage: d.faceImage, img: d.faceImage, art: d.faceImage, faceKind: 'official',
@@ -79,7 +87,9 @@
     "token_cat_22_white": {"set":"tone","number":"1","name":"Cat","colors":"W","pt":["2","2"],"text":""},
     "token_elemental_11_ur": {"set":"tsoc","number":"21","name":"Elemental","colors":"RU","pt":["1","1"],"text":""},
     "token_elemental_55_rg": {"set":"tecc","number":"9","name":"Elemental","colors":"RG","pt":["5","5"],"text":""},
-    "token_elf_11_g": {"set":"thob","number":"8","name":"Elf","colors":"G","pt":["1","1"],"text":""}
+    "token_elf_11_g": {"set":"thob","number":"8","name":"Elf","colors":"G","pt":["1","1"],"text":""},
+    "token_warrior_red": {"set":"ttdm","number":"13","name":"Warrior","colors":"R","pt":["1","1"],"text":""},
+    "token_dragon_spirit_55_r": {"set":"tneo","number":"7","name":"Dragon Spirit","colors":"R","pt":["5","5"],"text":"flying"}
   };
 
   for (const [id, spec] of Object.entries(MR.IMPRESIONES_FICHAS)) {
