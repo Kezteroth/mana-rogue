@@ -264,6 +264,17 @@
     "sourceUrl": "https://scryfall.com/card/tsoc/21/elemental?utm_source=api",
     "artist": "Bram Sels",
     "sha256": "e3a9921fac4ffb92fa462743d08f64a3b377286022e6a84cad73f306ed494791"
+  },
+  "token_elemental_55_rg": {
+    "faceImage": "art/cards/scryfall-tokens/1ab6cab4-a3a5-4b48-832a-1d486e8094a5.jpg",
+    "printing": {
+      "set": "TECC",
+      "number": "9"
+    },
+    "scryfallId": "1ab6cab4-a3a5-4b48-832a-1d486e8094a5",
+    "sourceUrl": "https://scryfall.com/card/tecc/9/elemental?utm_source=api",
+    "artist": "Brad Rigney",
+    "sha256": "8319ee25fd3e1f6d2101a146db3a2b944bb7bad9910692d8e5a867dcef9d7845"
   }
 };
 })(typeof module === 'object' && module.exports ? require('../js/ns.js') : window.MR);
