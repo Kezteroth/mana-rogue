@@ -958,7 +958,7 @@
       const putRestRandomBottom = pickedUid => {
         const rest = top4.filter(c => c.uid !== pickedUid);
         for (let i = rest.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
+          const j = Math.floor(g.random() * (i + 1));
           const tmp = rest[i]; rest[i] = rest[j]; rest[j] = tmp;
         }
         p.lib.push(...rest);
@@ -1199,7 +1199,7 @@
       }
       const rest = (a.cards || []).filter(c => c.uid !== v);
       for (let i = rest.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
+        const j = Math.floor(this.random() * (i + 1));
         const tmp = rest[i]; rest[i] = rest[j]; rest[j] = tmp;
       }
       p.lib.push(...rest);

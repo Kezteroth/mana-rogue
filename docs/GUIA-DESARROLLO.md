@@ -52,7 +52,8 @@ Las secciones 1 a 13 describen cómo funciona hoy el proyecto. La sección 14 re
    > Los temas (`themes-070.css`) van **siempre al final**, para poder pisar marcos y botones. Un CSS nuevo se inserta antes que ellos.
 2. **Núcleo:** `js/ns.js` → `js/cards.js`.
 3. **Contenido:** `content/*.js` (personajes, reliquias, sobres, mazos, fichas `fichas-050.js`, revisiones `revision-cartas-047.js` … `069.js`, `072.js` y `073.js`, rarezas).
-4. **Motor:** `engine.js` → expansiones → `ai.js` → `engine-lote-057.js` … `069.js` → `engine-lote-073.js` → `engine-fx-070.js`.
+4. **Motor:** `engine.js` → expansiones → `ai.js` → `engine-lote-057.js` … `069.js` → `engine-lote-073.js` … (lotes nuevos aquí) → `engine-fx-070.js` → `engine-rendimiento-092.js`.
+   > `engine-rendimiento-092.js` (caché de consultas, v0.2.92) es la **última** envoltura de `stats`/`kw`/`blanked`/`sources` y va justo antes de `run.js`. Un lote nuevo nunca se registra después de él. Con `MR.QUERY_CACHE = false` se desactiva para comparar.
 5. **Expedición:** `run.js` → `run-expediciones-20.js` → `run-tienda-070.js`.
 6. **Interfaz y arranque:**
    `ui-core.js` → `ui-perf.js` → `arte.js` → `ui-duel.js` → `ui-hud.js` → `ui-audio.js` → `ui-anim-063.js` → `ui-present.js` → `ui-dev.js` → `ui-stack.js` → `ui-combat-preview.js` → `ui-drag.js` → `ui-fx-bus.js` → `ui-fx-070.js` → `ui-themes-070.js` → `ui-expedition-fx.js` → `ui-deck.js` → `ui-packs.js` → `ui-run.js` → `ui-fx-071.js` → `main.js`.
@@ -240,6 +241,13 @@ node tools/validar.cjs --fichas-estrictas      # debe terminar con código 0
 - la comprobación de que toda imagen declarada por sobres, reliquias y personajes existe (0.2.73).
 
 **No comprueba** que las tres versiones coincidan. Eso es manual: ver la sección 10.
+
+### Simular expediciones (Rush por defecto, v0.2.92)
+
+- `node tools/simular-expedicion.cjs 40 normal --hilos 8 --salida sim.jsonl --resumen sim.md` juega 40 expediciones Rush con la IA y escribe una línea JSON por expedición (`--clasico` para el modo clásico).
+- `--comparar ../ManaRogue-base` juega las mismas semillas con otra copia del juego (p. ej. un `git worktree` de `origin/main`) y pone las dos columnas en el resumen. La misma semilla da siempre la misma expedición, con cualquier número de hilos.
+- `node tools/analizar-simulacion.cjs sim.jsonl` da el detalle (oro por fuente, reliquias, eventos, errores).
+- Dentro del duelo, el azar usa siempre `g.random()` (semilla en `s.seed`); `Math.random()` rompe la reproducibilidad.
 
 ### Trampas conocidas
 

@@ -1912,7 +1912,7 @@ Object.assign(AV,{
   mox41Nevermaker(o,ctx){return this.op({k:'tribal',a:'permanentChoice',effect:'top',tg:'nonland_perm'},ctx);},
   mox41TyrantDiscord(o,ctx){const g=this,opp=1-ctx.pl,p=g.P(opp);
     for(let step=0;step<12&&p.field.length;step++){
-      const pick=p.field[Math.floor(Math.random()*p.field.length)];
+      const pick=p.field[Math.floor(g.random()*p.field.length)];
       const isLand=C[pick.id]&&C[pick.id].type==='land';
       (g.sacrifice?g.sacrifice([pick]):g.die([pick]));
       if(isLand)break;
@@ -1940,7 +1940,7 @@ Object.assign(AV,{
     }
   },
   mox41EarthCult(o,ctx){const g=this,pl=ctx.pl,opp=1-pl;
-    const roll=1+Math.floor(Math.random()*20);
+    const roll=1+Math.floor(g.random()*20);
     const sacWeak=pp=>{const f=g.P(pp).field;if(f.length)(g.sacrifice?g.sacrifice([f[0]]):g.die([f[0]]));};
     if(roll<=9){sacWeak(pl);sacWeak(opp);}
     else if(roll<=19){sacWeak(opp);}

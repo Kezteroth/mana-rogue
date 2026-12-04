@@ -42,6 +42,8 @@
   }
 
   function nextRng(g) {
+    // v0.2.92: RNG del duelo con semilla (serializable en s.seed); lo demás queda como respaldo.
+    if (typeof g.random === 'function') return g.random();
     if (typeof g.rand === 'function') return g.rand();
     if (typeof g.rng === 'function') return g.rng();
     if (g.s && g.s.seed != null) {
@@ -1103,12 +1105,11 @@
     } else if (act.kind === 'l89_delina_target') {
       if (v != null) {
         const target = this.find(v);
-        if (target && target.pl === pl) {
-          return resolveDelinaRoll089(this, pl, v);
-        }
+        // v0.2.92: con d20 de 1–14 no hay nueva pregunta (devuelve false); se sigue al cierre común en vez de devolver false.
+        if (target && target.pl === pl && resolveDelinaRoll089(this, pl, v)) return true;
       }
     } else if (act.kind === 'l89_delina_reroll') {
-      if (v) return resolveDelinaRoll089(this, pl, act.targetUid);
+      if (v && resolveDelinaRoll089(this, pl, act.targetUid)) return true;
     } else if (act.kind === 'l89_bull_grave' || act.kind === 'l89_dawning_grave' || act.kind === 'l89_gearhulk_grave') {
       if (v != null) {
         const p = this.P(pl);

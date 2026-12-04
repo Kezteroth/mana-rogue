@@ -11,6 +11,9 @@ Este archivo define las reglas y convenciones fijas de **Mana Rogue** (`com.davi
   - Reglas/motor: `assets/js/engine-lote-NNN.js` (registrado en `assets/index.html` junto a los demás `engine-lote-*.js`, antes de `engine-fx-070.js`, `run.js` y todos los módulos `ui-*.js` sin reordenarlos ni tocarlos)
   - Pruebas del lote: `tests/test_revision_cartas_NNN.cjs` (registrado en `tools/validar.cjs` justo después del `test_revision_cartas_*` anterior y antes de `test_enganches_ui.cjs` / `test_fx_070_dom.cjs`, ya que `test_fx_070_dom.cjs` termina con `process.exit`)
 - Si una carta introduce un tipo de objetivo nuevo en `tg`, regístralo en la lista blanca de `assets/js/cards.js`.
+- **Caché de consultas (v0.2.92)**: `assets/js/engine-rendimiento-092.js` debe ser la **última** envoltura de `stats`/`kw`/`blanked`/`sources`: va en `assets/index.html` inmediatamente después de `engine-fx-070.js` y antes de `run.js`. Ningún archivo posterior puede redefinir esas consultas (lo comprueba `tests/test_rendimiento_092.cjs`). Para comparar sin caché: `MR.QUERY_CACHE = false`.
+- **Azar del motor**: todo azar dentro de un duelo usa `this.random()` / `g.random()` (semilla en `s.seed`, serializable); nunca `Math.random()`.
+- **Simulación de equilibrio**: Rush es el modo principal. Usa `node tools/simular-expedicion.cjs <n> [política] [--hilos N] [--salida f.jsonl] [--comparar <ruta_base>]` (Rush por defecto, `--clasico` opcional) y `node tools/analizar-simulacion.cjs f.jsonl`.
 
 ## 2. Convenciones de reglas y motor
 - **Colores de maná**: el motor usa `S M N F V` para blanco, azul, negro, rojo y verde (`W U B R G` en el texto impreso).

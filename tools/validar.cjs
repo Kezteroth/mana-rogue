@@ -78,6 +78,7 @@ require('../tests/test_revision_cartas_088.cjs');
 require('../tests/test_c2_c3_c4_storm_089.cjs');
 require('../tests/test_revision_cartas_089.cjs');
 require('../tests/test_revision_cartas_090.cjs');
+require('../tests/test_rendimiento_092.cjs');
 require('../tests/test_enganches_ui.cjs');
 require('../tests/test_tienda_niveles_070.cjs');
 require('../tests/test_rework_091.cjs');
