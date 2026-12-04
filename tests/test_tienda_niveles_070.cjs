@@ -22,7 +22,7 @@ function makeRun(hero = 'doom', seed = 101, level = 1) {
   const r = Run.create(hero, seed);
   Run.useClassicDeck(r);
   r.state = 'shop';
-  r.gold = 200000;
+  r.gold = 2000000;
   r.node = r.map.nodes[0].id;
   r.shopLevel = level;
   r.shop = Run.genShop(r);
@@ -91,34 +91,37 @@ test('A.4 Reliquias bloqueadas se conservan al hacer reroll y syncShopPacks no r
   assert(!r.shop.packs.some(p => p.id === mine), 'syncShopPacks no debe inyectar sobre personal sin relic25_024');
 });
 
-/* ── Sección B: Niveles de tienda (1–7) ── */
-test('B.1 Constantes de economía y tabla de niveles 1..7', () => {
-  assert.equal(ECONOMY.shopLevelUp, 100);
+/* ── Sección B: Niveles de tienda (1–6) ── */
+test('B.1 Constantes de economía y tabla de niveles 1..6', () => {
+  assert.equal(ECONOMY.shopMaxLevel, 6);
+  assert.deepEqual(ECONOMY.shopLevelUpCosts, { 2: 100, 3: 150, 4: 200, 5: 275, 6: 350 });
   assert.equal(ECONOMY.shopUpgradeRegenerates, true);
-  for (let lv = 1; lv <= 7; lv++) {
+  for (let lv = 1; lv <= 6; lv++) {
     assert(ECONOMY.shopLevels[lv], `Debe existir configuración para nivel ${lv}`);
   }
 });
 
-test('B.2 Estadísticas de 500 ofertas por nivel (niveles 1 a 7) dentro de ±5 puntos porcentuales', () => {
+test('B.2 Estadísticas de 500 ofertas por nivel (niveles 1 a 6) dentro de ±5 puntos porcentuales', () => {
   const N = 500;
   const r = makeRun('doom', 1001, 1);
   r.relics = [];
-  for (let lv = 1; lv <= 7; lv++) {
+  for (let lv = 1; lv <= 6; lv++) {
     r.shopLevel = lv;
     const cfg = ECONOMY.shopLevels[lv];
     let withRare = 0;
     let withPrem = 0;
     let totalPremCards = 0;
     let totalMythicCards = 0;
+    let withSecondPrem = 0;
     let withThirdPrem = 0;
-    let withFourthPrem = 0;
 
     for (let i = 0; i < N; i++) {
       const s = Run.genShop(r);
       assert.equal(s.packs.length, cfg.packs, `Nivel ${lv}: sobres esperados ${cfg.packs}`);
       assert.equal(s.relics.length, cfg.relics, `Nivel ${lv}: reliquias esperadas ${cfg.relics}`);
-      assert.equal(s.cards.length, 5, `Nivel ${lv}: siempre 5 cartas sueltas`);
+      assert.equal(s.cards.length, cfg.singlesCount, `Nivel ${lv}: ${cfg.singlesCount} cartas sueltas`);
+      assert.equal((s.premiumPacks || []).length, cfg.premiumPacks || 0, `Nivel ${lv}: sobres premium esperados`);
+      assert.equal((s.specialLands || []).length, cfg.specialLands || 0, `Nivel ${lv}: tierras especiales esperadas`);
 
       const rarities = s.cards.map(it => {
         const d = C[it.id];
@@ -145,12 +148,13 @@ test('B.2 Estadísticas de 500 ofertas por nivel (niveles 1 a 7) dentro de ±5 p
         assert(nR <= 1, 'Nivel 2: a lo sumo 1 rara');
         if (nR === 1) withRare++;
       } else if (lv === 3) {
-        assert.equal(nM, 0, 'Nivel 3: 0 míticas');
-        assert(nR <= 1, 'Nivel 3: a lo sumo 1 rara');
-        if (nR === 1) withRare++;
-      } else if (lv === 4) {
-        assert(nP <= 1, 'Nivel 4: a lo sumo 1 premium');
+        assert(nP <= 1, 'Nivel 3: a lo sumo 1 premium');
         if (nP === 1) { withPrem++; totalPremCards += nP; totalMythicCards += nM; }
+      } else if (lv === 4) {
+        assert(nP >= 1 && nP <= 2, `Nivel 4: 1 o 2 premium (obtenido ${nP})`);
+        if (nP >= 2) withSecondPrem++;
+        totalPremCards += nP;
+        totalMythicCards += nM;
       } else if (lv === 5) {
         assert.equal(nP, 2, 'Nivel 5: exactamente 2 premium garantizadas');
         totalPremCards += nP;
@@ -160,26 +164,22 @@ test('B.2 Estadísticas de 500 ofertas por nivel (niveles 1 a 7) dentro de ±5 p
         if (nP >= 3) withThirdPrem++;
         totalPremCards += nP;
         totalMythicCards += nM;
-      } else if (lv === 7) {
-        assert(nP >= 2 && nP <= 4, `Nivel 7: 2..4 premium (obtenido ${nP})`);
-        if (nP >= 3) withThirdPrem++;
-        if (nP >= 4) withFourthPrem++;
-        totalPremCards += nP;
-        totalMythicCards += nM;
       }
     }
 
     if (lv === 2) {
       const pct = (withRare / N) * 100;
-      assert(Math.abs(pct - 20) <= 5, `Nivel 2: tasa de rara ${pct.toFixed(1)}% fuera de 20% ±5`);
+      assert(Math.abs(pct - 25) <= 5, `Nivel 2: tasa de rara ${pct.toFixed(1)}% fuera de 25% ±5`);
     } else if (lv === 3) {
-      const pct = (withRare / N) * 100;
-      assert(Math.abs(pct - 50) <= 5, `Nivel 3: tasa de rara ${pct.toFixed(1)}% fuera de 50% ±5`);
-    } else if (lv === 4) {
       const pct = (withPrem / N) * 100;
       const mPct = (totalMythicCards / Math.max(1, totalPremCards)) * 100;
-      assert(Math.abs(pct - 50) <= 5, `Nivel 4: tasa de premium ${pct.toFixed(1)}% fuera de 50% ±5`);
-      assert(Math.abs(mPct - 20) <= 6, `Nivel 4: tasa de mítica ${mPct.toFixed(1)}% fuera de ~20%`);
+      assert(Math.abs(pct - 50) <= 5, `Nivel 3: tasa de premium ${pct.toFixed(1)}% fuera de 50% ±5`);
+      assert(Math.abs(mPct - 15) <= 5, `Nivel 3: tasa de mítica ${mPct.toFixed(1)}% fuera de 15% ±5`);
+    } else if (lv === 4) {
+      const pct2 = (withSecondPrem / N) * 100;
+      const mPct = (totalMythicCards / Math.max(1, totalPremCards)) * 100;
+      assert(Math.abs(pct2 - 50) <= 5, `Nivel 4: tasa de 2ª premium ${pct2.toFixed(1)}% fuera de 50% ±5`);
+      assert(Math.abs(mPct - 25) <= 5, `Nivel 4: tasa de mítica ${mPct.toFixed(1)}% fuera de 25% ±5`);
     } else if (lv === 5) {
       const mPct = (totalMythicCards / Math.max(1, totalPremCards)) * 100;
       assert(Math.abs(mPct - 50) <= 5, `Nivel 5: tasa de mítica ${mPct.toFixed(1)}% fuera de 50% ±5`);
@@ -188,13 +188,6 @@ test('B.2 Estadísticas de 500 ofertas por nivel (niveles 1 a 7) dentro de ±5 p
       const mPct = (totalMythicCards / Math.max(1, totalPremCards)) * 100;
       assert(Math.abs(pct3 - 50) <= 5, `Nivel 6: tasa de 3ª premium ${pct3.toFixed(1)}% fuera de 50% ±5`);
       assert(Math.abs(mPct - 50) <= 5, `Nivel 6: tasa de mítica ${mPct.toFixed(1)}% fuera de 50% ±5`);
-    } else if (lv === 7) {
-      const pct3 = (withThirdPrem / N) * 100;
-      const pct4 = (withFourthPrem / N) * 100;
-      const mPct = (totalMythicCards / Math.max(1, totalPremCards)) * 100;
-      assert(Math.abs(pct3 - 75) <= 5, `Nivel 7: tasa >=3 premium ${pct3.toFixed(1)}% fuera de 75% ±5`);
-      assert(Math.abs(pct4 - 25) <= 5, `Nivel 7: tasa 4 premium ${pct4.toFixed(1)}% fuera de 25% ±5`);
-      assert(Math.abs(mPct - 50) <= 5, `Nivel 7: tasa de mítica ${mPct.toFixed(1)}% fuera de 50% ±5`);
     }
   }
 });
@@ -206,7 +199,7 @@ test('B.3 Tienda nueva (sin reliquia 024) ofrece sobre personal ~50% de las vece
   r.relics = [];
   let firstIsPersonal = 0;
   for (let i = 0; i < N; i++) {
-    r.shopLevel = (i % 7) + 1;
+    r.shopLevel = (i % 6) + 1;
     const s = Run.genShop(r);
     if (s.packs[0] && s.packs[0].id === mine) firstIsPersonal++;
   }
@@ -214,19 +207,20 @@ test('B.3 Tienda nueva (sin reliquia 024) ofrece sobre personal ~50% de las vece
   assert(Math.abs(pct - 50) <= 5, `Sobre personal en tienda nueva: ${pct.toFixed(1)}% fuera de 50% ±5`);
 });
 
-test('B.4 Mejorar tienda cuesta 100 monedas, regenera gratis, es idempotente y respeta tope 7', () => {
+test('B.4 Mejorar tienda usa costes progresivos (100..350), regenera gratis, es idempotente y respeta tope 6', () => {
   const r = makeRun('doom', 55, 1);
   r.gold = 99;
   assert.equal(Run.upgradeShop(r).ok, false, 'Con 99 monedas no puede mejorar');
   assert.equal(Run.shopLevel(r), 1);
 
-  r.gold = 1000;
-  for (let target = 2; target <= 7; target++) {
+  r.gold = 2000;
+  for (let target = 2; target <= 6; target++) {
     const beforeGold = r.gold;
+    const expectedCost = ECONOMY.shopLevelUpCosts[target];
     const res = Run.upgradeShop(r);
     assert.equal(res.ok, true, `Debe subir a nivel ${target}`);
     assert.equal(Run.shopLevel(r), target);
-    assert.equal(r.gold, beforeGold - 100);
+    assert.equal(r.gold, beforeGold - expectedCost);
     assert.equal(r.shop.shopLevel, target);
     assert.equal(r.shop.packs.length, ECONOMY.shopLevels[target].packs);
     assert.equal(r.shop.relics.length, ECONOMY.shopLevels[target].relics);
@@ -239,11 +233,11 @@ test('B.4 Mejorar tienda cuesta 100 monedas, regenera gratis, es idempotente y r
     assert.equal(r.gold, goldAfter);
     r.shopLevel = target;
   }
-  assert.equal(Run.upgradeShop(r).ok, false, 'No se puede superar el nivel 7');
-  assert.equal(Run.shopLevel(r), 7);
+  assert.equal(Run.upgradeShop(r).ok, false, 'No se puede superar el nivel 6');
+  assert.equal(Run.shopLevel(r), 6);
 });
 
-test('B.5 Persistencia en guardado JSON y compatibilidad con guardados antiguos sin shopLevel', () => {
+test('B.5 Persistencia en guardado JSON y compatibilidad con guardados antiguos sin shopLevel o con nivel 7', () => {
   const r = makeRun('doom', 77, 4);
   const raw = JSON.parse(JSON.stringify(r));
   const restored = Run.migrate(raw);
@@ -253,6 +247,11 @@ test('B.5 Persistencia en guardado JSON y compatibilidad con guardados antiguos 
   delete legacy.shopLevel;
   const migrated = Run.migrate(legacy);
   assert.equal(migrated.shopLevel, 1, 'Guardado antiguo sin shopLevel debe arrancar en nivel 1');
+
+  const legacy7 = JSON.parse(JSON.stringify(r));
+  legacy7.shopLevel = 7;
+  const migrated7 = Run.migrate(legacy7);
+  assert.equal(Run.shopLevel(migrated7), 6, 'Guardado con shopLevel 7 debe acotarse al tope 6');
 });
 
 console.log(JSON.stringify({ tiendaNiveles070Tests: passed + failed, passed, failed }));

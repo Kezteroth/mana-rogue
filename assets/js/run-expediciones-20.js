@@ -83,6 +83,11 @@
     run.resolvedEvents = {};
     run.eventBuff = null;
     run.curses = [];
+    run.activeEventDuel = null;
+    run.pulverizeBuff = null;
+    run.nextShopUpgradeDiscount = 0;
+    run.freeTransmute = 0;
+    run.freeClone = 0;
     run.map = Run.genMap(run, 0);
     return run;
   };
@@ -95,6 +100,9 @@
     out.ledger = out.ledger || {};
     out.resolvedEvents = out.resolvedEvents || {};
     out.curses = out.curses || [];
+    out.nextShopUpgradeDiscount = Number(out.nextShopUpgradeDiscount) || 0;
+    out.freeTransmute = Number(out.freeTransmute) || 0;
+    out.freeClone = Number(out.freeClone) || 0;
     if (out.map && out.map.mapVersion === 2) out.mapVersion = 2;
     return out;
   };
@@ -178,8 +186,8 @@
             actHasShadow = true;
           } else {
             n.eventKind = Run.pickOne(run, r === 1
-              ? ['altar', 'wandering', 'lost_pack', 'rift', 'library']
-              : ['bonfire', 'pact', 'lost_pack', 'library', 'altar']);
+              ? ['relic_ground', 'relic_guardian', 'one_shot_challenge', 'pulverizer_station', 'altar', 'wandering', 'lost_pack', 'rift', 'library']
+              : ['relic_ground', 'relic_guardian', 'one_shot_challenge', 'pulverizer_station', 'bonfire', 'pact', 'lost_pack', 'library', 'altar']);
           }
         } else if (type === 'forge') {
           n.eventKind = 'forge';
@@ -350,7 +358,7 @@
 
     if (family === 'mono') {
       const el = (pack.el || 'S')[0];
-      const pool = Object.values(CARDS).filter(d => d && collectible(d) && !d.token && !d.backOf && !d.adventureOf && d.type !== 'land' && d.el === el);
+      const pool = Object.values(CARDS).filter(d => d && collectible(d) && !d.retired && !d.token && !d.backOf && !d.adventureOf && d.type !== 'land' && d.el === el);
       const cPool = pool.filter(d => (d.r || 1) === 1).map(d => d.id);
       const uPool = pool.filter(d => (d.r || 1) === 2).map(d => d.id);
       const rPool = pool.filter(d => (d.r || 1) >= 3 && !d.mythic).map(d => d.id);
@@ -361,6 +369,40 @@
       const prem = (Run.rnd(run) < 0.125 && pickFrom(mPool, false)) || pickFrom(rPool, false) || pickFrom(uPool, false) || pickFrom(allIds, false);
       pulls.push(prem);
       return pulls.filter(Boolean).slice(0, 8);
+    }
+
+    if (family === 'colorless' || family === 'multicolor') {
+      const lists = packLists(pack);
+      const allIds = lists.common.concat(lists.rare).filter(id => CARDS[id] && CARDS[id].type !== 'land');
+      const cPool = allIds.filter(id => (CARDS[id].r || 1) === 1);
+      const uPool = allIds.filter(id => (CARDS[id].r || 1) === 2);
+      const rPool = allIds.filter(id => (CARDS[id].r || 1) >= 3 && !CARDS[id].mythic);
+      const mPool = allIds.filter(id => CARDS[id].mythic);
+      for (let i = 0; i < 5; i++) pulls.push(pickFrom(cPool, false) || pickFrom(uPool, false) || pickFrom(allIds, false));
+      for (let i = 0; i < 2; i++) pulls.push(pickFrom(uPool, false) || pickFrom(cPool, false) || pickFrom(allIds, false));
+      const prem = (Run.rnd(run) < 0.15 && pickFrom(mPool, false)) || pickFrom(rPool, false) || pickFrom(uPool, false) || pickFrom(allIds, false);
+      pulls.push(prem);
+      return pulls.filter(Boolean).slice(0, pack.size || 8);
+    }
+
+    if (family === 'premium') {
+      const lists = packLists(pack);
+      const allIds = lists.common.concat(lists.rare).filter(id => CARDS[id] && CARDS[id].type !== 'land');
+      const uPool = allIds.filter(id => (CARDS[id].r || 1) === 2);
+      const rPool = allIds.filter(id => (CARDS[id].r || 1) >= 3 && !CARDS[id].mythic);
+      const mPool = allIds.filter(id => !!CARDS[id].mythic);
+      const targetSize = pack.size || 6;
+      if (pack.premiumKind === 'rares') {
+        for (let i = 0; i < targetSize; i++) {
+          const id = (Run.rnd(run) < 0.25 && pickFrom(mPool, false)) || pickFrom(rPool, false) || pickFrom(mPool, false) || pickFrom(allIds, false);
+          if (id) pulls.push(id);
+        }
+        return pulls.slice(0, targetSize);
+      }
+      for (let i = 0; i < 2; i++) pulls.push(pickFrom(uPool, false) || pickFrom(rPool, false) || pickFrom(allIds, false));
+      for (let i = 0; i < 3; i++) pulls.push(pickFrom(rPool, false) || pickFrom(mPool, false) || pickFrom(uPool, false) || pickFrom(allIds, false));
+      pulls.push(pickFrom(mPool, false) || pickFrom(rPool, false) || pickFrom(allIds, false));
+      return pulls.filter(Boolean).slice(0, targetSize);
     }
 
     if (family === 'staples') {
@@ -904,6 +946,32 @@
     return { ok: false, msg: 'Acción no válida.' };
   };
 
+  /* ── Helper de foeInfo para eventos con combate (Guardián / Desafío único) ── */
+  const origFoeInfo20 = Run.foeInfo;
+  Run.foeInfo = function (run, n) {
+    const evD = run && run.activeEventDuel;
+    if (evD && evD.foe && FOES[evD.foe]) {
+      const f = FOES[evD.foe];
+      const tier = evD.tier != null ? evD.tier : Math.min(2, ((run.map && run.map.act) || 0) + (evD.kind === 'relic_guardian' ? 1 : 0));
+      const rl = f.rushLandDecks && f.rushLandDecks[tier] ? MR.expand(f.rushLandDecks[tier]) : null;
+      return {
+        id: f.id,
+        name: f.name,
+        g: f.g,
+        img: f.img,
+        el: f.el,
+        tier,
+        life: f.tierLife[tier],
+        relics: [],
+        deck: MR.expand(f.tiers[tier]),
+        rushLandDeck: rl,
+        title: (evD.kind === 'relic_guardian' ? 'Guardián de reliquia' : 'Desafío único') + ' · Nv. ' + (tier + 1),
+        pack: f.pack
+      };
+    }
+    return origFoeInfo20.call(Run, run, n);
+  };
+
   /* ── 8. INTEGRAR NUEVOS TIPOS DE NODO EN enter / leave / duelConfig / duelEnded ── */
   const origEnter = Run.enter;
   Run.enter = function (run, id) {
@@ -928,6 +996,7 @@
   const origLeave = Run.leave;
   Run.leave = function (run) {
     run.event = null;
+    run.activeEventDuel = null;
     return origLeave.call(Run, run);
   };
 
@@ -941,6 +1010,10 @@
     if (run.curses && run.curses.length) {
       for (const c of run.curses) if (c.lifeDelta) cfg.players[0].life = Math.max(1, cfg.players[0].life + c.lifeDelta);
     }
+    // Pasar también las reliquias con acumuladores o rastreo en duelo aunque tengan campo .run
+    cfg.players[0].relics = (run.relics || []).filter(r =>
+      RELICS[r] && (!RELICS[r].run || RELICS[r].duelGold || RELICS[r].duelTrack)
+    );
     return cfg;
   };
 
@@ -950,6 +1023,20 @@
     run.eventBuff = null;
     run.curses = [];
     const n = Run.node(run, run.node);
+    const evDuel = run.activeEventDuel;
+
+    // Desafío de única oportunidad: si pierde, continúa sin perder vida/alientos ni recompensa
+    if (evDuel && evDuel.kind === 'one_shot_challenge' && !won) {
+      run.stats.turns += turns || 0;
+      run.stats.losses++;
+      run.lastPay = { total: 0, lines: [['Desafío fallido (sin pérdida de aliento)', 0]] };
+      run.resolvedEvents = run.resolvedEvents || {};
+      run.resolvedEvents[evDuel.nodeId || (n && n.id)] = { kind: 'one_shot_challenge', won: false };
+      run.activeEventDuel = null;
+      Run.leave(run);
+      return { eventChallengeFailed: true };
+    }
+
     const beforeGold = run.gold || 0;
     const txId = `${run.expeditionId || run.seed}:${(n && n.id) || 'duel'}:${won ? 'win' : 'loss'}:${run.stats.wins}:${run.stats.losses}`;
     const res = origDuelEnded.call(Run, run, won, turns, tally, life, duelRecords);
@@ -957,6 +1044,33 @@
     const delta = (run.gold || 0) - beforeGold;
     run.gold = beforeGold;
     Run.commitLedger(run, txId, delta, { node: n && n.id, won });
+
+    if (evDuel) {
+      run.resolvedEvents = run.resolvedEvents || {};
+      if (won) {
+        if (evDuel.kind === 'relic_guardian' && evDuel.relic && RELICS[evDuel.relic]) {
+          Run.gainRelic(run, evDuel.relic);
+          if (run.offer) run.offer.guardianRelic = evDuel.relic;
+          run.resolvedEvents[evDuel.nodeId || (n && n.id)] = { kind: 'relic_guardian', won: true, relic: evDuel.relic };
+        } else if (evDuel.kind === 'one_shot_challenge') {
+          if (evDuel.prize === 'shop_upgrade_half') {
+            run.nextShopUpgradeDiscount = 0.5;
+          } else if (evDuel.prize === 'free_premium_pack') {
+            const pkId = evDuel.prizePack && PACKS[evDuel.prizePack] ? evDuel.prizePack : 'pk_prem_rares';
+            if (PACKS[pkId]) Run.grantPack(run, pkId);
+          } else if (evDuel.prize === 'free_forge_token') {
+            run.freeTransmute = (run.freeTransmute || 0) + 1;
+            run.freeClone = (run.freeClone || 0) + 1;
+          }
+          if (run.offer) run.offer.challengePrize = evDuel.prizeLabel || evDuel.prize;
+          run.resolvedEvents[evDuel.nodeId || (n && n.id)] = { kind: 'one_shot_challenge', won: true, prize: evDuel.prize };
+        }
+      } else {
+        run.resolvedEvents[evDuel.nodeId || (n && n.id)] = { kind: evDuel.kind, won: false };
+      }
+      run.activeEventDuel = null;
+    }
+
     return res;
   };
 
@@ -1065,15 +1179,72 @@
     const [removed] = run.col.splice(idx, 1);
     sh.buyBudget -= 1;
     sh.boughtCount = (sh.boughtCount || 0) + 1;
-    Run.commitLedger(run, `challa:${run.node || 'm'}:${colKey}:${Date.now()}`, 1, { kind: 'challa', card: removed.id });
-    return { ok: true, cardId: removed.id, budgetLeft: sh.buyBudget };
+    const bonus = Run.hasRunRelic(run, 'scrapBonus') ? 15 : 0;
+    const total = 1 + bonus;
+    Run.commitLedger(run, `challa:${run.node || 'm'}:${colKey}:${Date.now()}`, total, { kind: 'challa', card: removed.id, bonus });
+    return { ok: true, cardId: removed.id, gold: total, bonus, budgetLeft: sh.buyBudget };
   };
 
-  /* ── C. EVENTO RARO: EL SUJETO DE LAS SOMBRAS (ESTILO INSCRYPTION) ── */
+  /* ── C. EVENTOS DINÁMICOS DE EXPEDICIÓN (El Sujeto de las Sombras + 4 nuevos eventos) ── */
   Run.mythicColEntries = function (run) {
     if (!run || !Array.isArray(run.col)) return [];
     return run.col.filter(e => CARDS[e.id] && CARDS[e.id].mythic);
   };
+
+  Run.pulverizeEligible = function (run) {
+    if (!run || !Array.isArray(run.col)) return [];
+    const inDeck = new Set(run.deck || []);
+    return run.col.filter(e => !inDeck.has(e.k) && CARDS[e.id] && !CARDS[e.id].basic);
+  };
+
+  Run.pulverizeCards = function (run, colKeys, mode) {
+    const elig = Run.pulverizeEligible(run);
+    const eligSet = new Set(elig.map(e => e.k));
+    const clean = [...new Set((colKeys || []).map(Number))].filter(k => eligSet.has(k));
+    if (clean.length < 8 || clean.length > 10) {
+      return { ok: false, reason: 'Debes seleccionar entre 8 y 10 cartas sobrantes.' };
+    }
+    if (run.col.length - clean.length < 1) {
+      return { ok: false, reason: 'No puedes quedarte sin cartas en la colección.' };
+    }
+    const rmSet = new Set(clean);
+    run.col = run.col.filter(e => !rmSet.has(e.k));
+
+    let scrapGold = 0;
+    if (Run.hasRunRelic(run, 'scrapBonus')) {
+      scrapGold = clean.length * 15;
+      Run.commitLedger(run, `pulverize:scrap:${run.node || 'ev'}:${Date.now()}`, scrapGold, { kind: 'scrap_pulverize', count: clean.length });
+    }
+
+    if (mode === 'rarity') {
+      const wantMythic = clean.length >= 10;
+      const pool = Object.values(CARDS).filter(d =>
+        d && collectible(d) && !d.retired && !d.exclusive && d.type !== 'land' &&
+        (wantMythic ? !!d.mythic : ((d.r || 1) >= 3))
+      );
+      const picked = pool.length ? Run.pickOne(run, pool) : null;
+      if (picked) Run.gainCard(run, picked.id);
+      return { ok: true, mode, count: clean.length, scrapGold, cardId: picked ? picked.id : null };
+    }
+
+    run.pulverizeBuff = { gold: 120, pack: 'pk_aleatorio', count: clean.length };
+    return { ok: true, mode: 'buff', count: clean.length, scrapGold, buff: run.pulverizeBuff };
+  };
+
+  function pickUnownedRelicsByRarity(run, rarities) {
+    const allowed = new Set(rarities);
+    return Object.values(RELICS).filter(r =>
+      r && !r.starter && !r.retired && !(run.relics || []).includes(r.id) && allowed.has(r.rarity || 'común')
+    );
+  }
+
+  function pickEventFoe(run) {
+    const act = Math.max(0, Math.min(2, (run.map && run.map.act) || 0));
+    const A = ACTS[act] || ACTS[0];
+    const pool = (A.elites || A.foes || Object.keys(FOES)).filter(id => id !== run.starter && FOES[id]);
+    const fallback = Object.keys(FOES).filter(id => id !== run.starter && FOES[id]);
+    return Run.pickOne(run, pool.length ? pool : fallback);
+  }
 
   const origGenEvent = Run.genEvent;
   Run.genEvent = function (run, n) {
@@ -1085,6 +1256,71 @@
         desc: 'En la penumbra tras una mesa de piedra solo brillan dos ojos y se extienden unas manos pálidas. «Muéstrame tus míticas... y hagamos un trato.»',
         accepted: false,
         outcome: null,
+        resolved: false
+      };
+    }
+    if (n && n.eventKind === 'relic_ground') {
+      const commonPool = pickUnownedRelicsByRarity(run, ['común']);
+      const rarePool = pickUnownedRelicsByRarity(run, ['rara', 'mítica']);
+      const anyPool = pickUnownedRelicsByRarity(run, ['común', 'poco común', 'rara', 'mítica']);
+      const freeRelic = (commonPool.length ? Run.pickOne(run, commonPool) : (anyPool[0] || null));
+      const rareCand = rarePool.filter(r => !freeRelic || r.id !== freeRelic.id);
+      const riskRelic = rareCand.length ? Run.pickOne(run, rareCand) : (anyPool.find(r => !freeRelic || r.id !== freeRelic.id) || null);
+      return {
+        nodeId: n.id,
+        kind: 'relic_ground',
+        title: 'Reliquia en el suelo',
+        desc: 'Entre el musgo del camino brilla una reliquia olvidada… y un cofre sellado que exige un precio.',
+        freeRelic: freeRelic ? freeRelic.id : null,
+        riskRelic: riskRelic ? riskRelic.id : null,
+        riskCost: 40,
+        riskCurse: { id: 'ground_trap', label: 'Empiezas el próximo duelo con −3 vidas', lifeDelta: -3 },
+        resolved: false
+      };
+    }
+    if (n && n.eventKind === 'relic_guardian') {
+      const pool = pickUnownedRelicsByRarity(run, ['poco común', 'rara']);
+      const anyPool = pool.length ? pool : pickUnownedRelicsByRarity(run, ['común', 'poco común', 'rara', 'mítica']);
+      const rel = anyPool.length ? Run.pickOne(run, anyPool) : null;
+      const foe = pickEventFoe(run);
+      return {
+        nodeId: n.id,
+        kind: 'relic_guardian',
+        title: 'Guardián de reliquia',
+        desc: 'Un centinela antiguo custodia un pedestal sagrado. Si lo derrotas en duelo, su reliquia será tuya.',
+        foe,
+        relic: rel ? rel.id : null,
+        resolved: false
+      };
+    }
+    if (n && n.eventKind === 'one_shot_challenge') {
+      const foe = pickEventFoe(run);
+      const prizes = [
+        { prize: 'shop_upgrade_half', label: '50 % de descuento en tu próxima mejora de nivel de tienda' },
+        { prize: 'free_premium_pack', label: '1 Sobre Premium gratis', pack: Run.pickOne(run, ['pk_prem_rares', 'pk_prem_removal', 'pk_prem_equipos']) },
+        { prize: 'free_forge_token', label: '1 uso gratis de Transmutador y 1 uso gratis de Clonador' }
+      ];
+      const chosen = Run.pickOne(run, prizes);
+      return {
+        nodeId: n.id,
+        kind: 'one_shot_challenge',
+        title: 'Desafío de única oportunidad',
+        desc: 'Un duelista misterioso te ofrece una apuesta sin coste de alientos: si pierdes, sigues tu expedición; si ganas, obtienes un premio económico excepcional.',
+        foe,
+        prize: chosen.prize,
+        prizeLabel: chosen.label,
+        prizePack: chosen.pack || 'pk_prem_rares',
+        resolved: false
+      };
+    }
+    if (n && n.eventKind === 'pulverizer_station') {
+      return {
+        nodeId: n.id,
+        kind: 'pulverizer_station',
+        title: 'Estación de Pulverización',
+        desc: 'Entrega entre 8 y 10 cartas sobrantes de tu colección (fuera del mazo activo) para forjar una recompensa superior.',
+        minCards: 8,
+        maxCards: 10,
         resolved: false
       };
     }
@@ -1136,6 +1372,109 @@
       }
       return { ok: false, msg: 'Acción no válida.' };
     }
+
+    if (ev && ev.kind === 'relic_ground') {
+      if (action === 'skip') {
+        ev.resolved = true;
+        run.resolvedEvents[ev.nodeId] = { kind: 'relic_ground', action: 'skip' };
+        Run.leave(run);
+        return { ok: true, msg: 'Sigues adelante.' };
+      }
+      if (action === 'takeFree' && ev.freeRelic && RELICS[ev.freeRelic]) {
+        Run.gainRelic(run, ev.freeRelic);
+        ev.resolved = true;
+        run.resolvedEvents[ev.nodeId] = { kind: 'relic_ground', action: 'takeFree', relic: ev.freeRelic };
+        Run.leave(run);
+        return { ok: true, msg: `Recogiste ${RELICS[ev.freeRelic].name}.` };
+      }
+      if (action === 'takeRisk' && ev.riskRelic && RELICS[ev.riskRelic]) {
+        const cost = ev.riskCost || 40;
+        const tx = Run.commitLedger(run, `ev:${run.expeditionId || run.seed}:${ev.nodeId}:riskRelic`, -cost, { relic: ev.riskRelic });
+        if (!tx.ok) return { ok: false, msg: `Necesitas ${cost} monedas para abrir el cofre.` };
+        Run.gainRelic(run, ev.riskRelic);
+        run.curses = run.curses || [];
+        if (ev.riskCurse) run.curses.push(ev.riskCurse);
+        ev.resolved = true;
+        run.resolvedEvents[ev.nodeId] = { kind: 'relic_ground', action: 'takeRisk', relic: ev.riskRelic };
+        Run.leave(run);
+        return { ok: true, msg: `Obtuviste ${RELICS[ev.riskRelic].name} (${ev.riskCurse ? '−3 vidas en el próximo duelo' : ''}).` };
+      }
+      return { ok: false, msg: 'Opción no disponible.' };
+    }
+
+    if (ev && ev.kind === 'relic_guardian') {
+      if (action === 'skip') {
+        ev.resolved = true;
+        run.resolvedEvents[ev.nodeId] = { kind: 'relic_guardian', action: 'skip' };
+        Run.leave(run);
+        return { ok: true, msg: 'Evitas al guardián y sigues tu camino.' };
+      }
+      if (action === 'fight') {
+        if (!Run.deckValid(run)) return { ok: false, msg: `Tu mazo necesita ${run.deckSize} cartas para combatir.` };
+        ev.resolved = true;
+        run.event = null;
+        run.activeEventDuel = {
+          kind: 'relic_guardian',
+          nodeId: ev.nodeId,
+          foe: ev.foe,
+          tier: Math.min(2, ((run.map && run.map.act) || 0) + 1),
+          relic: ev.relic
+        };
+        run.state = 'duel';
+        return { ok: true, startDuel: true, msg: '¡El guardián alza su alabarda!' };
+      }
+      return { ok: false, msg: 'Acción no válida.' };
+    }
+
+    if (ev && ev.kind === 'one_shot_challenge') {
+      if (action === 'skip') {
+        ev.resolved = true;
+        run.resolvedEvents[ev.nodeId] = { kind: 'one_shot_challenge', action: 'skip' };
+        Run.leave(run);
+        return { ok: true, msg: 'Rechazas el desafío y continúas la expedición.' };
+      }
+      if (action === 'fight') {
+        if (!Run.deckValid(run)) return { ok: false, msg: `Tu mazo necesita ${run.deckSize} cartas para aceptar el desafío.` };
+        ev.resolved = true;
+        run.event = null;
+        run.activeEventDuel = {
+          kind: 'one_shot_challenge',
+          nodeId: ev.nodeId,
+          foe: ev.foe,
+          tier: Math.min(2, ((run.map && run.map.act) || 0) + 1),
+          prize: ev.prize,
+          prizeLabel: ev.prizeLabel,
+          prizePack: ev.prizePack,
+          noHeartLoss: true
+        };
+        run.state = 'duel';
+        return { ok: true, startDuel: true, msg: '¡Comienza el Desafío de única oportunidad!' };
+      }
+      return { ok: false, msg: 'Acción no válida.' };
+    }
+
+    if (ev && ev.kind === 'pulverizer_station') {
+      if (action === 'skip') {
+        ev.resolved = true;
+        run.resolvedEvents[ev.nodeId] = { kind: 'pulverizer_station', action: 'skip' };
+        Run.leave(run);
+        return { ok: true, msg: 'Dejas atrás la estación de pulverización.' };
+      }
+      if (action === 'pulverize') {
+        const res = Run.pulverizeCards(run, arg1, arg2 || 'buff');
+        if (!res.ok) return { ok: false, msg: res.reason };
+        ev.resolved = true;
+        run.resolvedEvents[ev.nodeId] = Object.assign({ kind: 'pulverizer_station' }, res);
+        Run.leave(run);
+        const scrapMsg = res.scrapGold ? ` (+${res.scrapGold} 🪙 por Chatarra valiosa)` : '';
+        if (res.mode === 'rarity' && res.cardId) {
+          return { ok: true, msg: `Pulverizaste ${res.count} cartas y forjaste ${CARDS[res.cardId].name}${scrapMsg}.` };
+        }
+        return { ok: true, msg: `Pulverizaste ${res.count} cartas: +120 🪙 y 1 sobre al ganar tu próximo duelo${scrapMsg}.` };
+      }
+      return { ok: false, msg: 'Acción no válida.' };
+    }
+
     return origResolveEvent.call(Run, run, action, arg1, arg2);
   };
 
@@ -1161,59 +1500,12 @@
     return { ok: true, cost };
   };
 
-  /* ── E. 17 RELIQUIAS NUEVAS: TIENDA, REROLLS, COMPRAS, SOBRES, DUAL Y SALÓN DE LA FAMA ── */
-  const isCatCard = d => {
-    if (!d || d.type === 'land') return false;
-    const subs = [d.sub || ''].concat(d.types || []).join(' ').toLowerCase();
-    const tx = ((d.tx || '') + ' ' + (d.oracle || '') + ' ' + (d.name || '')).toLowerCase();
-    return /(gato|gatos|cat|cats|felino)/.test(subs) || /(cat|cats|gato|gatos)/.test(tx);
-  };
-  const isEquipCard = d => {
-    if (!d || d.type === 'land') return false;
-    const subs = [d.sub || ''].concat(d.types || []).join(' ').toLowerCase();
-    const tx = ((d.tx || '') + ' ' + (d.oracle || '')).toLowerCase();
-    return /(equipo|equipment)/.test(subs) || /equip|equipar/.test(tx);
-  };
-
-  function applyShopRelics21(run, sh, isReroll) {
-    if (!sh || sh.minor) return sh;
-    const existingIds = new Set((sh.cards || []).map(it => it.id));
-    const allCand = Object.values(CARDS).filter(d => collectible(d) && !d.exclusive && d.type !== 'land' && !existingIds.has(d.id));
-
-    // Los Michis: +1 carta de gatos/apoyos
-    if (Run.hasShopRelic(run, 'extraCats')) {
-      const cats = allCand.filter(isCatCard);
-      if (cats.length) {
-        const c = Run.pickOne(run, cats);
-        sh.cards.push({ id: c.id, price: Run.cardPrice(c.id), sold: false, tag: 'bonus' });
-        existingIds.add(c.id);
-      }
-    }
-    // Corazón de herrero: +1 carta de Equipos
-    if (Run.hasShopRelic(run, 'extraEquipment')) {
-      const equips = allCand.filter(d => !existingIds.has(d.id) && isEquipCard(d));
-      if (equips.length) {
-        const c = Run.pickOne(run, equips);
-        sh.cards.push({ id: c.id, price: Run.cardPrice(c.id), sold: false, tag: 'bonus' });
-        existingIds.add(c.id);
-      }
-    }
-    // Pura cremita: al menos 1 carta rara o mítica en tienda y reroll
-    if (Run.hasShopRelic(run, 'guaranteedRare')) {
-      const hasRare = sh.cards.some(it => CARDS[it.id] && ((CARDS[it.id].r || 1) >= 3 || CARDS[it.id].mythic));
-      if (!hasRare) {
-        const rares = allCand.filter(d => !existingIds.has(d.id) && ((d.r || 1) >= 3 || d.mythic));
-        if (rares.length) {
-          const c = Run.pickOne(run, rares);
-          sh.cards.push({ id: c.id, price: Run.cardPrice(c.id), sold: false, tag: 'bonus' });
-          existingIds.add(c.id);
-        }
-      }
-    }
-    // Scalper: +1 plaza de sobre
-    const targetPacks = 4 + (Run.hasShopRelic(run, 'extraPackSlot') ? 1 : 0);
-    if (!isReroll) {
-      while ((sh.packs || []).length < targetPacks) {
+  const prevGenShop20 = Run.genShop;
+  Run.genShop = function (run, focus, options) {
+    const sh = prevGenShop20.call(Run, run, focus, options);
+    if (sh && !sh.minor && Run.hasShopRelic(run, 'extraPackSlot')) {
+      const targetPacks = Math.max((sh.packs || []).length, 3);
+      while (sh.packs.length < targetPacks) {
         const curIds = sh.packs.map(p => p.id);
         const fam = Run.pickOne(run, ['character', 'mono', 'lands', 'staples', 'random']);
         const pid = pickPackByFamily(run, fam, curIds);
@@ -1221,21 +1513,7 @@
         sh.packs.push({ id: pid, price: PACKS[pid].price, sold: false });
       }
     }
-    // Boostermania: sobres de personaje pueden aparecer como sobres adicionales con baja frecuencia (25%)
-    if (Run.hasShopRelic(run, 'boostermania') && Run.rnd(run) < 0.25) {
-      const curIds = (sh.packs || []).map(p => p.id);
-      const pid = pickPackByFamily(run, 'character', curIds);
-      if (pid && PACKS[pid]) {
-        sh.packs.push({ id: pid, price: PACKS[pid].price, sold: false, boosterBonus: true });
-      }
-    }
     return sh;
-  }
-
-  const prevGenShop20 = Run.genShop;
-  Run.genShop = function (run, focus, options) {
-    const sh = prevGenShop20.call(Run, run, focus, options);
-    return applyShopRelics21(run, sh, !!(options && options.randomSingles));
   };
 
   /* La primera va por la casa: 1er reroll gratis por tienda */
@@ -1246,29 +1524,23 @@
     return prevRerollPrice20.call(Run, run);
   };
 
-  const prevReroll20 = Run.reroll;
-  Run.reroll = function (run) {
-    const ok = prevReroll20.call(Run, run);
-    if (ok && run.shop) applyShopRelics21(run, run.shop, true);
-    return ok;
-  };
-
-  /* 2x1 (mismo tipo/subtipo) + Salieron gemelas (15% copia extra sin repetir sorteo) */
-  function pickSameTypeCard(run, boughtId) {
+  /* 2x1 (mismo color / multicolor) + Salieron gemelas (15% copia extra sin repetir sorteo) */
+  function pickSameColorCard(run, boughtId) {
     const d = CARDS[boughtId];
     if (!d) return null;
-    const subs = (d.types && d.types.length ? d.types : d.sub ? [d.sub] : []).map(x => String(x).toLowerCase());
-    const all = Object.values(CARDS).filter(c => c && c.id !== boughtId && collectible(c) && !c.exclusive && c.type !== 'land');
-    if (subs.length) {
-      const sameSub = all.filter(c => {
-        const cs = (c.types && c.types.length ? c.types : c.sub ? [c.sub] : []).map(x => String(x).toLowerCase());
-        return cs.some(s => subs.includes(s));
-      });
-      if (sameSub.length) return Run.pickOne(run, sameSub).id;
-    }
-    const sameType = all.filter(c => c.type === d.type);
-    if (sameType.length) return Run.pickOne(run, sameType).id;
-    return all.length ? Run.pickOne(run, all).id : null;
+    const colsOf = c => MR.cardColorsOf ? MR.cardColorsOf(c) : [...new Set(String(c.el || '').split('').filter(ch => 'SMNFV'.includes(ch)))];
+    const boughtCols = colsOf(d);
+    const boughtIsMulti = boughtCols.length >= 2;
+    const boughtKey = boughtCols.slice().sort().join('');
+    const all = Object.values(CARDS).filter(c => c && c.id !== boughtId && collectible(c) && !c.retired && !c.exclusive && c.type !== 'land');
+    const samePool = all.filter(c => {
+      const cols = colsOf(c);
+      if (boughtIsMulti) return cols.length >= 2;
+      if (boughtCols.length === 0) return cols.length === 0;
+      return cols.length === 1 && cols[0] === boughtKey;
+    });
+    const pool = samePool.length ? samePool : all;
+    return pool.length ? Run.pickOne(run, pool).id : null;
   }
 
   const origBuy = Run.buy;
@@ -1278,16 +1550,14 @@
     const ok = origBuy.call(Run, run, kind, idx);
     if (!ok) return false;
     if (kind === 'cards') {
-      // 2x1 por tipo/subtipo
-      if (Run.hasShopRelic(run, 'buyOneGetSameType') && !it.extra) {
-        const extra = pickSameTypeCard(run, it.id);
+      if (Run.hasShopRelic(run, 'buyOneGetSameColor') && !it.extra) {
+        const extra = pickSameColorCard(run, it.id);
         if (extra) {
           Run.gainCard(run, extra);
           it.extra = extra;
           run.shop.lastExtra = extra;
         }
       }
-      // Salieron gemelas (15% al comprar carta suelta; no repite sorteo)
       if (Run.hasRunRelic(run, 'twinChance') && Run.rnd(run) < 0.15) {
         Run.addCard(run, it.id);
         it.twinned = true;
@@ -1315,35 +1585,25 @@
     return res;
   };
 
-  /* Efectos al adquirir reliquias: Scalper, Gana consistencia, Ticket de ensueño, Rey de los juegos 1/2/3 */
+  /* Efectos al adquirir reliquias: Scalper, Ticket de ensueño, Rey de los juegos 1/2/3 */
   const origGainRelic = Run.gainRelic;
   Run.gainRelic = function (run, id) {
     const had = run.relics.includes(id);
     origGainRelic.call(Run, run, id);
     if (had || !RELICS[id]) return;
     const r = RELICS[id];
-    // Scalper: añade plaza de sobre a la tienda actual de inmediato
     if (r.shop && r.shop.extraPackSlot && run.shop && !run.shop.minor) {
       const curIds = (run.shop.packs || []).map(p => p.id);
       const pid = pickPackByFamily(run, Run.pickOne(run, ['character', 'mono', 'staples', 'random']), curIds);
-      if (pid && PACKS[pid]) run.shop.packs.push({ id: pid, price: PACKS[pid].price, sold: false });
-    }
-    // Gana consistencia: -10 tamaño de mazo exigido (mínimo 20)
-    if (r.run && r.run.deckSizeDelta) {
-      run.deckSize = Math.max(20, (run.deckSize || 20) + r.run.deckSizeDelta);
-      // Si el mazo actual supera el nuevo tamaño, recortar tierras básicas sobrantes primero
-      while (Run.deckCount(run) > run.deckSize) {
-        const bKey = ELS.split('').find(e => (run.basics[e] || 0) > 0);
-        if (bKey) { run.basics[bKey]--; continue; }
-        if (run.deck.length) run.deck.pop();
-        else break;
+      if (pid && PACKS[pid]) {
+        const disc = Run.shopDiscounts ? Run.shopDiscounts(run).standardPack : 0;
+        const price = Math.max(1, Math.round(PACKS[pid].price * (1 - disc)));
+        run.shop.packs.push({ id: pid, price, sold: false });
       }
     }
-    // Ticket de ensueño: abrir selector de cualquier carta del juego
     if (r.run && r.run.dreamTicket) {
       run.pendingRelicPick = { kind: 'dream_ticket', relicId: id };
     }
-    // Rey de los juegos I, II y III: abrir selector de carta de la colección para imprimir
     if (r.run && r.run.kingLevel) {
       run.pendingRelicPick = {
         kind: 'king_imprint',
@@ -1399,27 +1659,10 @@
     return { ok: true, cardId: d.id, cardName: d.name, level: p.level };
   };
 
-  /* Apuesta con fuego: duplica monedas base por victoria */
-  const prevQuoteReward20 = Run.quoteReward;
-  Run.quoteReward = function (run, n, won, turns, tally, life, duelRecords) {
-    const q = prevQuoteReward20.call(Run, run, n, won, turns, tally, life, duelRecords);
-    if (won && Run.hasRunRelic(run, 'doubleBaseGold')) {
-      const extraBase = q.base || 50;
-      if (extraBase > 0) {
-        q.lines.push(['Apuesta con fuego (×2 base)', extraBase]);
-        q.total += extraBase;
-      }
-    }
-    return q;
-  };
-
-  /* Apuesta con fuego (máx 10 vidas) + pasar cartas impresas de Rey de los juegos al duelo */
+  /* Pasar cartas impresas de Rey de los juegos al duelo */
   const prevDuelConfig20 = Run.duelConfig;
   Run.duelConfig = function (run, n) {
     const cfg = prevDuelConfig20.call(Run, run, n);
-    if (Run.hasRunRelic(run, 'maxLife10')) {
-      cfg.players[0].life = Math.min(10, cfg.players[0].life);
-    }
     const imprints = run.kingImprints ? Object.values(run.kingImprints) : [];
     if (imprints.length) cfg.players[0].kingImprints = imprints;
     return cfg;

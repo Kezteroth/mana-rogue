@@ -17,9 +17,9 @@ test('Un reroll cambia todas las singles y elimina el enfoque y las etiquetas bo
  assert.equal(r.col.length,col,'refrescar no concede cartas');assert.equal(r.gold,gold-price);
 });
 test('Todos los refrescos posteriores renuevan las singles desde el catálogo general',()=>{
- const r=shop();const initial=new Set(M.focusCards('dinosaurios'));let outside=0;
+ const r=shop();r.gold=20000;const initial=new Set(M.focusCards('dinosaurios'));let outside=0;
  for(let k=0;k<100;k++){
-  r.shop.rerolls=0;   // máximo 2 refrescos por visita (maxRerollsPerVisit): cada vuelta simula una visita nueva
+  r.shop.rerolls=0;   // cada vuelta simula una visita nueva tras ganar un duelo
   const old=r.shop.cards.map(c=>c.id),oldNames=old.map(name);assert(Run.reroll(r));
   assert.equal(r.shop.focus,null);assert.equal(r.shop.cards.length,5);assert.equal(new Set(r.shop.cards.map(c=>name(c.id))).size,5);
   for(const it of r.shop.cards){assert(!old.includes(it.id));assert(!oldNames.includes(name(it.id)),'se repite la misma carta con otro ID');assert(!it.tag||it.tag==='uncommon-glow');assert(M.collectible(C[it.id]));assert(!C[it.id].exclusive);if(!initial.has(it.id))outside++;}

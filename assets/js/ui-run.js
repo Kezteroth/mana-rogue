@@ -156,6 +156,29 @@
     detach();
     return true;
   };
+  App.deleteSlot = function (slot) {
+    const book = readBook();
+    const affected = [];
+    if (slot === 'practice') {
+      if (!book.practice) return false;
+      book.practice = null;
+      affected.push(PRACTICE);
+      if (!writeBook(book, affected)) return false;
+      if (App.practice) detach();
+      return true;
+    }
+    const i = +slot;
+    if (!isSlot(i) || !book.slots[i]) return false;
+    book.slots[i] = null;
+    affected.push(slots[i]);
+    if (book.lastSlot === i) {
+      book.lastSlot = null;
+      affected.push(META);
+    }
+    if (!writeBook(book, affected)) return false;
+    if (App.slot === i) detach();
+    return true;
+  };
 
   function screen(html, scrollSelector) {
     const previous = scrollSelector && $(scrollSelector);
@@ -205,7 +228,7 @@
       <div class="homepips">${UI.pips('SMNFVC')}</div>
       <div class="menu">
         ${count ? `<button class="btn gold big shine" ${st()} data-a="savedRuns"><span class="bi">${icon('menu_continue', '🗺️')}</span>Continuar expedición<small>${count} de 3 ranuras ocupadas</small></button>` : ''}
-        ${book.practice ? `<button class="btn big" ${st()} data-a="resume:practice"><span class="bi">${icon('menu_practice', '⚔️')}</span>Continuar duelo libre</button>` : ''}
+        ${book.practice ? `<div class="slot-row"><button class="btn big" ${st()} data-a="resume:practice"><span class="bi">${icon('menu_practice', '⚔️')}</span>Continuar duelo libre</button><button type="button" class="btn danger slot-del-btn" data-a="confirmDeleteSlot:practice:0" aria-label="Borrar duelo libre guardado">🗑️</button></div>` : ''}
         <button class="btn ${count ? '' : 'gold shine'} big" ${st()} data-a="newRun"><span class="bi">${icon('menu_new', '✦')}</span>Nueva expedición<small>3 actos · rutas, reliquias y jefes</small></button>
         <button class="btn big" ${st()} data-a="newRunRush"><span class="bi">⚡</span>Expedición Rush<small>Mazo de tierras aparte · 10 a 15 básicas</small></button>
         <button class="btn big" ${st()} data-a="hallOfFame"><span class="bi">${icon('act_attack', '♛')}</span>Salón de la fama<small>${book.hall.length} expediciones ganadas</small></button>
@@ -245,6 +268,7 @@
   function slotScreen(create, rush) {
     if (create) pendingRush = !!rush;
     const { slots } = readBook();
+    const cFlag = create ? 1 : 0;
     const head = create ? (pendingRush ? '⚡ Nueva Expedición Rush' : 'Nueva expedición') : 'Expediciones guardadas';
     screen(`<main class="expedition-page"><header class="bar"><button class="btn ghost" data-a="home">‹ Inicio</button><h2>${head}</h2><span></span></header>
       <div class="slot-list">${slots.map((d, i) => {
@@ -252,12 +276,31 @@
         if (!d) return `<button class="btn slot-card" data-a="slotNew:${i}"><div><b>${title}</b><small>Libre · ${pendingRush ? 'Iniciar Expedición Rush ⚡' : 'Iniciar expedición'}</small></div><span aria-hidden="true">＋</span></button>`;
         const run = d.run, hKey = !d.dinosaurRoster26 && !run.dinosaurRoster26 && run.starter === 'pantlaza' ? 'ghalta' : run.starter, hero = (MR.resolveStarter ? MR.resolveStarter(hKey, run.profileId) : null) || STARTERS[hKey];
         const tag = run.rush ? ' · ⚡ Rush' : '';
-        return `<button class="btn slot-card" data-a="resume:${i}"><div><b>${title} · ${esc(hero?.name || run.starter)}${tag}</b><small>Acto ${run.map.act + 1} · ${run.stats.wins} victorias · ${run.hearts} alientos</small></div><span aria-hidden="true">›</span></button>`;
-      }).join('')}</div>${create && slots.every(Boolean) ? '<p class="lead">Las tres ranuras están ocupadas. Puedes continuar cualquiera de ellas.</p>' : ''}</main>`);
+        return `<div class="slot-row"><button class="btn slot-card" data-a="resume:${i}"><div><b>${title} · ${esc(hero?.name || run.starter)}${tag}</b><small>Acto ${run.map.act + 1} · ${run.stats.wins} victorias · ${run.hearts} alientos</small></div><span aria-hidden="true">›</span></button><button type="button" class="btn danger slot-del-btn" data-a="confirmDeleteSlot:${i}:${cFlag}" aria-label="Borrar partida ranura ${i + 1}">🗑️ Borrar</button></div>`;
+      }).join('')}</div>${create && slots.every(Boolean) ? '<p class="lead">Las tres ranuras están ocupadas. Puedes continuar cualquiera de ellas o borrar una ranura.</p>' : ''}</main>`);
   }
   UI.actions.newRun = () => slotScreen(true, false);
   UI.actions.newRunRush = () => slotScreen(true, true);
   UI.actions.savedRuns = () => slotScreen(false, false);
+  UI.actions.confirmDeleteSlot = (slot, createFlag) => {
+    const label = slot === 'practice' ? 'el duelo libre guardado' : `la partida de la Ranura ${(+slot) + 1}`;
+    UI.modal(`<div class="eyebrow">Gestión de guardados</div><h2>¿Borrar partida guardada?</h2>
+      <p>Se eliminará permanentemente <b>${esc(label)}</b>. Esta acción no se puede deshacer.</p>
+      <div class="menu">
+        <button class="btn" data-a="closeModal">Cancelar</button>
+        <button class="btn danger" data-a="deleteSlot:${esc(slot)}:${+createFlag ? 1 : 0}">Eliminar partida</button>
+      </div>`);
+  };
+  UI.actions.deleteSlot = (slot, createFlag) => {
+    const target = slot === 'practice' ? 'practice' : +slot;
+    if (App.deleteSlot(target)) {
+      UI.closeModal();
+      sfx.play('tap');
+      UI.toast('Partida guardada eliminada.');
+      if ($('.expedition-page')) slotScreen(!!+createFlag, pendingRush);
+      else UI.home();
+    }
+  };
   UI.actions.slotNew = slot => {
     const i = +slot;
     if (!isSlot(i) || readBook().slots[i]) return slotScreen(true, pendingRush);
@@ -398,7 +441,7 @@
           App.duel.observeRunBoard();
           App.save();
         }
-        return UI.startDuel(App.duel, { title: `${foe.title} · ${foe.name}`, quoteReward: (won, turns, tally, life, rec) => Run.quoteReward(run, n, won, turns, tally, life, rec), onSave: App.save, onExit: saveExit, onEnd: (won, turns, g) => { App.duel = null; Run.duelEnded(run, won, turns, g ? g.s.tally[0] : null, g ? g.P(0).life : null, g?.s.runRecords); App.save(); UI.go(); if (!won && run.state === 'map') UI.toast(`Pierdes un aliento (te quedan ${run.hearts}). Conservas ${run.lastPay.total} monedas de tus puntos.`); } });
+        return UI.startDuel(App.duel, { title: `${foe.title} · ${foe.name}`, quoteReward: (won, turns, tally, life, rec) => Run.quoteReward(run, n, won, turns, tally, life, rec), onSave: App.save, onExit: saveExit, onEnd: (won, turns, g) => { App.duel = null; const evRes = Run.duelEnded(run, won, turns, g ? g.s.tally[0] : null, g ? g.P(0).life : null, g?.s.runRecords); App.save(); UI.go(); if (evRes && evRes.eventChallengeFailed) UI.toast('Desafío perdido. Tu expedición continúa sin pérdida de alientos.'); else if (!won && run.state === 'map') UI.toast(`Pierdes un aliento (te quedan ${run.hearts}). Conservas ${run.lastPay.total} monedas de tus puntos.`); } });
       }
       case 'reward': return rewardScreen();
       case 'shop': return shopScreen();
@@ -414,8 +457,11 @@
   const NAME = { duel: 'Duelo', elite: 'Élite', boss: 'Jefe', shop: 'Tienda', merchant: 'Buhonero', rest: 'Campamento', treasure: 'Tesoro', event: 'Evento', forge: 'Forja', lands: 'Tierras', sanctuary: 'Santuario', arena: 'Arena' };
   function runBar(run) {
     const ok = Run.deckValid(run), fresh = run.col.some(e => e.k > run.seen);
+    const shopLvl = Run.shopLevel ? Run.shopLevel(run) : 1;
+    const panelArt = UI.art && UI.art('ui.shop_panel');
+    const shopPanelBtn = `<button class="btn small shop-lvl-hud-btn" data-a="shopLevelInfo:current" aria-label="Nivel de tienda">${panelArt ? `<img class="shop-hud-ic" src="${esc(panelArt)}" alt="">` : icon('shop', '🏬')} <b>Nv.${shopLvl}</b></button>`;
     return `<header class="runbar">${run.state === 'map' ? UI.artImage('banner_act' + (run.map.act + 1), 'runbar-art') : ''}<div class="rb-top"><button class="iconbtn" data-a="runMenu" aria-label="Menú">☰</button><div class="rb-act">${esc(ACTS[run.map.act].name)}</div>${hearts(run)}<span class="gold">${icon('coin', '🪙')} ${run.gold}</span></div>
-      <div class="rb-bot"><button class="btn small run-relic-button" data-a="runRelics">${icon('relics')} Reliquias <b>${run.relics.filter(id => RELICS[id]).length}</b></button>${run.state === 'map' ? `<button class="btn gold deckbtn shopbtn" data-a="openShop">${icon('shop', '🛒')} Tienda${run.shop && run.shop.focus ? ' ' + UI.focusIcon(run.shop.focus) : ''}</button>` : ''}<button class="btn ${ok ? '' : 'red'} deckbtn" data-a="openDeck">${icon('deck', '🂠')} Mazo ${Run.deckCount(run)}/${run.deckSize}${fresh ? '<i class="dot"></i>' : ''}</button></div></header>`;
+      <div class="rb-bot"><button class="btn small run-relic-button" data-a="runRelics">${icon('relics')} Reliquias <b>${run.relics.filter(id => RELICS[id]).length}</b></button>${shopPanelBtn}${run.state === 'map' ? `<button class="btn gold deckbtn shopbtn" data-a="openShop">${icon('shop', '🛒')} Tienda${run.shop && run.shop.focus ? ' ' + UI.focusIcon(run.shop.focus) : ''}</button>` : ''}<button class="btn ${ok ? '' : 'red'} deckbtn" data-a="openDeck">${icon('deck', '🂠')} Mazo ${Run.deckCount(run)}/${run.deckSize}${fresh ? '<i class="dot"></i>' : ''}</button></div></header>`;
   }
   function mapScreen() {
     const run = App.run, nodes = run.map.nodes, avail = Run.available(run);
@@ -512,7 +558,16 @@
       ${fo ? `<div class="p-relic bonus"><span>${UI.focusIcon(n.focus)}</span><div><b>Premio de la ruta: tienda de ${esc(fo.name)}</b><br>${esc(fo.tx)} Además: ruleta con cartas de este rival y un sobre genérico.</div></div>` : ''}
       ${ok ? `<button class="btn red big" data-a="fight:${id}">${icon('act_attack', '⚔️')} Al duelo</button>` : `<p class="warn">Tu mazo tiene ${Run.deckCount(run)} cartas y necesita ${run.deckSize}.</p><button class="btn gold big" data-a="openDeck">Editar mazo</button>`}</div>`);
   }
-  UI.actions.openShop = () => { if (Run.openShop(App.run)) { sfx.play('coin'); App.save(); UI.go(); } };
+  UI.actions.openShop = () => {
+    if (Run.openShop(App.run)) {
+      sfx.play('coin');
+      App.save();
+      if (App.run.shop && App.run.shop.interestEarned > 0) {
+        UI.toast(`💰 Interés compuesto: +${App.run.shop.interestEarned} 🪙`);
+      }
+      UI.go();
+    }
+  };
   let fighting = false;
   UI.actions.fight = id => {
     if (fighting) return;
@@ -618,7 +673,10 @@
   };
   UI.actions.rwDone = () => {
     const run = App.run, act = run.map.act; pick = { card: null, relic: null };
-    Run.finishReward(run); App.save();
+    Run.finishReward(run);
+    if (run.lastScrapRejectGold > 0) UI.toast(`⚙️ Chatarra valiosa: +${run.lastScrapRejectGold} 🪙 al rechazar carta`);
+    else if (run.state === 'shop' && run.shop && run.shop.interestEarned > 0) UI.toast(`💰 Interés compuesto: +${run.shop.interestEarned} 🪙`);
+    App.save();
     if (run.map.act !== act && run.state !== 'won') return actIntro();
     UI.go();
   };
@@ -642,22 +700,71 @@
     </main>`, '.duel-reward .pad');
   }
 
-  /* ── mercader y campamento ── */
+  /* ── mercader y tienda (Niveles 1–6, servicios, tierras especiales y sobres premium) ── */
   let shopFx = false, shopLvlUpFx = false, shopBusy = false, shopTab = 'cards', visibleShop = null;
   function shopScreen() {
     UI.audio?.setScene('shop');
     const run = App.run, sh = run.shop, focus = sh.focus && MR.FOCUS[sh.focus];
     if (visibleShop !== sh) { shopTab = 'cards'; visibleShop = sh; }
+    const shopLvl = Run.shopLevel ? Run.shopLevel(run) : 1;
+    const shopMaxLvl = (MR.ECONOMY && MR.ECONOMY.shopMaxLevel) || 6;
     const categories = sh.minor
       ? [['challas', 'Vender challas'], ['packs', 'Sobres raros'], ['cards', 'Cartas']]
-      : [['cards', 'Cartas'], ['packs', 'Sobres'], ['relics', 'Reliquias']];
+      : [
+          ['cards', 'Cartas'],
+          ['packs', 'Sobres'],
+          ...(shopLvl >= 5 ? [['lands', 'Tierras']] : []),
+          ['relics', 'Reliquias'],
+          ['services', 'Servicios']
+        ];
     if (!categories.some(([k]) => k === shopTab)) shopTab = sh.minor ? 'challas' : 'cards';
     const challasList = sh.minor && Run.sellableChallas ? Run.sellableChallas(run) : [];
     const tabs = categories.map(([key, title]) => [key, title,
-      key === 'services' ? (sh.serviceUsed ? '✓' : 2)
+      key === 'services' ? (shopLvl >= 6 ? 4 : shopLvl >= 3 ? 3 : 2)
       : key === 'challas' ? `${sh.buyBudget || 0}🪙`
+      : key === 'lands' ? (sh.specialLands || []).filter(it => !it.sold).length
+      : key === 'packs' ? (sh.packs || []).filter(it => !it.sold).length + (sh.premiumPacks || []).filter(it => !it.sold).length
       : (sh[key] || []).filter(it => !it.sold).length]);
-    const cfgSvc = (MR.BALANCE_CONFIG && MR.BALANCE_CONFIG.services) || { removeCard: 30, transformCard: 40 };
+    const renderPackItem = (it, i, kind) => {
+      const label = it.markup ? 'Precio de ruta' : it.premium ? 'Premium' : it.boosterBonus ? 'Boostermania' : it.gift ? 'Regalo del acto' : it.id === Run.personalPack(run) ? 'Tu personaje' : '';
+      const item = (label ? `<span class="giftribbon">${label}</span>` : '') + UI.packHTML(it.id, { attrs: ` data-a="packInfo:${it.id}"` });
+      const enabled = !shopBusy && !it.sold && run.gold >= it.price;
+      const price = it.sold ? 'Vendido' : it.price ? icon('coin', '🪙') + ' ' + it.price : 'Gratis';
+      return `<div class="shopitem ${it.sold ? 'sold' : ''}">${item}
+        <button class="btn ${enabled ? 'gold' : ''}" data-a="buy:${kind}:${i}" ${enabled ? '' : 'disabled'}>${price}</button></div>`;
+    };
+    const renderServices = () => {
+      const relics = (run.relics || []).filter(id => RELICS[id]);
+      const spares = Run.sellableSpareCards ? Run.sellableSpareCards(run) : [];
+      const transPrice = Run.transmutePrice ? Run.transmutePrice(run) : 35;
+      const hasTransmuter = shopLvl >= 3;
+      const hasCloner = shopLvl >= 6;
+      const hasScrap = Run.hasRunRelic && Run.hasRunRelic(run, 'scrapBonus');
+      return `<div class="choices">
+          <button class="choice" data-a="shopSvcModal:transmute" ${!hasTransmuter || (transPrice > 0 && run.gold < transPrice) || !(run.col && run.col.length) ? 'disabled' : ''}>
+            <span>🔄</span><b>Transmutador (Nv. 3+) · ${transPrice === 0 ? 'GRATIS' : icon('coin', '🪙') + ' ' + transPrice}</b>
+            <p>${hasTransmuter ? 'Cambia 1 carta de tu colección por otra aleatoria de la misma rareza (de cualquier color).' : 'Se desbloquea en Tienda Nivel 3.'}</p>
+          </button>
+          <button class="choice" data-a="shopSvcModal:clone" ${!hasCloner || !(run.col && run.col.length) ? 'disabled' : ''}>
+            <span>⚒️</span><b>Clonador · Forja (Nv. 6)</b>
+            <p>${hasCloner ? 'Paga oro según rareza (30/50/85/130 🪙) para duplicar una carta que ya posees.' : 'Se desbloquea en Tienda Nivel 6.'}</p>
+          </button>
+        </div>
+        <div class="shop-svc-section">
+          <h4>Vender reliquias (45 % de su valor)</h4>
+          <div class="shop-svc-relics">${relics.length ? relics.map(rid => {
+            const p = Run.sellRelicPrice ? Run.sellRelicPrice(rid) : 45;
+            return `<button class="btn small" data-a="shopSellRelic:${esc(rid)}">${UI.relicIcon(RELICS[rid])} ${esc(RELICS[rid].name)} · +${p} 🪙</button>`;
+          }).join('') : '<p class="mute">No llevas reliquias para vender.</p>'}</div>
+        </div>
+        <div class="shop-svc-section">
+          <h4>Vender cartas sobrantes (fuera del mazo activo)${hasScrap ? ' · <span class="gold">+15 🪙 Chatarra valiosa</span>' : ''}</h4>
+          <div class="shop-stock cardrow">${spares.length ? spares.slice(0, 18).map(e => {
+            const p = Run.sellSpareCardPrice ? Run.sellSpareCardPrice(run, e.id) : 5;
+            return `<div class="shopitem">${UI.cardHTML(e.id)}<button class="btn gold" data-a="shopSellSpare:${e.k}">Vender · +${p} 🪙</button></div>`;
+          }).join('') : '<p class="mute">Todas tus cartas están en tu mazo activo o son básicas.</p>'}</div>
+        </div>`;
+    };
     const offers = shopTab === 'challas'
       ? `<div style="padding:4px 0 10px"><p class="lead">El buhonero compra cartas que <b>no estén en tu mazo activo</b> por <b>1 🪙</b> cada una. Se pierden por esta expedición.</p>
           <p class="mute">Oro restante del buhonero: <b>${sh.buyBudget || 0} / ${sh.buyBudgetMax || 15} 🪙</b></p></div>
@@ -665,16 +772,20 @@
             <button class="btn ${(sh.buyBudget || 0) > 0 ? 'gold' : ''}" data-a="sellChalla:${e.k}" ${(sh.buyBudget || 0) > 0 ? '' : 'disabled'}>Vender · +1 🪙</button></div>`).join('')
           : '<p class="mute">No tienes cartas sobrantes fuera de tu mazo activo para vender.</p>'}</div>`
       : shopTab === 'services'
-      ? `<div class="choices">
-          <button class="choice" data-a="shopService:remove" ${sh.serviceUsed || run.gold < cfgSvc.removeCard || !Run.removableCards(run).length ? 'disabled' : ''}>
-            <span>🗑️</span><b>Eliminar carta · ${icon('coin', '🪙')} ${cfgSvc.removeCard}</b>
-            <p>${sh.serviceUsed ? 'Servicio ya usado en esta visita.' : 'Retira 1 carta no-tierra de tu expedición para depurar tu mazo.'}</p>
-          </button>
-          <button class="choice" data-a="shopService:transform" ${sh.serviceUsed || run.gold < cfgSvc.transformCard || !Run.removableCards(run).length ? 'disabled' : ''}>
-            <span>🔄</span><b>Transformar carta · ${icon('coin', '🪙')} ${cfgSvc.transformCard}</b>
-            <p>${sh.serviceUsed ? 'Servicio ya usado en esta visita.' : 'Convierte 1 carta no-tierra en otra de función similar.'}</p>
-          </button>
-        </div>`
+      ? renderServices()
+      : shopTab === 'lands'
+      ? (sh.specialLands || []).map((it, i) => {
+          const item = `<span class="giftribbon">Especial</span>` + UI.cardHTML(it.id);
+          const enabled = !shopBusy && !it.sold && run.gold >= it.price;
+          const price = it.sold ? 'Vendido' : icon('coin', '🪙') + ' ' + it.price;
+          return `<div class="shopitem ${it.sold ? 'sold' : ''}">${item}
+            <button class="btn ${enabled ? 'gold' : ''}" data-a="buy:specialLands:${i}" ${enabled ? '' : 'disabled'}>${price}</button></div>`;
+        }).join('')
+      : shopTab === 'packs'
+      ? (sh.packs || []).map((it, i) => renderPackItem(it, i, 'packs')).join('') +
+        (shopLvl >= 4 && (sh.premiumPacks || []).length
+          ? `<h3 class="shop-subsec-title">👑 Sobres Premium (Nivel 4+)</h3>` + sh.premiumPacks.map((it, i) => renderPackItem(it, i, 'premiumPacks')).join('')
+          : '')
       : (sh[shopTab] || []).map((it, i) => {
           let item, lock = '';
           let glowCls = '';
@@ -692,9 +803,6 @@
             const haloEl = haloKind ? `<span class="${haloCls}${haloArt ? ' has-art' : ''}" aria-hidden="true">${haloArt ? `<img src="${haloArt}" alt="">` : ''}</span>` : '';
             const cardHtml = UI.cardHTML(it.id, { extra: tag ? `<span class="new tag-${tag[0]}">${tag[1]}</span>` : '' });
             item = haloKind ? `<div class="shop-card-wrap ${glowCls}">${haloEl}${cardHtml}</div>` : cardHtml;
-          } else if (shopTab === 'packs') {
-            const label = it.markup ? 'Precio de ruta' : it.boosterBonus ? 'Boostermania' : it.gift ? 'Regalo del acto' : it.id === Run.personalPack(run) ? 'Tu personaje' : '';
-            item = (label ? `<span class="giftribbon">${label}</span>` : '') + UI.packHTML(it.id, { attrs: ` data-a="packInfo:${it.id}"` });
           } else {
             item = relicCard(it.id, false, 'relicInfo:' + it.id);
             if (!it.sold) lock = `<button class="lock" data-a="shopLock:${i}" aria-label="${it.locked ? 'Desbloquear reliquia' : 'Bloquear reliquia'}">${icon(it.locked ? 'lock_closed' : 'lock_open', it.locked ? '🔒' : '🔓')}</button>`;
@@ -704,40 +812,34 @@
           return `<div class="shopitem ${it.sold ? 'sold' : ''} ${it.locked ? 'locked' : ''} ${glowCls}">${item}${lock}
             <button class="btn ${enabled ? 'gold' : ''}" data-a="buy:${shopTab}:${i}" ${enabled ? '' : 'disabled'}>${price}</button></div>`;
         }).join('');
-    const maxR = sh.maxRerolls != null ? sh.maxRerolls : ((MR.BALANCE_CONFIG && MR.BALANCE_CONFIG.maxRerollsPerVisit) || 2);
-    const leftR = Math.max(0, maxR - (sh.rerolls || 0));
     const canRr = !shopBusy && (Run.canReroll ? Run.canReroll(run) : run.gold >= Run.rerollPrice(run));
     const rrPrice = Run.rerollPrice(run);
-    const reroll = `<button class="btn reroll" data-a="shopReroll" ${canRr ? '' : 'disabled'}>${leftR ? `Refrescar (${leftR}) · ${rrPrice === 0 ? 'GRATIS' : icon('coin', '🪙') + ' ' + rrPrice}` : 'Sin refrescos'}</button>`;
+    const reroll = `<button class="btn reroll" data-a="shopReroll" ${canRr ? '' : 'disabled'}>${icon('reroll', '🎲')} Refrescar · ${rrPrice === 0 ? 'GRATIS' : icon('coin', '🪙') + ' ' + rrPrice}</button>`;
     const minorRest = sh.minor
       ? `<button class="btn ${!sh.freeRestUsed && run.hearts < run.heartsMax ? 'gold' : ''}" data-a="merchantRest" ${sh.freeRestUsed || run.hearts >= run.heartsMax ? 'disabled' : ''}>${sh.freeRestUsed ? 'Descanso usado ✓' : run.hearts >= run.heartsMax ? 'Alientos al máx.' : '⛺ Descanso gratis (+1 ♥)'}</button>`
       : '';
     const shopTitle = sh.minor ? 'Buhonero de ruta' : focus ? `Tienda bonus · ${esc(focus.name)}` : 'Tienda principal';
-    const shopLvl = Run.shopLevel ? Run.shopLevel(run) : 1;
-    const shopMaxLvl = (MR.ECONOMY && MR.ECONOMY.shopMaxLevel) || 7;
     const upgPrice = Run.shopLevelUpPrice ? Run.shopLevelUpPrice(run) : 100;
     const canUpg = !shopBusy && !!(Run.canUpgradeShop && Run.canUpgradeShop(run));
     const lvlArt = UI.art && UI.art('ui.shop_level_' + shopLvl);
     const upgArt = UI.art && UI.art('ui.shop_levelup');
     const pips = Array.from({ length: shopMaxLvl }, (_, k) => `<i class="${k < shopLvl ? 'on' : ''}"></i>`).join('');
     const levelBar = sh.minor ? '' : `<div class="shop-level-bar lvl-${shopLvl}">
-      <button class="shop-lvl-badge" data-a="shopLevelInfo" aria-label="Nivel de tienda ${shopLvl} de ${shopMaxLvl}. Toca para ver el siguiente nivel">
+      <button class="shop-lvl-badge" data-a="shopLevelInfo:current" aria-label="Nivel de tienda ${shopLvl} de ${shopMaxLvl}. Toca para ver el siguiente nivel">
         <span class="shop-lvl-emblem">${lvlArt ? `<img class="shop-lvl-img" src="${lvlArt}" alt="">` : '<span class="shop-lvl-crest" aria-hidden="true">★</span>'}</span>
         <span class="shop-lvl-text"><b>Nivel ${shopLvl}</b><small>de ${shopMaxLvl} · ver mejoras</small><span class="shop-lvl-pips" aria-hidden="true">${pips}</span></span>
       </button>
       <button class="btn shop-upgrade-btn ${canUpg ? 'gold' : ''}" data-a="shopUpgrade" ${canUpg ? '' : 'disabled'}>
         ${upgArt ? `<img class="shop-upg-ic" src="${upgArt}" alt="">` : '<span class="shop-upg-ic" aria-hidden="true">⬆️</span>'}
-        <span>${shopLvl >= shopMaxLvl ? 'Nivel máx.' : `Mejorar tienda<small>${upgPrice} ${icon('coin', '🪙')}</small>`}</span>
+        <span>${shopLvl >= shopMaxLvl ? 'Nivel máx.' : `Mejorar tienda${run.nextShopUpgradeDiscount ? ' (-50%)' : ''}<small>${upgPrice} ${icon('coin', '🪙')}</small>`}</span>
       </button>
     </div>`;
-    const emptyMsg = (shopTab === 'relics' && !sh.minor && shopLvl < 3)
-      ? '<p class="mute">Las reliquias se desbloquean al mejorar la tienda al nivel 3.</p>'
-      : '<p class="mute">Sin ofertas en esta sección.</p>';
+    const emptyMsg = '<p class="mute">Sin ofertas en esta sección.</p>';
     screen(`<main class="reward shop compact-flow">${runBar(run)}
-      ${flowHeading('shop', shopTitle, (sh.randomSingles ? '<p class="mute">Stock renovado · reroll aleatorio</p>' : sh.minor ? '<p class="mute">Compra tus challas (1 🪙 c/u), vende sobres raros y ofrece descanso gratuito</p>' : '') + levelBar)}
+      ${flowHeading('shop', shopTitle, (sh.randomSingles ? '<p class="mute">Stock renovado · reroll escalable</p>' : sh.minor ? '<p class="mute">Compra tus challas (1 🪙 c/u), vende sobres raros y ofrece descanso gratuito</p>' : '') + levelBar)}
       ${tabStrip(tabs, shopTab, 'shopTab', 'Inventario de la tienda')}
       <div class="pad flow-panel">
-        <div class="${shopTab === 'services' ? '' : 'shop-stock ' + (shopTab === 'cards' ? 'cardrow' : shopTab === 'packs' ? 'packrow' : 'relicrow')}">${offers || emptyMsg}</div>
+        <div class="${shopTab === 'services' ? '' : 'shop-stock ' + (shopTab === 'cards' || shopTab === 'lands' ? 'cardrow' : shopTab === 'packs' ? 'packrow' : 'relicrow')}">${offers || emptyMsg}</div>
       </div>
       ${flowFoot(minorRest + reroll + `<button class="btn gold" data-a="leaveNode">${sh.minor ? 'Continuar expedición ›' : 'Volver al mapa'}</button>`)}
     </main>`, '.shop .pad');
@@ -753,7 +855,7 @@
     }
   }
   UI.actions.shopTab = tab => {
-    if (shopBusy || !['cards', 'packs', 'relics', 'challas'].includes(tab)) return;
+    if (shopBusy || !['cards', 'packs', 'lands', 'relics', 'challas', 'services'].includes(tab)) return;
     shopTab = tab;
     scrollPanelTop();
     shopScreen();
@@ -763,7 +865,46 @@
     const res = Run.sellChalla ? Run.sellChalla(run, +colKey) : { ok: false };
     if (!res.ok) { sfx.play('nope'); return UI.toast(res.reason || 'No se pudo vender.'); }
     sfx.play('coin'); App.save();
-    UI.toast(`Vendiste ${CARDS[res.cardId].name} por +1 🪙 (quedan ${res.budgetLeft} 🪙 al buhonero).`);
+    UI.toast(`Vendiste ${CARDS[res.cardId].name} por +${res.gold || 1} 🪙 (quedan ${res.budgetLeft} 🪙 al buhonero).`);
+    shopScreen();
+  };
+  UI.actions.shopSellRelic = relicId => {
+    const run = App.run;
+    const res = Run.sellRelic ? Run.sellRelic(run, relicId) : { ok: false };
+    if (!res.ok) { sfx.play('nope'); return UI.toast(res.reason || 'No se pudo vender.'); }
+    sfx.play('coin'); App.save();
+    UI.toast(`Vendiste ${RELICS[relicId].name} por +${res.gold} 🪙.`);
+    shopScreen();
+  };
+  UI.actions.shopSellSpare = colKey => {
+    const run = App.run;
+    const res = Run.sellSpareCard ? Run.sellSpareCard(run, +colKey) : { ok: false };
+    if (!res.ok) { sfx.play('nope'); return UI.toast(res.reason || 'No se pudo vender.'); }
+    sfx.play('coin'); App.save();
+    UI.toast(`Vendiste ${CARDS[res.cardId].name} por +${res.gold} 🪙.`);
+    shopScreen();
+  };
+  UI.actions.shopSvcModal = mode => {
+    const run = App.run;
+    const isClone = mode === 'clone';
+    const list = (run && run.col ? run.col : []).filter(e => CARDS[e.id] && !CARDS[e.id].basic);
+    if (!list.length) return UI.toast('No tienes cartas elegibles.');
+    UI.modal(`<div class="eyebrow">Servicio de Tienda</div>
+      <h2>${isClone ? '⚒️ Clonador · Elige una carta para duplicar' : '🔄 Transmutador · Elige una carta (misma rareza, cualquier color)'}</h2>
+      <div class="cardrow flow-row">${list.slice(0, 36).map(e => {
+        const p = isClone ? Run.cloneCardPrice(run, e.id) : Run.transmutePrice(run);
+        return UI.cardHTML(e.id, { extra: `<span class="new tag-a">${p === 0 ? 'GRATIS' : p + ' 🪙'}</span>`, attrs: ` data-a="shopSvcDo:${mode}:${e.k}"` });
+      }).join('')}</div>
+      <button class="btn ghost" data-a="closeModal">Cancelar</button>`);
+  };
+  UI.actions.shopSvcDo = (mode, colKey) => {
+    const run = App.run;
+    const res = mode === 'clone' ? Run.cloneCard(run, +colKey) : Run.transmuteCard(run, +colKey);
+    if (!res.ok) { sfx.play('nope'); return UI.toast(res.reason || 'Error en servicio.'); }
+    UI.closeModal(); sfx.play('buff'); App.save();
+    UI.toast(mode === 'clone'
+      ? `⚒️ Duplicaste ${CARDS[res.cardId].name} por ${res.cost} 🪙.`
+      : `🔄 ${CARDS[res.fromId].name} transmutó en ${CARDS[res.toId].name}.`);
     shopScreen();
   };
   UI.actions.merchantRest = () => {
@@ -860,28 +1001,48 @@
     shopLvlUpFx = { from: fromLvl, to: res.level };
     shopScreen();
   };
-  UI.actions.shopLevelInfo = () => {
+  UI.actions.shopLevelInfo = tab => {
     const run = App.run;
     if (!run) return;
     const cur = Run.shopLevel ? Run.shopLevel(run) : 1;
-    const maxL = (MR.ECONOMY && MR.ECONOMY.shopMaxLevel) || 7;
-    const next = cur < maxL ? cur + 1 : null;
+    const maxL = (MR.ECONOMY && MR.ECONOMY.shopMaxLevel) || 6;
+    const activeTab = tab === 'next' ? 'next' : 'current';
     const curSpec = Run.shopLevelSpec ? Run.shopLevelSpec(cur) : { summary: '' };
+    const next = cur < maxL ? cur + 1 : null;
     const nextSpec = next && Run.shopLevelSpec ? Run.shopLevelSpec(next) : null;
-    const cost = Run.shopLevelUpPrice ? Run.shopLevelUpPrice(run) : 100;
-    const rows = [];
-    for (let lv = 1; lv <= maxL; lv++) {
-      const sp = Run.shopLevelSpec ? Run.shopLevelSpec(lv) : null;
-      if (!sp) continue;
-      rows.push(`<li class="${lv === cur ? 'cur' : lv === next ? 'nxt' : ''}"><b>Nv. ${lv}</b> · ${esc(sp.summary)}</li>`);
-    }
-    UI.modal(`<div class="eyebrow">Nivel de tienda · Nv. ${cur} / ${maxL}</div>
-      <h2>${next ? `Siguiente nivel (Nv. ${next}) · ${cost} 🪙` : 'Tienda al nivel máximo'}</h2>
-      <p class="lead">${next && nextSpec ? esc(nextSpec.summary) : esc(curSpec.summary)}</p>
-      ${next ? '<p class="mute">Al subir de nivel, la oferta actual se regenera gratis con las reglas del nuevo nivel.</p>' : ''}
-      <ul class="shop-lvl-list">${rows.join('')}</ul>
-      <button class="btn gold" data-a="closeModal">Entendido</button>`);
+    const cost = next && Run.shopLevelUpPrice ? Run.shopLevelUpPrice(run) : 0;
+    const curArt = UI.art && UI.art('ui.shop_level_' + cur);
+    const nextArt = next && UI.art && UI.art('ui.shop_level_' + next);
+    const curBonuses = Run.shopCumulativeBonuses ? Run.shopCumulativeBonuses(cur) : [curSpec.summary];
+    const nextUnlocks = nextSpec && (nextSpec.unlocks || [nextSpec.summary]);
+
+    const body = activeTab === 'next'
+      ? (next && nextSpec
+          ? `<div class="shop-lvl-preview shop-next-silhouette">${nextArt ? `<img src="${esc(nextArt)}" alt="Silueta tienda nivel ${next}">` : '<span>?</span>'}</div>
+             <h2>Próximo nivel: Nv. ${next} · ${esc(nextSpec.title || '')}</h2>
+             <p class="lead">Coste de mejora: <b>${cost} ${icon('coin', '🪙')}</b>${run.nextShopUpgradeDiscount ? ' <small class="gold">(-50 % evento)</small>' : ''}</p>
+             <ul class="shop-lvl-bonuses">${nextUnlocks.map(x => `<li><b>+</b> ${esc(x)}</li>`).join('')}</ul>`
+          : `<div class="shop-lvl-preview">${curArt ? `<img src="${esc(curArt)}" alt="Tienda nivel máximo">` : ''}</div>
+             <h2>Nivel máximo alcanzado (Nv. ${maxL})</h2>
+             <p class="lead">Ya disfrutaste todas las mejoras y descuentos de la tienda.</p>`)
+      : `<div class="shop-lvl-preview">${curArt ? `<img src="${esc(curArt)}" alt="Tienda nivel ${cur}">` : ''}</div>
+         <h2>Nivel ${cur} · ${esc(curSpec.title || 'Tienda actual')}</h2>
+         <ul class="shop-lvl-bonuses">${curBonuses.map(x => `<li>✓ ${esc(x)}</li>`).join('')}</ul>`;
+
+    UI.modal(`<div class="shop-lvl-modal">
+      <div class="eyebrow">Nivel de tienda · Nv. ${cur} / ${maxL}</div>
+      <div class="shop-lvl-tabs">
+        <button class="pill ${activeTab === 'current' ? 'on' : ''}" data-a="shopLevelInfo:current">Tienda actual</button>
+        <button class="pill ${activeTab === 'next' ? 'on' : ''}" data-a="shopLevelInfo:next">Ver bonos de la próxima tienda</button>
+      </div>
+      ${body}
+      <div class="menu">
+        ${activeTab === 'next' && next && run.state === 'shop' && Run.canUpgradeShop && Run.canUpgradeShop(run) ? `<button class="btn gold" data-a="shopModalUpgrade">Mejorar tienda ahora (${cost} 🪙)</button>` : ''}
+        <button class="btn" data-a="closeModal">Cerrar</button>
+      </div>
+    </div>`);
   };
+  UI.actions.shopModalUpgrade = () => { UI.closeModal(); UI.actions.shopUpgrade(); };
   UI.actions.shopLock = i => { if (!shopBusy && Run.lockRelic(App.run, +i)) { sfx.play('tap'); App.save(); shopScreen(); } };
   UI.actions.buy = (kind, i) => {
     const run = App.run; if (shopBusy) return;
@@ -906,15 +1067,61 @@
   }
   UI.actions.rest = c => { const run = App.run; sfx.play(c === 'heal' ? 'heal' : 'tap'); Run.rest(run, c); App.save(); UI.go(); };
 
-  /* ── eventos atómicos de Expediciones 2.0 (9 eventos) ── */
-  let evRef = null, evPick = { card: null, col: null, mode: 'remove' };
+  /* ── eventos atómicos y dinámicos de Expediciones (incluye los 4 eventos v0.2.91) ── */
+  let evRef = null, evPick = { card: null, col: null, mode: 'remove', multi: [] };
   function eventScreen() {
     const run = App.run, ev = run.event;
     if (!ev) { Run.leave(run); App.save(); return UI.go(); }
-    if (evRef !== ev) { evRef = ev; evPick = { card: null, col: null, mode: 'remove' }; }
+    if (evRef !== ev) { evRef = ev; evPick = { card: null, col: null, mode: 'remove', multi: [] }; }
     let body = '', foot = '<button class="btn ghost" data-a="evAct:skip">Continuar sin elegir</button>';
 
-    if (ev.kind === 'shadow_dealer') {
+    if (ev.kind === 'relic_ground') {
+      const art = UI.art && UI.art('event.relic_ground');
+      const freeR = ev.freeRelic && RELICS[ev.freeRelic];
+      const riskR = ev.riskRelic && RELICS[ev.riskRelic];
+      const canRisk = !!(riskR && run.gold >= (ev.riskCost || 40));
+      body = `${art ? `<div class="event-portrait"><img src="${esc(art)}" alt="${esc(ev.title)}"></div>` : ''}
+        <p class="lead">${esc(ev.desc)}</p>
+        <div class="choices">
+          ${freeR ? `<button class="choice" data-a="evAct:takeFree"><span>${UI.relicIcon(freeR)}</span><b>Recoger ${esc(freeR.name)} · Gratis (${esc(freeR.rarity)})</b><p>${esc(freeR.tx)}</p></button>` : ''}
+          ${riskR ? `<button class="choice" data-a="evAct:takeRisk" ${canRisk ? '' : 'disabled'}><span>${UI.relicIcon(riskR)}</span><b>Forzar el cofre · ${esc(riskR.name)} (${esc(riskR.rarity)}) · ${icon('coin', '🪙')} ${ev.riskCost || 40}</b><p>${esc(riskR.tx)} <small class="warn">(Riesgo: −3 vidas iniciales en tu próximo duelo)</small></p></button>` : ''}
+        </div>`;
+    } else if (ev.kind === 'relic_guardian') {
+      const art = UI.art && UI.art('event.relic_guardian');
+      const guard = ev.foe && MR.FOES[ev.foe];
+      const rel = ev.relic && RELICS[ev.relic];
+      const okDeck = Run.deckValid(run);
+      body = `${art ? `<div class="event-portrait"><img src="${esc(art)}" alt="${esc(ev.title)}"></div>` : ''}
+        <p class="lead">${esc(ev.desc)}</p>
+        ${guard ? `<p><b>Guardián:</b> ${esc(guard.name)}</p>` : ''}
+        ${rel ? `<div class="relicrow flow-row">${relicCard(rel.id, true, 'relicInfo:' + rel.id)}</div>` : ''}
+        ${!okDeck ? `<p class="warn">Tu mazo tiene ${Run.deckCount(run)} cartas y necesita ${run.deckSize}.</p>` : ''}`;
+      foot = `<button class="btn red" data-a="evAct:fight" ${okDeck ? '' : 'disabled'}>⚔️ Enfrentar al guardián</button>` + foot;
+    } else if (ev.kind === 'one_shot_challenge') {
+      const art = UI.art && UI.art('event.one_shot');
+      const rival = ev.foe && MR.FOES[ev.foe];
+      const okDeck = Run.deckValid(run);
+      body = `${art ? `<div class="event-portrait"><img src="${esc(art)}" alt="${esc(ev.title)}"></div>` : ''}
+        <p class="lead">${esc(ev.desc)}</p>
+        ${rival ? `<p><b>Retador:</b> ${esc(rival.name)}</p>` : ''}
+        <div class="p-relic bonus"><span>🏆</span><div><b>Recompensa si ganas:</b><br>${esc(ev.prizeLabel || '')}</div></div>
+        <p class="mute">Garantía: perder este desafío no te quita vidas/alientos de expedición ni termina la ruta.</p>
+        ${!okDeck ? `<p class="warn">Tu mazo tiene ${Run.deckCount(run)} cartas y necesita ${run.deckSize}.</p>` : ''}`;
+      foot = `<button class="btn gold" data-a="evAct:fight" ${okDeck ? '' : 'disabled'}>⚔️ Aceptar desafío</button>` + foot;
+    } else if (ev.kind === 'pulverizer_station') {
+      const art = UI.art && UI.art('event.pulverizer');
+      const elig = Run.pulverizeEligible ? Run.pulverizeEligible(run) : [];
+      const selected = Array.isArray(evPick.multi) ? evPick.multi : [];
+      const ready = selected.length >= 8 && selected.length <= 10;
+      const hasScrap = Run.hasRunRelic && Run.hasRunRelic(run, 'scrapBonus');
+      body = `${art ? `<div class="event-portrait"><img src="${esc(art)}" alt="${esc(ev.title)}"></div>` : ''}
+        <p class="lead">${esc(ev.desc)}${hasScrap ? ' <b>(Chatarra valiosa: +15 🪙 por carta)</b>' : ''}</p>
+        <p class="mute">Seleccionadas: <b>${selected.length} / 8–10</b> · Elegibles: ${elig.length}</p>
+        ${elig.length >= 8 ? `<div style="margin-bottom:8px"><button class="btn small" data-a="evAutoSelect:8">Seleccionar 8 automáticamente</button></div>` : '<p class="warn">Necesitas al menos 8 cartas sobrantes fuera de tu mazo activo.</p>'}
+        <div class="cardrow flow-row">${elig.slice(0, 30).map(e => UI.cardHTML(e.id, { cls: selected.includes(e.k) ? 'in' : '', attrs: ` data-a="evToggleMulti:${e.k}"` })).join('')}</div>`;
+      foot = `<button class="btn gold" data-a="evAct:pulverizeBuff" ${ready ? '' : 'disabled'}>⚡ Bono (+120 🪙 + 1 sobre al ganar)</button>
+        <button class="btn" data-a="evAct:pulverizeRarity" ${ready ? '' : 'disabled'}>💎 Carta rara/mítica</button>` + foot;
+    } else if (ev.kind === 'shadow_dealer') {
       const portrait = `<div style="max-width:240px;margin:0 auto 12px;border-radius:14px;overflow:hidden;border:2px solid #8c6d3f;box-shadow:0 8px 28px rgba(0,0,0,.85)"><img src="art/mtrogue/event_shadow.webp" alt="El Sujeto de las Sombras" style="width:100%;display:block"></div>`;
       if (ev.resolved && ev.outcome) {
         const o = ev.outcome;
@@ -1004,13 +1211,31 @@
   }
   UI.actions.evSelectCard = id => { evPick.card = evPick.card === id ? null : id; sfx.play('tap'); eventScreen(); };
   UI.actions.evSelectCol = k => { evPick.col = evPick.col === +k ? null : +k; sfx.play('tap'); eventScreen(); };
+  UI.actions.evToggleMulti = k => {
+    const key = +k;
+    evPick.multi = Array.isArray(evPick.multi) ? evPick.multi : [];
+    const ix = evPick.multi.indexOf(key);
+    if (ix >= 0) evPick.multi.splice(ix, 1);
+    else if (evPick.multi.length < 10) evPick.multi.push(key);
+    sfx.play('tap'); eventScreen();
+  };
+  UI.actions.evAutoSelect = count => {
+    const elig = Run.pulverizeEligible ? Run.pulverizeEligible(App.run) : [];
+    evPick.multi = elig.slice(0, Math.min(10, Math.max(8, +count || 8))).map(e => e.k);
+    sfx.play('tap'); eventScreen();
+  };
   UI.actions.evMode = m => { evPick.mode = m === 'transform' ? 'transform' : 'remove'; sfx.play('tap'); eventScreen(); };
   UI.actions.evAct = (action, arg) => {
     const run = App.run;
-    let a1 = arg, a2;
+    let actName = action, a1 = arg, a2;
     if (action === 'sacrifice') { a1 = evPick.col; a2 = evPick.card; }
     else if (action === 'remove' || action === 'transform' || action === 'bet') { a1 = evPick.col; }
-    const res = Run.resolveEvent(run, action, a1, a2);
+    else if (action === 'pulverizeBuff' || action === 'pulverizeRarity') {
+      actName = 'pulverize';
+      a1 = Array.isArray(evPick.multi) ? evPick.multi.slice() : [];
+      a2 = action === 'pulverizeRarity' ? 'rarity' : 'buff';
+    }
+    const res = Run.resolveEvent(run, actName, a1, a2);
     if (!res.ok) { sfx.play('nope'); return UI.toast(res.msg || 'Acción no disponible.'); }
     sfx.play(action === 'skip' ? 'tap' : 'buff');
     App.save();

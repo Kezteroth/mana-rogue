@@ -25,15 +25,25 @@
       lands: 40,
       random: 50,
       mono: 55,
+      colorless: 55,
       basicB: 60,
       character: 65,
-      staples: 75
+      multicolor: 65,
+      staples: 75,
+      premium: 100,
+      premiumRares: 110
     },
     cards: { 1: 15, 2: 30, 3: 45, mythic: 65 },
     relics: { normal: 95, potent: 135 },
-    services: { removeCard: 30, transformCard: 40, upgradeLand: 25, wanderingMerchant: 30 },
-    rerolls: [15, 25],
-    maxRerollsPerVisit: 2,
+    relicSellRate: 0.45,
+    spareSellPrices: { 1: 5, 2: 10, 3: 20, 4: 35 },
+    transmutePrice: 35,
+    clonePrices: { 1: 30, 2: 50, 3: 85, 4: 130 },
+    shopMaxLevel: 6,
+    shopLevelUpCosts: { 2: 100, 3: 150, 4: 200, 5: 275, 6: 350 },
+    services: { removeCard: 30, transformCard: 40, transmuteCard: 35, upgradeLand: 25, wanderingMerchant: 30 },
+    rerolls: [30, 60, 100, 150],
+    maxRerollsPerVisit: 99,
     shopPackWeights: [
       { character: 40, basicB: 15, lands: 20, mono: 15, staples: 5, random: 5 },
       { character: 35, basicB: 15, lands: 15, mono: 15, staples: 10, random: 10 },
@@ -52,14 +62,15 @@
   MR.syncEconomyPrices = function () {
     for (const p of Object.values(MR.PACKS || {})) {
       if (!p) continue;
-      if (p.family && BALANCE.packPrices[p.family] != null) p.price = BALANCE.packPrices[p.family];
+      if (p.family === 'premium' && p.premiumKind === 'rares') p.price = BALANCE.packPrices.premiumRares || 110;
+      else if (p.family && BALANCE.packPrices[p.family] != null) p.price = BALANCE.packPrices[p.family];
       else if (p.mono) { p.family = 'mono'; p.price = BALANCE.packPrices.mono; }
       else if (p.personal || p.type === 'character') { p.family = 'character'; p.price = BALANCE.packPrices.character; }
       else { p.family = p.family || 'basicB'; p.price = BALANCE.packPrices[p.family] || BALANCE.packPrices.basicB; }
     }
     for (const r of Object.values(MR.RELICS || {})) {
       if (!r) continue;
-      const potent = (r.tier || 1) >= 3 || r.rarity === 'mítica' || r.potent;
+      const potent = (r.tier || 1) >= 2 || r.rarity === 'rara' || r.rarity === 'mítica' || r.potent;
       r.price = potent ? BALANCE.relics.potent : BALANCE.relics.normal;
     }
   };

@@ -2059,9 +2059,18 @@
     const rows = (q.lines || []).map(([lbl, val, , epic]) =>
       `<li class="${epic || val >= 20 ? 'epic' : ''}"><span>${esc(lbl)}</span><b>+${val}</b></li>`
     ).join('');
-    const breakdown = rows
+    const bonusExtras = [];
+    if (won && q.bonusPacks && q.bonusPacks.length) {
+      const names = q.bonusPacks.map(id => (MR.PACKS[id] && MR.PACKS[id].name) || id).join(', ');
+      bonusExtras.push(`<p class="end-bonus-line">🎁 Sobres obtenidos: <b>${esc(names)}</b></p>`);
+    }
+    if (won && q.consistencyCopies && q.consistencyCopies.length) {
+      const names = q.consistencyCopies.map(id => (CARDS[id] && CARDS[id].name) || id).join(', ');
+      bonusExtras.push(`<p class="end-bonus-line">📐 Gana consistencia (+1 copia): <b>${esc(names)}</b></p>`);
+    }
+    const breakdown = (rows
       ? `<ul class="paylist end-breakdown">${rows}<li class="pay-total"><span>Total ganado (1 pto = 1 moneda)</span><b>${icon('coin', '🪙')} +${q.total}</b></li></ul>`
-      : `<p class="endpts">${icon('points', '✦')} ${q.total} puntos recolectados</p>`;
+      : `<p class="endpts">${icon('points', '✦')} ${q.total} puntos recolectados</p>`) + bonusExtras.join('');
     UI.modal(`<div class="endcard ${won ? 'won' : 'lost'}">${s.winner === 2 && UI.art && UI.art('ui.banner_draw') ? `<div class="end-banner" style="background-image:linear-gradient(180deg,rgba(10,16,23,.38),rgba(10,16,23,.94)),url('${UI.art('ui.banner_draw')}')"><div class="eyebrow">${esc(D.opts.title || 'Duelo')}</div><h1>Empate</h1></div>` : UI.scene(won ? 'victory' : 'defeat', `<div class="eyebrow">${esc(D.opts.title || 'Duelo')}</div><h1>${won ? 'Victoria' : s.winner === 2 ? 'Empate' : 'Derrota'}</h1>`)}<p>${esc(s.why)}</p><p class="mute">Turno ${s.turn} · tú ${g.P(0).life} vidas · rival ${g.P(1).life}</p>${breakdown}<button class="btn gold" data-a="duelDone">Continuar</button></div>`, { sticky: true });
   }
   UI.actions.duelDone = () => { UI.fx070?.clear?.(); UI.fx071?.clear?.(); const g = D.g, cb = D.opts.onEnd; UI.modalSticky = false; UI.closeModal(); if (cb) cb(g.s.winner === 0, g.s.turn, g); };

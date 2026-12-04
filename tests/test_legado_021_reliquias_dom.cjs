@@ -30,15 +30,15 @@ async function test(name,fn){tests++;try{await fn();console.log('PASS L021 '+nam
    UI.stopDuel();
   }
  });
- await test('El menú muestra reliquias de ambos lados, nombres, iconos y descripciones de las 25',()=>{
+ await test('El menú muestra reliquias de ambos lados, nombres, iconos y descripciones de todas las reliquias',()=>{
   const g=lab(ids),enemy=ids.slice(0,3);g.P(1).relics=enemy;UI.startDuel(g,{});
-  assert.equal(document.querySelector('#duel-relics b').textContent,'28');click(document.querySelector('#duel-relics'));
-  assert.equal(document.querySelectorAll('.relic-menu-group').length,2);assert.equal(document.querySelectorAll('.relic-menu-item').length,28);
+  assert.equal(document.querySelector('#duel-relics b').textContent,String(ids.length+3));click(document.querySelector('#duel-relics'));
+  assert.equal(document.querySelectorAll('.relic-menu-group').length,2);assert.equal(document.querySelectorAll('.relic-menu-item').length,ids.length+3);
   for(const id of ids){
    click(document.querySelector(`[data-a="relicMenuInfo:${id}"]`));
    assert.equal(document.querySelector('.relic-info h2').textContent,R[id].name);assert.equal(document.querySelector('.relic-info p').textContent,R[id].tx);
    const image=document.querySelector('.relic-info .relic-art');if(R[id].img){assert(image,id);assert(fs.existsSync(path.join(__dirname,'../assets',image.getAttribute('src'))));}else assert(document.querySelector('.relic-info').textContent.includes(R[id].g),id+' muestra su emoji');
-   click(document.querySelector('[data-a="relicMenuBack"]'));assert.equal(document.querySelectorAll('.relic-menu-item').length,28);
+   click(document.querySelector('[data-a="relicMenuBack"]'));assert.equal(document.querySelectorAll('.relic-menu-item').length,ids.length+3);
   }
   click(document.querySelector('.relic-menu [data-a="closeModal"]'));assert(document.querySelector('#overlay').hidden);assert(!UI.duelState().relicPause);
  });
@@ -55,13 +55,13 @@ async function test(name,fn){tests++;try{await fn();console.log('PASS L021 '+nam
  });
  await test('Un guardado con muchas reliquias se monta con el panel compacto',()=>{
   const g=Duel.restore(JSON.parse(JSON.stringify(lab(ids).s)));const before=g.P(0).relics.slice();UI.startDuel(g,{});
-  assert.equal(document.querySelector('#duel-relics b').textContent,'25');assert.equal(document.querySelectorAll('#duel .hud [data-a^="relicInfo:"]').length,0);
+  assert.equal(document.querySelector('#duel-relics b').textContent,String(ids.length));assert.equal(document.querySelectorAll('#duel .hud [data-a^="relicInfo:"]').length,0);
   assert.deepEqual(g.P(0).relics,before);
  });
- await test('El mapa también usa un botón, sin expandir su barra al tener 25 reliquias',()=>{
+ await test('El mapa también usa un botón, sin expandir su barra al tener todas las reliquias',()=>{
   const r=App.run=Run.create('doom',73);Run.useClassicDeck(r);r.reveal=[];r.firstDeck=false;r.relics=ids.slice();UI.go();
   assert.equal(document.querySelectorAll('.runbar [data-a="runRelics"]').length,1);assert.equal(document.querySelectorAll('.runbar .relic-art').length,0);
-  click(document.querySelector('[data-a="runRelics"]'));assert.equal(document.querySelectorAll('.relic-menu-item').length,25);UI.closeModal();
+  click(document.querySelector('[data-a="runRelics"]'));assert.equal(document.querySelectorAll('.relic-menu-item').length,ids.length);UI.closeModal();
  });
  await test('Los límites de altura y el espacio lateral se fijan sin depender del número de reliquias',()=>{
   const css=fs.readFileSync(path.join(__dirname,'../assets/css/style.css'),'utf8');

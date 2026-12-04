@@ -42,19 +42,33 @@
   MR.add.token('relic25_angel', 'Ángel', 'S', 'Ángel', 4, 4, '😇', ['flying', 'vigilance']);
   Object.assign(MR.CARDS.relic25_angel, { tx: 'Vuela, vigilancia.', faceImage: 'art/cards/relic25/relic25_angel.svg', img: 'art/cards/relic25/relic25_angel.svg', faceKind: 'placeholder', imageKey: 'relic25/relic25_angel' });
 
-  /* ── 8 reliquias conservadas (sin cartas al campo ni +1/+1 por color) ── */
-  addR('relic25_007', 'Abono pa mi huerto', '🌱', 'poco común', 'Cada combate empiezas con Reliquia 007 en la mano: un conjuro {2}{G} que busca dos tierras básicas (una al campo girada y otra a la mano).', grantHand(7));
-  addR('relic25_009', 'Chispas', '✨', 'común', 'Cada combate empiezas con Reliquia 009 en la mano: un instantáneo {R} que hace 3 daños a cualquier objetivo.', grantHand(9));
-  addR('relic25_012', 'Vuelven los muertos', '⚰️', 'poco común', 'Cada combate empiezas con Reliquia 012 en la mano: un Aura {1}{B} que devuelve una criatura de cualquier cementerio bajo tu control.', grantHand(12));
-  addR('relic25_014', 'Mejor ni lo intentes', '🛡️', 'poco común', 'Cada combate empiezas con Reliquia 014 en la mano: un instantáneo {W} que exilia una criatura; su controlador gana vidas iguales a su fuerza.', grantHand(14));
-  addR('relic25_021', 'Fuerza incolora', '🩶', 'común', 'Tus criaturas incoloras obtienen +1/+1.', { anthem: { f: { colorless: true }, p: 1, t: 1 } });
-  addR('relic25_022', 'Pequeños gigantes', '🐜', 'poco común', 'Tus criaturas de valor de maná 3 o menos obtienen +2/+2.', { anthem: { f: { mvMax: 3 }, p: 2, t: 2 } });
-  addR('relic25_023', 'Peso pesado', '🐘', 'poco común', 'Tus criaturas de valor de maná 4 o más obtienen +3/+3.', { anthem: { f: { mvMin: 4 }, p: 3, t: 3 } });
+  /* ── 14 reliquias REDISEÑADAS (bonificadores de oro/recursos en duelo al ganar, restricciones de mazo y tienda) ── */
+  addR('relic25_007', 'Abono pa mi huerto', '🌱', 'poco común',
+    'Aterrizaje: cada vez que una tierra entra bajo tu control en una partida, acumulas 10 monedas que obtienes al ganar el duelo.',
+    { duelGold: { trigger: 'landfall', per: 10, cap: 200 } });
+  addR('relic25_009', 'Chispas', '✨', 'común',
+    'Cada vez que haces daño que no sea de combate a un jugador o criatura en una partida, acumulas 10 monedas que obtienes al ganar el duelo.',
+    { duelGold: { trigger: 'noncombatDamage', per: 10, cap: 200 } });
+  addR('relic25_012', 'Vuelven los muertos', '⚰️', 'poco común',
+    'Cada vez que una carta sale de tu cementerio en una partida, acumulas 20 monedas que obtienes al ganar el duelo.',
+    { duelGold: { trigger: 'leaveGrave', per: 20, cap: 200 } });
+  addR('relic25_014', 'Mejor ni lo intentes', '🛡️', 'poco común',
+    'Cada vez que contrarrestas un hechizo del rival en una partida, acumulas 20 monedas que obtienes al ganar el duelo.',
+    { duelGold: { trigger: 'counterSpell', per: 20, cap: 200 } });
+  addR('relic25_021', 'Fuerza incolora', '🩶', 'común',
+    'Si ganas un duelo con un mazo donde todas las cartas que no sean tierra son incoloras, obtienes 150 monedas y 1 Sobre Incoloro.',
+    { run: { deckReward: { kind: 'colorless', gold: 150, pack: 'pk_incoloro' } } });
+  addR('relic25_022', 'Pequeños gigantes', '🐜', 'poco común',
+    'Si ganas un duelo con un mazo donde todas las cartas que no sean tierra tienen coste de maná 3 o menos, obtienes 100 monedas.',
+    { run: { deckReward: { kind: 'mvMax', max: 3, gold: 100 } } });
+  addR('relic25_023', 'Peso pesado', '🐘', 'poco común',
+    'Si ganas un duelo con un mazo donde todas las cartas que no sean tierra tienen coste de maná 4 o más, obtienes 200 monedas.',
+    { run: { deckReward: { kind: 'mvMin', min: 4, gold: 200 } } });
   addR('relic25_024', 'Personaje garantizado', '🎴', 'rara', 'Cada tienda ofrece un sobre de tu personaje a precio normal, incluso después de cada refresco.', { shop: { characterPack: true }, needs: 'characterPack' });
 
   for (const n of [1,2,3,4,5,6,8,10,11,13,15,16,17,18,19,20,25]) addR('relic25_' + String(n).padStart(3, '0'), 'Retirada', '◇', 'común', 'Retirada', { retired: true });
 
-  /* ── 17 reliquias NUEVAS ── */
+  /* ── reliquias conservadas + rediseñadas ── */
   addR('rel_michis', 'Los Michis', '🐱', 'poco común',
     'Cada tienda y cada reroll ofrecen una carta adicional del conjunto de gatos y sus apoyos.',
     { shop: { extraCats: true } });
@@ -64,7 +78,7 @@
     { anthem: { f: { sub: 'Dinosaurio' }, p: 0, t: 2 } });
 
   addR('rel_scalper', 'Scalper', '📦', 'rara',
-    'Añade una plaza de sobre a la tienda actual y a todas las tiendas y rerolls posteriores de la expedición.',
+    'Añade una plaza de sobre extra a la tienda actual y a todas las tiendas y rerolls posteriores de la expedición.',
     { shop: { extraPackSlot: true } });
 
   addR('rel_rompe_limites', 'Rompe los límites', '♾️', 'rara',
@@ -80,36 +94,97 @@
     { run: { dreamTicket: true } });
 
   addR('rel_2x1', '2x1', '🎁', 'rara',
-    'Cada compra de una carta suelta añade gratis a tu colección de expedición una carta aleatoria del mismo tipo o subtipo (instantáneo da otro instantáneo, zombi da otro zombi).',
-    { shop: { buyOneGetSameType: true } });
+    'Cada compra de una carta suelta añade gratis a tu colección de expedición una carta aleatoria del mismo color (si es multicolor, otorga una carta multicolor al azar).',
+    { shop: { buyOneGetSameColor: true } });
 
   addR('rel_oraculo', 'Orbe del Oráculo', '🔮', 'poco común',
     'Antes de elegir un camino, puedes inspeccionar gratis el mazo completo, el retrato y la estrategia de todos los rivales ofrecidos.',
     { run: { freeScout: true } });
 
   addR('rel_consistencia', 'Gana consistencia', '📐', 'rara',
-    'Reduce en 10 el tamaño del mazo exigido para cada duelo, con un mínimo de 20 cartas. El crecimiento de mazo tras cada victoria se sigue aplicando.',
-    { run: { deckSizeDelta: -10 } });
+    'Cada vez que juegas una carta que no sea tierra 2 veces en un duelo, al final del duelo ganas una copia extra de esa carta (máximo 1 copia extra por carta distinta por duelo).',
+    { duelTrack: { consistency: true }, run: { consistencyCopy: true } });
 
   addR('rel_por_la_casa', 'La primera va por la casa', '🍺', 'poco común',
     'Obtienes un reroll gratis por tienda.',
     { shop: { freeReroll: true } });
 
   addR('rel_boostermania', 'Boostermania', '🃏', 'rara',
-    'Los sobres de personaje pueden aparecer como sobres adicionales en las plazas aleatorias de la tienda y en cada reroll, con baja frecuencia.',
-    { shop: { boostermania: true } });
+    'Cada vez que ganas un duelo obtienes un sobre de personaje aleatorio.',
+    { run: { winRandomCharPack: true } });
 
   addR('rel_apuesta_fuego', 'Apuesta con fuego', '🔥', 'rara',
-    'Empiezas cada duelo con 10 vidas como máximo. Duplica las monedas base que concede cada victoria de la expedición.',
-    { run: { maxLife10: true, doubleBaseGold: true } });
+    'Si ganas un duelo teniendo 3 o menos de vida ganas un bono de 200 monedas.',
+    { run: { lowLifeWinGold: { maxLife: 3, gold: 200 } } });
 
   addR('rel_corazon_herrero', 'Corazón de herrero', '⚒️', 'poco común',
-    'Cada tienda y reroll ofrece una carta de Equipos.',
-    { shop: { extraEquipment: true } });
+    'Cada vez que juegas un Equipo en partida, acumulas 20 monedas que obtienes si ganas el duelo.',
+    { duelGold: { trigger: 'playEquipment', per: 20, cap: 200 } });
 
   addR('rel_pura_cremita', 'Pura cremita', '💎', 'rara',
-    'Cada tienda y reroll ofrece al menos una carta rara o mítica.',
-    { shop: { guaranteedRare: true } });
+    'El primer reroll que haces en cada tienda te ofrece solo cartas raras y míticas.',
+    { shop: { firstRerollPremiumOnly: true } });
+
+  /* ── 15 reliquias NUEVAS (Ciclo de pureza de color, bonificadores en partida y economía) ── */
+  addR('rel_pureza_blanca', 'Pureza Blanca', '🤍', 'común',
+    'Si ganas un duelo con un mazo donde todas las cartas que no sean tierra son únicamente blancas, obtienes 75 monedas y 1 sobre monocolor blanco.',
+    { img: 'art/relics/rel_pureza_blanca.png', run: { deckReward: { kind: 'mono', color: 'S', gold: 75, pack: 'pk_mono_S' } } });
+
+  addR('rel_mente_azul', 'Mente Azul', '💧', 'común',
+    'Si ganas un duelo con un mazo donde todas las cartas que no sean tierra son únicamente azules, obtienes 75 monedas y 1 sobre monocolor azul.',
+    { img: 'art/relics/rel_mente_azul.png', run: { deckReward: { kind: 'mono', color: 'M', gold: 75, pack: 'pk_mono_M' } } });
+
+  addR('rel_pacto_negro', 'Pacto Negro', '💀', 'común',
+    'Si ganas un duelo con un mazo donde todas las cartas que no sean tierra son únicamente negras, obtienes 75 monedas y 1 sobre monocolor negro.',
+    { img: 'art/relics/rel_pacto_negro.png', run: { deckReward: { kind: 'mono', color: 'N', gold: 75, pack: 'pk_mono_N' } } });
+
+  addR('rel_furia_roja', 'Furia Roja', '🔥', 'común',
+    'Si ganas un duelo con un mazo donde todas las cartas que no sean tierra son únicamente rojas, obtienes 75 monedas y 1 sobre monocolor rojo.',
+    { img: 'art/relics/rel_furia_roja.png', run: { deckReward: { kind: 'mono', color: 'F', gold: 75, pack: 'pk_mono_F' } } });
+
+  addR('rel_raiz_verde', 'Raíz Verde', '🌿', 'común',
+    'Si ganas un duelo con un mazo donde todas las cartas que no sean tierra son únicamente verdes, obtienes 75 monedas y 1 sobre monocolor verde.',
+    { img: 'art/relics/rel_raiz_verde.png', run: { deckReward: { kind: 'mono', color: 'V', gold: 75, pack: 'pk_mono_V' } } });
+
+  addR('rel_convergencia', 'Convergencia', '🌈', 'rara',
+    'Si ganas un duelo habiendo jugado cartas de los 5 colores durante la partida, obtienes 200 monedas y 1 Sobre Multicolor.',
+    { img: 'art/relics/rel_convergencia.webp', duelTrack: { fiveColors: true }, run: { fiveColorPlayReward: { gold: 200, pack: 'pk_multicolor' } } });
+
+  addR('rel_bendicion_luz', 'Bendición de la luz', '🕊️', 'poco común',
+    'Cada vez que ganas vida en una partida, acumulas 10 monedas que obtienes al ganar el duelo.',
+    { img: 'art/relics/rel_bendicion_luz.png', duelGold: { trigger: 'lifeGain', per: 10, cap: 200 } });
+
+  addR('rel_diezmo_sagrado', 'Diezmo sagrado', '⚖️', 'poco común',
+    'Cada vez que creas una ficha en una partida, acumulas 10 monedas que obtienes al ganar el duelo.',
+    { img: 'art/relics/rel_diezmo_sagrado.png', duelGold: { trigger: 'createToken', per: 10, cap: 200 } });
+
+  addR('rel_beca_academica', 'Beca académica', '📚', 'poco común',
+    'Cada vez que robas una carta adicional fuera de tu paso de robar, acumulas 10 monedas que obtienes al ganar el duelo.',
+    { img: 'art/relics/rel_beca_academica.png', duelGold: { trigger: 'extraDraw', per: 10, cap: 200 } });
+
+  addR('rel_impuesto_funebre', 'Impuesto fúnebre', '🕯️', 'poco común',
+    'Cada vez que sacrificas un permanente en una partida, acumulas 15 monedas que obtienes al ganar el duelo.',
+    { img: 'art/relics/rel_impuesto_funebre.png', duelGold: { trigger: 'sacrifice', per: 15, cap: 200 } });
+
+  addR('rel_garras_goreclaw', 'Garras de Goreclaw', '🐾', 'poco común',
+    'Cada vez que entra al campo una criatura con fuerza 4 o más bajo tu control, acumulas 20 monedas que obtienes al ganar el duelo.',
+    { img: 'art/relics/rel_garras_goreclaw.webp', duelGold: { trigger: 'bigCreatureEtb', per: 20, cap: 200 } });
+
+  addR('rel_victoria_relampago', 'Victoria relámpago', '⚡', 'rara',
+    'Si ganas un duelo en el turno 3 o antes, obtienes un bono de 200 monedas.',
+    { img: 'art/relics/rel_victoria_relampago.png', run: { fastWinGold: { maxTurn: 3, gold: 200 } } });
+
+  addR('rel_intocable', 'Intocable', '🛡️', 'poco común',
+    'Si ganas un duelo conservando tu vida inicial completa o más, obtienes un bono de 150 monedas.',
+    { img: 'art/relics/rel_intocable.webp', run: { untouchedWinGold: { gold: 150 } } });
+
+  addR('rel_interes_compuesto', 'Interés compuesto', '💰', 'rara',
+    'Al entrar a una tienda, ganas un 15 % de tu oro actual (tope máximo de 100 monedas por tienda).',
+    { img: 'art/relics/rel_interes_compuesto.webp', shop: { compoundInterestRate: 0.15, compoundInterestCap: 100 } });
+
+  addR('rel_chatarra_valiosa', 'Chatarra valiosa', '⚙️', 'común',
+    'Cada vez que vendes, rechazas o pulverizas una carta sobrante, recibes 15 monedas adicionales por carta.',
+    { img: 'art/relics/rel_chatarra_valiosa.png', run: { scrapBonus: 15 } });
 
   /* Las más raras de todas: Rey de los juegos I, II y III */
   addR('rel_rey_juegos_1', 'Rey de los juegos I', '👑', 'mítica',

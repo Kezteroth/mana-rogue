@@ -101,6 +101,11 @@
     'node.merchant': 'art/mtrogue/node_merchant.webp',
     'event.shadow': 'art/mtrogue/event_shadow.webp',
     'relic.gemelas': 'art/mtrogue/relic_gemelas.webp',
+    'ui.shop_panel': 'art/mtrogue/shop_panel.webp',
+    'event.relic_ground': 'art/mtrogue/event_relic_ground.webp',
+    'event.relic_guardian': 'art/mtrogue/event_relic_guardian.webp',
+    'event.one_shot': 'art/mtrogue/event_one_shot.webp',
+    'event.pulverizer': 'art/mtrogue/event_pulverizer.webp',
     // Tercera tanda (v0.2.70): tienda por niveles, botones de duelo, tormenta, contadores, copia, aterrizaje y mecánicas
     'ui.shop_level_1': 'art/fx/shop_level_1.webp',
     'ui.shop_level_2': 'art/fx/shop_level_2.webp',
