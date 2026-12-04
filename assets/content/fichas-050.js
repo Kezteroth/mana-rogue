@@ -59,6 +59,22 @@
     el: 'MF', cardTypes: ['creature'], types: ['Elemental'], sub: 'Elemental', p: 3, t: 3, kw: ['flying'], token: true,
     tx: 'Vuela. Ficha de criatura Elemental azul y roja 3/3.',
     printing: undefined, scryfallId: undefined, sourceUrl: undefined };
+  C.token_servo_11 = { ...C.c24t_myr11, id: 'token_servo_11', name: 'Servo',
+    el: '', cardTypes: ['artifact', 'creature'], types: ['Servo'], sub: 'Servo', p: 1, t: 1, kw: [], token: true,
+    tx: 'Ficha de criatura artefacto Servo incolora 1/1.',
+    printing: undefined, scryfallId: undefined, sourceUrl: undefined };
+  C.token_phyrexian_myr_21_u = { ...C.c24t_myr11, id: 'token_phyrexian_myr_21_u', name: 'Myr pirexiano',
+    el: 'M', cardTypes: ['artifact', 'creature'], types: ['Pirexiano', 'Myr'], sub: 'Pirexiano Myr', p: 2, t: 1, kw: [], token: true,
+    tx: 'Ficha de criatura artefacto Myr pirexiano azul 2/1.',
+    printing: undefined, scryfallId: undefined, sourceUrl: undefined };
+  C.token_eldrazi_1010 = { ...C.b2t_elemental, id: 'token_eldrazi_1010', name: 'Eldrazi',
+    el: '', cardTypes: ['creature'], types: ['Eldrazi'], sub: 'Eldrazi', p: 10, t: 10, kw: [], token: true,
+    tx: 'Ficha de criatura Eldrazi incolora 10/10.',
+    printing: undefined, scryfallId: undefined, sourceUrl: undefined };
+  C.token_phyrexian_goblin_11_r = { ...C.ct_goblin, id: 'token_phyrexian_goblin_11_r', name: 'Trasgo pirexiano',
+    el: 'F', cardTypes: ['creature'], types: ['Pirexiano', 'Trasgo'], sub: 'Pirexiano Trasgo', p: 1, t: 1, kw: [], token: true,
+    tx: 'Ficha de criatura Trasgo pirexiano roja 1/1.',
+    printing: undefined, scryfallId: undefined, sourceUrl: undefined };
 
   const setArt = (id, d) => Object.assign(C[id], {
     faceImage: d.faceImage, img: d.faceImage, art: d.faceImage, faceKind: 'official',
@@ -105,7 +121,11 @@
     "token_dragon_spirit_55_r": {"set":"tneo","number":"7","name":"Dragon Spirit","colors":"R","pt":["5","5"],"text":"flying"},
     "token_blue_horror": {"set":"t40k","number":"20","name":"Blue Horror","colors":"RU","pt":["2","2"],"text":"Whenever you cast an instant or sorcery spell, this creature deals 1 damage to any target."},
     "token_elemental_xx_ur_fly_haste": {"set":"tsoc","number":"19","name":"Elemental","colors":"RU","pt":["*","*"],"text":"Flying, haste"},
-    "token_elemental_33_ur_fly": {"set":"tsos","number":"3","name":"Elemental","colors":"RU","pt":["3","3"],"text":"Flying"}
+    "token_elemental_33_ur_fly": {"set":"tsos","number":"3","name":"Elemental","colors":"RU","pt":["3","3"],"text":"Flying"},
+    "token_servo_11": {"set":"tmh3","number":"33","name":"Servo","colors":"","pt":["1","1"],"text":""},
+    "token_phyrexian_myr_21_u": {"set":"tm3c","number":"7","name":"Phyrexian Myr","colors":"U","pt":["2","1"],"text":""},
+    "token_eldrazi_1010": {"set":"ttdc","number":"1","name":"Eldrazi","colors":"","pt":["10","10"],"text":""},
+    "token_phyrexian_goblin_11_r": {"set":"tfdn","number":"31","name":"Phyrexian Goblin","colors":"R","pt":["1","1"],"text":""}
   };
 
   for (const [id, spec] of Object.entries(MR.IMPRESIONES_FICHAS)) {

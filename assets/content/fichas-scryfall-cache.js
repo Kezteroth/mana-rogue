@@ -341,6 +341,50 @@
     "sourceUrl": "https://scryfall.com/card/tsos/3/elemental?utm_source=api",
     "artist": "Filipe Pagliuso",
     "sha256": "4a45444e39f52080ae54835d556920bb16c15266e59ad4c48fc5c36cef51dfbe"
+  },
+  "token_servo_11": {
+    "faceImage": "art/cards/scryfall-tokens/23165814-3eb8-4d94-b9c8-ecc798afe7a0.jpg",
+    "printing": {
+      "set": "TMH3",
+      "number": "33"
+    },
+    "scryfallId": "23165814-3eb8-4d94-b9c8-ecc798afe7a0",
+    "sourceUrl": "https://scryfall.com/card/tmh3/33/servo?utm_source=api",
+    "artist": "Jung Park",
+    "sha256": "90285e3fecaf96480ce350dfd4bb7fa1b3b25b11cddc5f0489ba0073f9205abb"
+  },
+  "token_phyrexian_myr_21_u": {
+    "faceImage": "art/cards/scryfall-tokens/51649b34-3e27-4005-85e3-9393ca7e663d.jpg",
+    "printing": {
+      "set": "TM3C",
+      "number": "7"
+    },
+    "scryfallId": "51649b34-3e27-4005-85e3-9393ca7e663d",
+    "sourceUrl": "https://scryfall.com/card/tm3c/7/phyrexian-myr?utm_source=api",
+    "artist": "Daarken",
+    "sha256": "b783a4d401ad38e3470004cfe01a9894fd331b463dcc4147fd9c962f1e3ba952"
+  },
+  "token_eldrazi_1010": {
+    "faceImage": "art/cards/scryfall-tokens/ce6d2786-ef9c-4772-bb71-697131c3c3a4.jpg",
+    "printing": {
+      "set": "TTDC",
+      "number": "1"
+    },
+    "scryfallId": "ce6d2786-ef9c-4772-bb71-697131c3c3a4",
+    "sourceUrl": "https://scryfall.com/card/ttdc/1/eldrazi?utm_source=api",
+    "artist": "Jack Wang",
+    "sha256": "053ed1994028b007a0f93ac57a975090c6cfa86951e4c9695facbc43e50f20a9"
+  },
+  "token_phyrexian_goblin_11_r": {
+    "faceImage": "art/cards/scryfall-tokens/01e437a1-6d74-4006-8598-06284444c837.jpg",
+    "printing": {
+      "set": "TFDN",
+      "number": "31"
+    },
+    "scryfallId": "01e437a1-6d74-4006-8598-06284444c837",
+    "sourceUrl": "https://scryfall.com/card/tfdn/31/phyrexian-goblin?utm_source=api",
+    "artist": "Jokubas Uogintas",
+    "sha256": "37f916e7ebb121abb78b7d1abc7e61a55632243f7e435f8a019b9cab0fc8456a"
   }
 };
 })(typeof module === 'object' && module.exports ? require('../js/ns.js') : window.MR);
