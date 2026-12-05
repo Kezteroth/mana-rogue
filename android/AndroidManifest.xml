@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.david.manarogue" android:versionCode="97" android:versionName="0.2.96">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.david.manarogue" android:versionCode="98" android:versionName="0.2.97">
  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
  <uses-permission android:name="android.permission.VIBRATE"/>
  <application android:label="Mana Rogue" android:icon="@drawable/ic_launcher" android:theme="@style/AppTheme" android:allowBackup="true" android:supportsRtl="true" android:usesCleartextTraffic="false">

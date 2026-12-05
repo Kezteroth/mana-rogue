@@ -230,7 +230,6 @@
         ${count ? `<button class="btn gold big shine" ${st()} data-a="savedRuns"><span class="bi">${icon('menu_continue', '🗺️')}</span>Continuar expedición<small>${count} de 3 ranuras ocupadas</small></button>` : ''}
         ${book.practice ? `<div class="slot-row"><button class="btn big" ${st()} data-a="resume:practice"><span class="bi">${icon('menu_practice', '⚔️')}</span>Continuar duelo libre</button><button type="button" class="btn danger slot-del-btn" data-a="confirmDeleteSlot:practice:0" aria-label="Borrar duelo libre guardado">🗑️</button></div>` : ''}
         <button class="btn ${count ? '' : 'gold shine'} big" ${st()} data-a="newRun"><span class="bi">${icon('menu_new', '✦')}</span>Nueva expedición<small>3 actos · rutas, reliquias y jefes</small></button>
-        <button class="btn big" ${st()} data-a="newRunRush"><span class="bi">⚡</span>Expedición Rush<small>Mazo de tierras aparte · 10 a 15 básicas</small></button>
         <button class="btn big" ${st()} data-a="hallOfFame"><span class="bi">${icon('act_attack', '♛')}</span>Salón de la fama<small>${book.hall.length} expediciones ganadas</small></button>
         <button class="btn big" ${st()} data-a="practice"><span class="bi">${icon('menu_practice', '⚔️')}</span>Duelo libre<small>Una partida rápida contra la IA</small></button>
         <button class="btn" ${st()} data-a="uiThemeMenu">Estilo de interfaz: ${esc(UI.themes ? UI.themes.label() : 'Bronce forjado')}</button>
@@ -264,23 +263,25 @@
     if (App.practice && !App.duel) { App.clear(); return UI.home(); }
     UI.go();
   };
-  let pendingRush = false; let pendingProfileId = null, pendingRandomStarter = false;
+  let pendingRush = true; let pendingProfileId = null, pendingRandomStarter = false;
   function slotScreen(create, rush) {
     if (create) pendingRush = !!rush;
     const { slots } = readBook();
     const cFlag = create ? 1 : 0;
-    const head = create ? (pendingRush ? '⚡ Nueva Expedición Rush' : 'Nueva expedición') : 'Expediciones guardadas';
+    const head = create ? 'Nueva expedición' : 'Expediciones guardadas';
     screen(`<main class="expedition-page"><header class="bar"><button class="btn ghost" data-a="home">‹ Inicio</button><h2>${head}</h2><span></span></header>
       <div class="slot-list">${slots.map((d, i) => {
         const title = `Ranura ${i + 1}`;
-        if (!d) return `<button class="btn slot-card" data-a="slotNew:${i}"><div><b>${title}</b><small>Libre · ${pendingRush ? 'Iniciar Expedición Rush ⚡' : 'Iniciar expedición'}</small></div><span aria-hidden="true">＋</span></button>`;
+        if (!d) return `<button class="btn slot-card" data-a="slotNew:${i}"><div><b>${title}</b><small>Libre · Iniciar expedición</small></div><span aria-hidden="true">＋</span></button>`;
         const run = d.run, hKey = !d.dinosaurRoster26 && !run.dinosaurRoster26 && run.starter === 'pantlaza' ? 'ghalta' : run.starter, hero = (MR.resolveStarter ? MR.resolveStarter(hKey, run.profileId) : null) || STARTERS[hKey];
-        const tag = run.rush ? ' · ⚡ Rush' : '';
+        // v0.2.97: solo hay un tipo de expedición (la antigua Rush). Las clásicas guardadas antes se pueden terminar.
+        const tag = run.rush ? '' : ' · modo clásico (antiguo)';
         return `<div class="slot-row"><button class="btn slot-card" data-a="resume:${i}"><div><b>${title} · ${esc(hero?.name || run.starter)}${tag}</b><small>Acto ${run.map.act + 1} · ${run.stats.wins} victorias · ${run.hearts} alientos</small></div><span aria-hidden="true">›</span></button><button type="button" class="btn danger slot-del-btn" data-a="confirmDeleteSlot:${i}:${cFlag}" aria-label="Borrar partida ranura ${i + 1}">🗑️ Borrar</button></div>`;
       }).join('')}</div>${create && slots.every(Boolean) ? '<p class="lead">Las tres ranuras están ocupadas. Puedes continuar cualquiera de ellas o borrar una ranura.</p>' : ''}</main>`);
   }
-  UI.actions.newRun = () => slotScreen(true, false);
-  UI.actions.newRunRush = () => slotScreen(true, true);
+  // v0.2.97: la expedición clásica ya no se puede empezar; «Nueva expedición» es la antigua Rush.
+  UI.actions.newRun = () => slotScreen(true, true);
+  UI.actions.newRunRush = UI.actions.newRun;   // alias para enlaces o pruebas antiguas
   UI.actions.savedRuns = () => slotScreen(false, false);
   UI.actions.confirmDeleteSlot = (slot, createFlag) => {
     const label = slot === 'practice' ? 'el duelo libre guardado' : `la partida de la Ranura ${(+slot) + 1}`;
@@ -330,8 +331,8 @@
       ['all', `Todos (${allEntries.length})`],
       ['S', '🤍 Blanco'], ['M', '💧 Azul'], ['N', '💀 Negro'], ['F', '🔥 Rojo'], ['V', '🌳 Verde'], ['multi', '✨ Multi']
     ];
-    screen(`<main class="pickpath"><header class="bar sticky-bar"><button class="btn ghost" data-a="home">‹ Volver</button><h2>${practice ? 'Duelo libre' : (pendingRush ? '⚡ Expedición Rush · Elige senda' : 'Elige tu senda')}</h2><span class="bar-count">${filtered.length}</span></header>
-      <p class="lead">${practice ? 'Elige un mazo inicial para un duelo suelto.' : 'Recibes una carta mítica al azar de tu sobre C, 2 sobres de tu personaje y 1 sobre monocolor. Arma tu mazo de 20 cartas.'}${!practice && pendingRush ? ' <b>Modo Rush:</b> las tierras básicas van en un mazo aparte (10 al inicio, hasta 15 al llegar a 30 cartas).' : ''}</p>
+    screen(`<main class="pickpath"><header class="bar sticky-bar"><button class="btn ghost" data-a="home">‹ Volver</button><h2>${practice ? 'Duelo libre' : 'Elige tu senda'}</h2><span class="bar-count">${filtered.length}</span></header>
+      <p class="lead">${practice ? 'Elige un mazo inicial para un duelo suelto.' : 'Recibes una carta mítica al azar de tu sobre C, 2 sobres de tu personaje y 1 sobre monocolor. Arma tu mazo de 20 cartas.'}${!practice ? ' Las tierras básicas van en un mazo aparte (10 al inicio, hasta 15 al llegar a 30 cartas).' : ''}</p>
       <div class="filter-pills sticky-pills">${pills.map(([key, label]) => `<button class="pill ${starterColorFilter === key ? 'on' : ''}" data-a="filterStarter:${key}:${pFlag}">${label}</button>`).join('')}</div>
       <div class="paths">${filtered.map(([k, s]) => { const profs = MR.getCharProfiles ? MR.getCharProfiles(k) : []; return `<button class="path ${UI.elClass({ el: s.el })}" data-a="starter:${k}:${pFlag}">
         ${UI.artHTML({ id: k, el: s.el, g: s.g, img: s.img }, 'p-art')}
@@ -398,7 +399,7 @@
     } else {
       const { slots } = readBook();
       if (!isSlot(App.slot) || slots[App.slot]) return slotScreen(true);
-      App.practice = null; App.duel = null; App.run = Run.create(k, seed, { rush: pendingRush, profileId: chosenProfile, randomStarterPack: randomStart }); pendingRush = false;
+      App.practice = null; App.duel = null; App.run = Run.create(k, seed, { rush: true, profileId: chosenProfile, randomStarterPack: randomStart }); pendingRush = true;
     }
     App.save(); UI.go();
   };
@@ -1434,6 +1435,6 @@
     <p><b>Sobres.</b> Cada personaje tiene su sobre personal: abres dos al empezar, los élites y jefes sueltan uno y el mercader los vende. Cada sobre trae 5 cartas distintas y la última siempre es poco común o rara.</p>
     <p><b>Puntos y tienda.</b> Cada acción del duelo (invocar, lanzar hechizos, dañar al rival, derrotar criaturas, ganar vidas, poner contadores, crear fichas) suma puntos ✦ con un tope por categoría. Al terminar se convierten en monedas junto con los premios de victoria; si pierdes conservas la mitad. En el mercader puedes refrescar el género pagando un precio que sube con cada uso.</p>
     <p><b>Ver una carta.</b> Mantenla pulsada (o clic derecho).</p>
-    ${howtoImg('run')}<p><b>Expedición.</b> Empiezas con 20 cartas. Cada duelo ganado amplía tu mazo en 1 carta (los jefes, en 2) hasta 30. Máximo 4 copias por carta; las tierras básicas son gratis e ilimitadas. Las reliquias son efectos pasivos que duran toda la ruta. Si pierdes un duelo gastas un aliento ♥ y puedes reintentarlo.</p>
+    ${howtoImg('run')}<p><b>Expedición.</b> Empiezas con 20 cartas. Cada duelo ganado amplía tu mazo en 1 carta (los jefes, en 2) hasta 30. Máximo 4 copias por carta. Las tierras básicas son gratis y van en un <b>mazo de tierras aparte</b> (10 al empezar, hasta 15 cuando el mazo llega a 30): cada turno puedes jugar una tocando el botón del mazo de tierras. Las reliquias son efectos pasivos que duran toda la ruta. Si pierdes un duelo gastas un aliento ♥ y puedes reintentarlo.</p>
     <p class="els">${Object.entries(ELEMENTS).map(([e, v]) => `<span>${UI.pip(e)} ${v.name}</span>`).join('')}<span>${UI.pip('C')} Incoloro</span></p></div><button class="btn gold" data-a="closeModal">Entendido</button>`);
 })(window.MR);

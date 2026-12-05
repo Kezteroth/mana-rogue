@@ -85,6 +85,8 @@ require('../tests/test_web_095_dom.cjs');
 require('../tests/test_lote_096.cjs');
 // Asíncrona: en proceso propio para que ninguna prueba posterior con process.exit la corte (falla → validar sale con error).
 require('node:child_process').execFileSync(process.execPath, [require('node:path').join(__dirname, '../tests/test_habilidades_096_dom.cjs')], { stdio: 'inherit' });
+// v0.2.97: carga la interfaz real en un MR propio; en proceso aparte para no contaminar a las siguientes.
+require('node:child_process').execFileSync(process.execPath, [require('node:path').join(__dirname, '../tests/test_expedicion_097_dom.cjs')], { stdio: 'inherit' });
 require('../tests/test_enganches_ui.cjs');
 require('../tests/test_tienda_niveles_070.cjs');
 require('../tests/test_rework_091.cjs');
