@@ -163,13 +163,15 @@
       const choices = g.forageOptions(c.uid);
       mana = choices.length === 1 ? UI.costHTML(choices[0].cost) : UI.pip('g', 'X') + UI.pip('S');
     }
-    const html = UI.activationLabel(selected.length > 1 ? 'Habilidades' : 'Activar', mana);
+    // v0.2.96: si lo único que se puede hacer es equipar, el botón lo dice (antes ponía «Activar» y no se entendía).
+    const onlyEquip = selected.length >= 1 && selected.every(a => a && (a.kind === 'equip' || a.mechEquip));
+    const html = UI.activationLabel(onlyEquip ? 'Equipar' : selected.length > 1 ? 'Habilidades' : 'Activar', mana);
     if (button.dataset.label !== html) {
       button.dataset.label = html;
       button.innerHTML = html;
     }
     button.dataset.a = 'ability:' + c.uid;
-    button.setAttribute('aria-label', 'Activar habilidad de ' + CARDS[c.id].name);
+    button.setAttribute('aria-label', (onlyEquip ? 'Equipar ' : 'Activar habilidad de ') + CARDS[c.id].name);
     button.hidden = false;
     button.disabled = !ready;
   }
@@ -1025,7 +1027,17 @@
   UI.actions.pick = k => { UI.modalSticky = false; UI.closeModal(); actLater(() => D.g.choose(+k)); };
   UI.actions.pickTab = key => { D.pickTab = key; showPick(); };
   UI.actions.abilityUse = (uid,k) => { const c=D.g.find(+uid); if(!c || c.pl!==0 || D.g.blanked(c))return; UI.closeModal(); actLater(()=>D.g.useAbility(0,{uid:c.uid,instance:c.instance},+k)); };
-  UI.actions.ability = uid => { UI.closeModal(); actLater(() => D.g.activate(0, +uid)); };
+  UI.actions.ability = uid => {
+    UI.closeModal();
+    // v0.2.96: si la única habilidad es equipar, no se pregunta «Elige una habilidad» con una sola opción:
+    // se pasa directo a elegir la criatura (Cancelar sigue ahí).
+    const c = D.g.find(+uid), abs = c && c.pl === 0 && !D.g.blanked(c) ? D.g.abilities(c) : [];
+    if (abs.length === 1 && (abs[0].mechEquip || abs[0].kind === 'equip') && D.g.abilityOK(c, abs[0], 0)) {
+      actLater(() => D.g.useAbility(0, { uid: c.uid, instance: c.instance }, 0));
+      return;
+    }
+    actLater(() => D.g.activate(0, +uid));
+  };
   function choiceCard(id, action, label) {
     const attrs = action ? ` data-a="${action}"` : '';
     return `<div class="choice-card">${UI.cardHTML(id, { cls: action ? 'playable' : 'dim', attrs })}${label ? `<button class="btn choice-caption" ${action ? attrs : 'disabled'}>${label}</button>` : ''}</div>`;

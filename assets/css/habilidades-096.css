@@ -1,0 +1,73 @@
+/* Mana Rogue v0.2.96 — habilidades y dados en primer plano (ui-habilidades-096.js). */
+#fx .hab96-dim { z-index: 62; }
+#fx .hab96 {
+  position: fixed; left: 50%; top: 46%; transform: translate(-50%, -50%); z-index: 63;
+  display: flex; align-items: center; gap: 16px; max-width: min(92vw, 560px);
+  padding: 14px 18px; border-radius: 18px; color: #fff; pointer-events: none;
+  background: linear-gradient(#2b2256f5, #141230f5);
+  box-shadow: 0 0 0 2px #b99cff, 0 0 30px #8b6cffaa, 0 14px 34px #000d;
+}
+#fx .hab96.foe { background: linear-gradient(#4a1f17f5, #1f0e0bf5); box-shadow: 0 0 0 2px #ff8a6c, 0 0 30px #ef5a48aa, 0 14px 34px #000d; }
+#fx .hab96.skippable-063, #fx .hab96-dim.skippable-063 { pointer-events: auto; cursor: pointer; }
+
+#fx .hab96-src { flex: none; }
+#fx .hab96-src .card { --cw: min(150px, 30vw); box-shadow: 0 0 0 .14em rgba(255, 246, 220, .7), 0 0 1.8em rgba(255, 211, 90, .6), 0 1em 2em #000; }
+#fx .hab96.foe .hab96-src .card { box-shadow: 0 0 0 .14em rgba(255, 200, 185, .7), 0 0 1.8em rgba(239, 90, 72, .65), 0 1em 2em #000; }
+#fx .hab96-relic { width: min(96px, 22vw); height: min(96px, 22vw); display: grid; place-items: center; border-radius: 50%;
+  background: radial-gradient(circle, #ffffff22, #00000055); box-shadow: 0 0 0 2px #ffd35a, 0 0 22px #ffd35a88; font-size: 44px; }
+
+#fx .hab96-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+#fx .hab96-body small { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #d8cfff; }
+#fx .hab96.foe .hab96-body small { color: #ffd2c6; }
+#fx .hab96-body > b { font: 700 21px var(--serif, serif); line-height: 1.15; text-shadow: 0 0 12px #b99cff; }
+#fx .hab96.foe .hab96-body > b { text-shadow: 0 0 12px #ef5a48; }
+#fx .hab96-body > em { font-style: normal; font-size: 13px; color: var(--gold, #ffd35a); font-weight: 700; }
+
+#fx .hab96-res { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+#fx .hab96-res li { display: flex; align-items: baseline; gap: 7px; font-size: 14px; line-height: 1.25; animation: hab96in .26s ease-out both; }
+#fx .hab96-res li:nth-child(2) { animation-delay: .08s; } #fx .hab96-res li:nth-child(3) { animation-delay: .16s; } #fx .hab96-res li:nth-child(4) { animation-delay: .24s; }
+#fx .hab96-res li i { font-style: normal; width: 1.1em; text-align: center; color: var(--gold, #ffd35a); flex: none; }
+#fx .hab96-res .hab96-r-dmg i, #fx .hab96-res .hab96-r-lose i, #fx .hab96-res .hab96-r-die i { color: #ff7a66; }
+#fx .hab96-res .hab96-r-gain i { color: #7dffa0; }
+#fx .hab96-res .hab96-r-draw i, #fx .hab96-res .hab96-r-enter i { color: #9fd8ff; }
+#fx .hab96-res .hab96-r-none { color: #ffffffaa; font-style: italic; }
+@keyframes hab96in { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+
+/* Dado */
+#fx .hab96-roll { display: flex; align-items: center; gap: 14px; margin-top: 6px; }
+#fx .hab96-die { position: relative; width: 74px; height: 74px; flex: none; display: grid; place-items: center;
+  clip-path: polygon(50% 0, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
+  background: linear-gradient(140deg, #fff7d6, #e8b84a 55%, #9a6a12); color: #2a1a02; }
+#fx .hab96-die b { font: 800 30px/1 var(--serif, serif); }
+#fx .hab96-die span { position: absolute; bottom: 9px; font-size: 9px; font-weight: 800; opacity: .7; }
+#fx .hab96-die.landed { animation: hab96land .34s ease-out; filter: drop-shadow(0 0 14px #ffd35a); }
+@keyframes hab96land { 0% { transform: scale(1.35); } 100% { transform: scale(1); } }
+#fx .hab96-outcome { display: flex; flex-direction: column; gap: 3px; opacity: 0; transform: translateY(6px); transition: opacity .25s, transform .25s; }
+#fx .hab96-outcome.on { opacity: 1; transform: none; }
+#fx .hab96-outcome strong { font-size: 15px; color: #fff; }
+#fx .hab96-outcome span { font-size: 11px; color: #ffffffa0; letter-spacing: .04em; }
+
+/* Lista compacta cuando hay muchas habilidades seguidas */
+#fx .hab96-list { top: 40%; }
+#fx .hab96-list .hab96-res li span b { font: 700 14px var(--serif, serif); }
+
+@media (min-width: 1000px) and (min-height: 640px) {
+  #fx .hab96 { max-width: 720px; gap: 22px; padding: 18px 26px; }
+  #fx .hab96-src .card { --cw: min(210px, 26vh); }
+  #fx .hab96-body > b { font-size: 27px; }
+  #fx .hab96-body small { font-size: 13px; }
+  #fx .hab96-res li { font-size: 17px; }
+  #fx .hab96-die { width: 92px; height: 92px; }
+  #fx .hab96-die b { font-size: 38px; }
+  #fx .hab96-outcome strong { font-size: 18px; }
+}
+@media (max-width: 520px) {
+  #fx .hab96 { flex-direction: column; text-align: center; gap: 10px; padding: 12px 14px; }
+  #fx .hab96-src .card { --cw: min(120px, 34vw); }
+  #fx .hab96-res li { justify-content: center; font-size: 13px; }
+  #fx .hab96-roll { justify-content: center; }
+  #fx .hab96-body > b { font-size: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #fx .hab96-res li, #fx .hab96-die.landed { animation: none; }
+}

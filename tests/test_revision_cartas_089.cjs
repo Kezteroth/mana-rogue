@@ -684,7 +684,10 @@ testCard('c89_fury_of_the_horde', 'Fury of the Horde: exilia 2 rojas de mano com
   chooseByValue(g, r1.uid);
   chooseByValue(g, r2.uid);
   assert.equal(bear.tapped, false, 'Enderezó al Oso que atacó');
-  assert.equal(g.s.avExtraCombats, 1);
+  // v0.2.96: lanzada tras el combate, la fase vuelve a principal 1 y el combate adicional es el siguiente
+  // (antes sumaba avExtraCombats, que solo se consumía al acabar otro combate y nunca llegaba).
+  assert.ok(g.s.phase === 'main1' || (g.s.avExtraCombats || 0) + (g.s.l96CombatMain || 0) === 1, 'queda un combate adicional');
+  if (g.s.phase === 'main1') assert.equal(g.beginCombat(0), true, 'el combate adicional empieza');
   assert.equal(g.P(0).exile.filter(c => c.id === BOLT).length, 2);
 });
 

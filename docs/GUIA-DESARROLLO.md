@@ -48,19 +48,20 @@ Las secciones 1 a 13 describen cómo funciona hoy el proyecto. La sección 14 re
 ### Orden en `assets/index.html`
 
 1. **CSS:**
-   `style.css` → `hud.css` → `pulido-063.css` → `pulido-e1.css` … `pulido-e4.css` → `fx-070.css` → `fx-071.css` → `banners-093.css` → `web-095.css` → `themes-070.css`.
+   `style.css` → `hud.css` → `pulido-063.css` → `pulido-e1.css` … `pulido-e4.css` → `fx-070.css` → `fx-071.css` → `banners-093.css` → `web-095.css` → `habilidades-096.css` → `themes-070.css`.
    > Los temas (`themes-070.css`) van **siempre al final**, para poder pisar marcos y botones. Un CSS nuevo se inserta antes que ellos.
    > `banners-093.css` (placas ilustradas por tema, v0.2.93) va justo antes de `themes-070.css`; sus selectores de botón llevan especificidad extra para ganar a las placas genéricas de los temas.
    > `web-095.css` (v0.2.95) solo tiene reglas del navegador: mesa ancha en escritorio (`.mr-desk`), vista ampliada al pasar el ratón (`.mr-peek`) y la copia de seguridad.
 2. **Núcleo:** `js/ns.js` → `js/cards.js`.
 3. **Contenido:** `content/*.js` (personajes, reliquias, sobres, mazos, fichas `fichas-050.js`, revisiones `revision-cartas-047.js` … `069.js`, `072.js` y `073.js`, rarezas).
-4. **Motor:** `engine.js` → expansiones → `ai.js` → `engine-lote-057.js` … `069.js` → `engine-lote-073.js` … `engine-reliquias-091.js` → `engine-lote-093.js` → (lotes nuevos aquí) → `engine-fx-070.js` → `engine-rendimiento-092.js`.
+4. **Motor:** `engine.js` → expansiones → `ai.js` → `engine-lote-057.js` … `069.js` → `engine-lote-073.js` … `engine-reliquias-091.js` → `engine-lote-093.js` → `engine-lote-096.js` → (lotes nuevos aquí) → `engine-fx-070.js` → `engine-rendimiento-092.js`.
    > `engine-rendimiento-092.js` (caché de consultas, v0.2.92) es la **última** envoltura de `stats`/`kw`/`blanked`/`sources` y va justo antes de `run.js`. Un lote nuevo nunca se registra después de él. Con `MR.QUERY_CACHE = false` se desactiva para comparar.
 5. **Expedición:** `run.js` → `run-expediciones-20.js` → `run-tienda-070.js` → `run-economia-094.js`.
    > `run-economia-094.js` (v0.2.94) envuelve lo que definen los dos anteriores: la tienda no compra cartas, el Buhonero compra pocas a precio bajo con presupuesto por acto, Smaug juega como jefe con su mazo de nivel 2. Un módulo de expedición nuevo va después de él.
 6. **Interfaz y arranque:**
-   `ui-core.js` → `ui-perf.js` → `arte.js` → `ui-duel.js` → `ui-hud.js` → `ui-audio.js` → `ui-anim-063.js` → `ui-present.js` → `ui-dev.js` → `ui-stack.js` → `ui-combat-preview.js` → `ui-drag.js` → `ui-fx-bus.js` → `ui-fx-070.js` → `ui-themes-070.js` → `ui-banners-093.js` → `ui-expedition-fx.js` → `ui-deck.js` → `ui-packs.js` → `ui-run.js` → `ui-fx-071.js` → `ui-web-095.js` → `main.js`.
+   `ui-core.js` → `ui-perf.js` → `arte.js` → `ui-duel.js` → `ui-hud.js` → `ui-audio.js` → `ui-anim-063.js` → `ui-present.js` → `ui-dev.js` → `ui-stack.js` → `ui-combat-preview.js` → `ui-drag.js` → `ui-fx-bus.js` → `ui-fx-070.js` → `ui-themes-070.js` → `ui-banners-093.js` → `ui-expedition-fx.js` → `ui-deck.js` → `ui-packs.js` → `ui-run.js` → `ui-fx-071.js` → `ui-web-095.js` → `ui-habilidades-096.js` → `main.js`.
    > `ui-web-095.js` (v0.2.95) envuelve `UI.home` y define `UI.duelLimits`, que `layout()` de `ui-duel.js` consulta para los topes de tamaño de las cartas. Detecta la app Android (WebView: `; wv)` en el agente de usuario o `file:`) y allí solo deja la copia de seguridad por texto. El botón Atrás del navegador y la tecla Esc llaman a `window.MRBack` (`main.js`), igual que `MainActivity.java`.
+   > `ui-habilidades-096.js` (v0.2.96) envuelve `UI.fx070.playPreSync` para anunciar en primer plano, antes de sincronizar el tablero, cada habilidad disparada (`trig`) o activada (`ability`, la emite `engine-lote-096.js` en `useAbility`) y cada tirada de dado (`roll`) con el resultado resumido. Un efecto nuevo con azar visible para el jugador debe emitir su `{ t: 'roll', sides, n, outcome }` antes de aplicar el efecto, sacando el número de `g.random()` (ver `preRoll`/`withPresetRandom` en `engine-lote-096.js`).
 
 **Carga en Node:** `tests/load.cjs` lee los `<script>` de `index.html` en orden y **omite `ui-*.js` y `main.js`**. Consecuencias:
 - Todo archivo nuevo de contenido o motor se registra en `index.html`, y las pruebas lo cargan solas.
