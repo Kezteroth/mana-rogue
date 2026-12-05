@@ -295,16 +295,20 @@ test('1.4 Convergencia, Apuesta con fuego, Victoria relámpago, Intocable, Gana 
   assert.equal(rInt.shop.interestEarned, 100, 'Tope de 100g por tienda');
   assert.equal(rInt.gold, 2100);
 
-  // Chatarra valiosa: +15g al vender sobrante y al rechazar carta de botín
+  // Chatarra valiosa (v0.2.94): la tienda ya no compra cartas; el Buhonero paga +50 % y rechazar el botín da +15g
   const rScrap = makeRun('doom', 9107, 1);
   rScrap.relics = ['rel_chatarra_valiosa'];
   const spare = Run.sellableSpareCards(rScrap)[0];
   assert(spare, 'Debe haber carta sobrante fuera del mazo');
+  assert.equal(Run.sellSpareCard(rScrap, spare.k).ok, false, 'La tienda no compra cartas');
+  rScrap.shop = Run.genMerchant(rScrap);
   const gBefore = rScrap.gold;
-  const sellRes = Run.sellSpareCard(rScrap, spare.k);
+  const sellRes = Run.sellChalla(rScrap, spare.k);
   assert.equal(sellRes.ok, true);
-  assert(sellRes.gold >= 20, 'Precio base + 15g de Chatarra valiosa');
+  const p = Run.merchantBuyPrice(rScrap, spare.id);
+  assert.equal(sellRes.gold, p.base + Math.floor(p.base * 0.5), 'Precio del Buhonero + 50 % de Chatarra valiosa');
   assert.equal(rScrap.gold, gBefore + sellRes.gold);
+  rScrap.shop = null;
 
   rScrap.state = 'reward';
   rScrap.offer = { cards: [findCard(d => d.type !== 'land').id], gold: 0, tally: [], tookCard: false };

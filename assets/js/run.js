@@ -343,7 +343,13 @@
     /* ── rivales ── */
     enemyTier(run) { const act = (run.map && run.map.act != null) ? run.map.act : (run.act || 0); return Math.max(0, Math.min(2, act)); },
     foeInfo(run, n) {
-      if (n.type === 'boss') { const b = BOSSES[run.map.act]; const rl = b.rushLandDecks && b.rushLandDecks[2] ? expand(b.rushLandDecks[2]) : null; return { id:b.id, name:b.name, g:b.g, img:b.img, el:b.el, tier:2, life:20, relics:[], deck:expand(b.deck), rushLandDeck:rl, title:b.title+' · Nivel 3', pack:b.pack }; }
+      if (n.type === 'boss') {
+        // v0.2.94: cada jefe puede fijar su nivel (bossTier, 0–2); por defecto el 3 (tier 2). Smaug usa el nivel 2.
+        const b = BOSSES[run.map.act], bt = b.bossTier != null ? b.bossTier : 2;
+        const deck = bt !== 2 && b.tiers && b.tiers[bt] ? b.tiers[bt] : b.deck;
+        const rl = b.rushLandDecks && b.rushLandDecks[bt] ? expand(b.rushLandDecks[bt]) : null;
+        return { id:b.id, name:b.name, g:b.g, img:b.img, el:b.el, tier:bt, life:20, relics:[], deck:expand(deck), rushLandDeck:rl, title:b.title+' · Nivel '+(bt+1), pack:b.pack };
+      }
       const f = FOES[n.foe], tier = n.enemyTier == null ? Run.enemyTier(run) : n.enemyTier;
       const rl = f.rushLandDecks && f.rushLandDecks[tier] ? expand(f.rushLandDecks[tier]) : null; return { id:f.id, name:f.name, g:f.g, img:f.img, el:f.el, tier, life:f.tierLife[tier], relics:[], deck:expand(f.tiers[tier]), rushLandDeck:rl, title:(n.type==='elite'?'Élite':'Duelo')+' · Nivel '+(tier+1), pack:f.pack };
     },

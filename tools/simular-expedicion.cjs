@@ -218,6 +218,19 @@ function shopVisit(run, st) {
   }
   if (sh.minor) {
     if (run.hearts < run.heartsMax) Run.merchantFreeRest(run);
+    // v0.2.94: solo el Buhonero compra cartas (pocas, baratas y con presupuesto). Vende primero las más caras.
+    if (Run.sellableChallas && (POLICY === 'vendedor' || POLICY === 'normal')) {
+      const set = deckColorsSet(run);
+      const price = e => Run.merchantBuyPrice ? Run.merchantBuyPrice(run, e.id).base : 1;
+      const list = Run.sellableChallas(run).filter(e => {
+        const d = CARDS[e.id]; if (!d) return false;
+        return POLICY === 'vendedor' || colsOf(d).some(c => !set.has(c)) || Run.owned(run, e.id) > 4;
+      }).sort((x, y) => price(y) - price(x));
+      for (const e of list) {
+        if (Run.merchantCanBuy && Run.merchantCanBuy(run) <= 0) break;
+        const b = run.gold; const r = Run.sellChalla(run, e.k); if (r.ok) { addIn(st, 'venta:buhonero', run.gold - b); st.sold = (st.sold || 0) + 1; }
+      }
+    }
     for (let i = 0; i < (sh.cards || []).length; i++) { const it = sh.cards[i]; if (!it.sold && cardFit(run, it.id) > 6 && run.gold - it.price > 60 + reserve) spend('tienda:carta', () => Run.buy(run, 'cards', i)); }
     return;
   }
@@ -492,6 +505,12 @@ function kpis(a) {
     'Duelos normales': wr(t => t.type === 'duel'),
     'Oro por duelos': avg(x => sumObj(x.goldIn, 'duelo:')).toFixed(0),
     'Oro por ventas': avg(x => sumObj(x.goldIn, 'venta:')).toFixed(0),
+    // Ingresos = duelos + movimientos del libro (ventas, interés, chatarra…); ventas = cartas y reliquias vendidas.
+    'Ventas / ingresos': (() => { const sales = x => ['ledger:sell_spare', 'ledger:challa', 'ledger:sell_relic'].reduce((t, k) => t + ((x.goldIn || {})[k] || 0), 0);
+      const v = a.reduce((t, x) => t + sales(x), 0), all = a.reduce((t, x) => t + sumObj(x.goldIn, 'duelo:') + sumObj(x.goldIn, 'ledger:'), 0);
+      return all ? (100 * v / all).toFixed(1) + ' %' : '—'; })(),
+    'Ingresos totales': avg(x => sumObj(x.goldIn, 'duelo:') + sumObj(x.goldIn, 'ledger:')).toFixed(0),
+    'Oro final (mediana)': (() => { const v = a.map(x => x.endGold || 0).sort((p, q) => p - q); return v.length ? String(v[Math.floor(v.length / 2)]) : '—'; })(),
     'Oro final': avg(x => x.endGold).toFixed(0),
     'Reliquias': avg(x => (x.relics || []).length).toFixed(1),
     'Nivel de tienda': avg(x => x.shopLevel).toFixed(1),

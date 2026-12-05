@@ -757,19 +757,24 @@
             return `<button class="btn small" data-a="shopSellRelic:${esc(rid)}">${UI.relicIcon(RELICS[rid])} ${esc(RELICS[rid].name)} · +${p} 🪙</button>`;
           }).join('') : '<p class="mute">No llevas reliquias para vender.</p>'}</div>
         </div>
-        <div class="shop-svc-section">
+        ${MR.ECONOMY && MR.ECONOMY.shopBuysSpares === false
+          ? `<div class="shop-svc-section shop-no-spares"><h4>Venta de cartas</h4><p class="mute">La tienda no compra cartas. Puedes vendérselas al <b>Buhonero</b> de la ruta (pocas y a precio bajo).</p></div>`
+          : `<div class="shop-svc-section">
           <h4>Vender cartas sobrantes (fuera del mazo activo)${hasScrap ? ' · <span class="gold">+15 🪙 Chatarra valiosa</span>' : ''}</h4>
           <div class="shop-stock cardrow">${spares.length ? spares.slice(0, 18).map(e => {
             const p = Run.sellSpareCardPrice ? Run.sellSpareCardPrice(run, e.id) : 5;
             return `<div class="shopitem">${UI.cardHTML(e.id)}<button class="btn gold" data-a="shopSellSpare:${e.k}">Vender · +${p} 🪙</button></div>`;
           }).join('') : '<p class="mute">Todas tus cartas están en tu mazo activo o son básicas.</p>'}</div>
-        </div>`;
+        </div>`}`;
     };
+    // v0.2.94: el Buhonero compra pocas cartas (Run.merchantCanBuy), a precio según rareza (Run.merchantBuyPrice) y con presupuesto.
+    const merchantLeft = Run.merchantCanBuy ? Run.merchantCanBuy(run) : Math.max(0, sh.buyBudget || 0);
+    const merchantPrice = id => sh.economy094 && Run.merchantBuyPrice ? Run.merchantBuyPrice(run, id) : { base: 1, scrap: 0, total: 1 };
     const offers = shopTab === 'challas'
-      ? `<div style="padding:4px 0 10px"><p class="lead">El buhonero compra cartas que <b>no estén en tu mazo activo</b> por <b>1 🪙</b> cada una. Se pierden por esta expedición.</p>
-          <p class="mute">Oro restante del buhonero: <b>${sh.buyBudget || 0} / ${sh.buyBudgetMax || 15} 🪙</b></p></div>
-          <div class="shop-stock cardrow">${challasList.length ? challasList.map(e => `<div class="shopitem">${UI.cardHTML(e.id)}
-            <button class="btn ${(sh.buyBudget || 0) > 0 ? 'gold' : ''}" data-a="sellChalla:${e.k}" ${(sh.buyBudget || 0) > 0 ? '' : 'disabled'}>Vender · +1 🪙</button></div>`).join('')
+      ? `<div style="padding:4px 0 10px"><p class="lead">El Buhonero compra cartas que <b>no estén en tu mazo activo</b>, a precio bajo según su rareza (${sh.economy094 ? '1 / 2 / 5 / 10 🪙; tierras, 1 🪙' : '1 🪙'}). Se pierden por esta expedición.</p>
+          <p class="mute">Oro del Buhonero: <b>${sh.buyBudget || 0} / ${sh.buyBudgetMax || 15} 🪙</b> · Cartas que aún compra: <b>${merchantLeft}</b></p></div>
+          <div class="shop-stock cardrow">${challasList.length ? challasList.map(e => { const mp = merchantPrice(e.id), can = merchantLeft > 0 && (sh.buyBudget || 0) >= mp.base; return `<div class="shopitem">${UI.cardHTML(e.id)}
+            <button class="btn ${can ? 'gold' : ''}" data-a="sellChalla:${e.k}" ${can ? '' : 'disabled'}>Vender · +${mp.total} 🪙</button></div>`; }).join('')
           : '<p class="mute">No tienes cartas sobrantes fuera de tu mazo activo para vender.</p>'}</div>`
       : shopTab === 'services'
       ? renderServices()
@@ -836,7 +841,7 @@
     </div>`;
     const emptyMsg = '<p class="mute">Sin ofertas en esta sección.</p>';
     screen(`<main class="reward shop compact-flow">${runBar(run)}
-      ${flowHeading('shop', shopTitle, (sh.randomSingles ? '<p class="mute">Stock renovado · reroll escalable</p>' : sh.minor ? '<p class="mute">Compra tus challas (1 🪙 c/u), vende sobres raros y ofrece descanso gratuito</p>' : '') + levelBar)}
+      ${flowHeading('shop', shopTitle, (sh.randomSingles ? '<p class="mute">Stock renovado · reroll escalable</p>' : sh.minor ? '<p class="mute">Compra algunas de tus cartas sobrantes, vende sobres raros y ofrece descanso gratuito</p>' : '') + levelBar)}
       ${tabStrip(tabs, shopTab, 'shopTab', 'Inventario de la tienda')}
       <div class="pad flow-panel">
         <div class="${shopTab === 'services' ? '' : 'shop-stock ' + (shopTab === 'cards' || shopTab === 'lands' ? 'cardrow' : shopTab === 'packs' ? 'packrow' : 'relicrow')}">${offers || emptyMsg}</div>
@@ -865,7 +870,7 @@
     const res = Run.sellChalla ? Run.sellChalla(run, +colKey) : { ok: false };
     if (!res.ok) { sfx.play('nope'); return UI.toast(res.reason || 'No se pudo vender.'); }
     sfx.play('coin'); App.save();
-    UI.toast(`Vendiste ${CARDS[res.cardId].name} por +${res.gold || 1} 🪙 (quedan ${res.budgetLeft} 🪙 al buhonero).`);
+    UI.toast(`Vendiste ${CARDS[res.cardId].name} por +${res.gold || 1} 🪙 (al Buhonero le quedan ${res.budgetLeft} 🪙).`);
     shopScreen();
   };
   UI.actions.shopSellRelic = relicId => {

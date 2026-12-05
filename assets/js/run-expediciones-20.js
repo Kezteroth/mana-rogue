@@ -66,6 +66,14 @@
     if (life != null && life >= 20) { lines.push(['🛡️ Bono: Victoria intacta (20+ vidas)', 8]); gold += 8; }
     if (turns && Run.ownTurns(turns, (duelRecords || {}).first) <= 6) { lines.push(['⚡ Bono: Victoria relámpago (tu 6.º turno o antes)', 10]); gold += 10; }
 
+    // v0.2.94: las victorias rinden más a medida que avanza la expedición (MR.ECONOMY.actMultipliers: ×1,0 / ×1,2 / ×1,4).
+    const actIdx = Math.max(0, Math.min(2, (run && run.map && run.map.act) || 0));
+    const actMult = ((CFG().actMultipliers || [])[actIdx]) || 1;
+    if (actMult > 1) {
+      const extra = Math.round(gold * (actMult - 1));
+      if (extra) { lines.push([`📈 Bono del Acto ${actIdx + 1} (+${Math.round((actMult - 1) * 100)} %)`, extra]); gold += extra; }
+    }
+
     // Reliquias con multiplicador de oro
     for (const r of run.relics || []) {
       if (!RELICS[r]) continue;
@@ -717,7 +725,8 @@
     if (kind === 'forge' || kind === 'lands') {
       const nonBasics = Object.values(CARDS).filter(d => d && d.type === 'land' && !d.basic && !d.token && !d.backOf && Run.owned(run, d.id) < Run.COPIES);
       const aff = nonBasics.filter(d => !d.el || d.el.split('').some(e => deckEls.has(e)));
-      const landOffer = (aff.length ? aff : nonBasics).slice(0, 3).map(d => d.id);
+      // v0.2.94: sorteo con la semilla de la expedición (antes siempre las 3 primeras del catálogo).
+      const landOffer = Run.shuffle(run, (aff.length ? aff : nonBasics).slice()).slice(0, 3).map(d => d.id);
       return {
         nodeId: n.id, kind: 'forge', title: 'Forja de maná',
         desc: 'Estabiliza tu base de maná sin alterar el tamaño legal del mazo.',

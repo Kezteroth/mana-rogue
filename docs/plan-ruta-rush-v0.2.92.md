@@ -88,6 +88,8 @@ Ya están en el repo `tools/simular-expedicion.cjs` y `tools/analizar-simulacion
 
 ## Fase 2 · v0.2.94 — Economía: cerrar el bucle de venta
 
+> **Estado: hecha en v0.2.94** (rama `antigravity/lote-094`, ver `CAMBIOS-v0.2.94.md`). Decisiones de David: la tienda ya no compra cartas (los sobres se abren al comprarse) y solo el Buhonero compra, como mucho 12 cartas por visita, a 1/2/5/10 🪙 con 40/60/90 🪙 de presupuesto por acto; sin frenar la progresión, por lo que las victorias rinden ×1,25 / ×1,6 / ×2,0 por acto. Ventas/ingresos 65,9 % → 4,1 %, expediciones ganadas 32 % → 33 %. Interés compuesto (2.4) y Pura cremita (2.8) sin cambios.
+
 Objetivo: el oro vuelve a ser escaso y las decisiones de tienda importan.
 
 | # | Tema | Cambio propuesto | Decisión pendiente de David |
@@ -146,6 +148,8 @@ Solo con la Fase 1 cerrada: hasta entonces las acumuladoras no pagan y no se pue
 ---
 
 ## Fase 4 · v0.2.96 — Curva de dificultad de la expedición Rush
+
+> **4.1 adelantado a la v0.2.94** (decisión de David): Smaug juega como jefe con su mazo de nivel 2. Victoria contra él 34 % → 48 %; muertes en el Acto I 41 % → 34 %.
 
 | # | Problema medido | Opciones | Decisión pendiente |
 |---|---|---|---|

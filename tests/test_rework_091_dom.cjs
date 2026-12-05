@@ -201,7 +201,9 @@ try {
     assert(document.querySelector('.shop [data-a="shopSvcModal:transmute"]'), 'Botón Transmutador visible');
     assert(document.querySelector('.shop [data-a="shopSvcModal:clone"]'), 'Botón Clonador visible en Nv.6');
     assert(document.querySelector('.shop [data-a^="shopSellRelic:"]'), 'Venta de reliquias visible');
-    assert(document.querySelector('.shop [data-a^="shopSellSpare:"]'), 'Venta de sobrantes visible');
+    // v0.2.94: la tienda ya no compra cartas (solo el Buhonero): se explica en lugar de ofrecer la venta.
+    assert(!document.querySelector('.shop [data-a^="shopSellSpare:"]'), 'Sin venta de sobrantes en la tienda');
+    assert(document.querySelector('.shop .shop-no-spares'), 'Aviso de que vende al Buhonero');
   });
 
   /* 4. Pantalla de victoria desglosa oro de reliquias, sobres extra y Gana consistencia */
