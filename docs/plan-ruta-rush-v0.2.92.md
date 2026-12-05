@@ -72,6 +72,8 @@ Ya están en el repo `tools/simular-expedicion.cjs` y `tools/analizar-simulacion
 
 ## Fase 1 · v0.2.93 — Errores críticos
 
+> **Estado: hecha en v0.2.93** (rama `antigravity/lote-093`, ver `CAMBIOS-v0.2.93.md`). Causas encontradas: 1.4 = pago con Fanatic of Rhonas (Feroz) en el pago interno de `P.pay`; 1.5 = daño de Electro sin jugador durante el combate y operación suelta de Glóin tras Rebatir. Pruebas en `tests/test_fase1_093.cjs` (0/14 en v0.2.92, 14/14 ahora) en lugar de `test_pago_reliquias_093.cjs`. **Cierre cumplido:** 0 excepciones en 2 094 duelos Rush (43 en la base) y «Pago == pantalla» 100 % en 398 duelos del simulador. Victoria relámpago se cumple en el 16 % de las victorias.
+
 | # | Error | Archivos | Cambio | Prueba (falla en v0.2.92, pasa en v0.2.93) |
 |---|---|---|---|---|
 | 1.1 | **Las reliquias acumuladoras, Convergencia y Gana consistencia no pagan.** La pantalla muestra el oro y no se cobra | `assets/js/run.js` (`duelEnded`), `run-expediciones-20.js` | Pasar `duelRecords` a `Run.payout` en la cadena de `duelEnded` | `tests/test_pago_reliquias_093.cjs`: con Abono=80 y Convergencia, el oro cobrado y los sobres son iguales a `quoteReward(...)`. Además, un invariante general: **pago real == pantalla** en 20 duelos simulados con todas las reliquias |

@@ -1,0 +1,115 @@
+/* Mana Rogue v0.2.93 — Banners ilustrados por tema (ui-banners-093.js).
+ * Las placas tienen un emblema a la izquierda (≈20 % del ancho) y a veces un adorno a la derecha:
+ * el texto va en la zona limpia (padding-left 22 %, padding-right 8–12 %).
+ * Los botones y el Mulligan solo cambian con html.tb-ok-<tipo>, que ui-banners-093.js pone cuando la imagen cargó.
+ * Va antes de themes-070.css; los selectores de botón llevan especificidad extra para ganar a las placas genéricas
+ * de los temas (.btn:not(.gold):not(.ghost)…:not(#primary)). */
+
+/* ── Cintas de turno y de combate ── */
+.banner.theme-plate {
+  --tp-w: min(92vw, 600px);
+  left: 0;
+  right: 0;
+  width: var(--tp-w);
+  min-width: 0;
+  margin: 0 auto;
+  display: grid;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.banner.theme-plate > img.tb-plate {
+  grid-area: 1 / 1;
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: auto;
+  object-fit: fill;
+  z-index: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, .75));
+}
+.banner.theme-plate > .tb-text {
+  grid-area: 1 / 1;
+  align-self: center;
+  position: relative;
+  z-index: 2;
+  padding: 0 10% 0 calc(22% + 56px);
+  text-align: center;
+}
+.banner.theme-plate .tb-text span {
+  font-size: clamp(20px, 4.6vw, 30px);
+  line-height: 1.1;
+}
+.banner.theme-plate .tb-text small {
+  display: block;
+  margin-top: 2px;
+  color: #eef4f7;
+  text-shadow: 0 1px 2px #000, 0 0 6px #000, 0 0 12px #000c;
+}
+.banner.theme-plate .banner-face {
+  left: 23%;
+  width: 46px;
+  height: 46px;
+}
+.banner.theme-plate .banner-sweep {
+  inset: 6% 4%;
+}
+.banner.combat.theme-plate { top: 32%; }
+.banner.combat.theme-plate > .tb-text { padding-left: 22%; }
+@media (max-width: 520px) {
+  .banner.theme-plate .banner-face { display: none; }
+  .banner.theme-plate > .tb-text { padding-left: 22%; padding-right: 8%; }
+}
+
+/* ── Mulligan: la placa va detrás del título «Tu mano inicial» ── */
+#mullbar .mull-plate h2 { margin: 4px 0 6px; }
+html.tb-ok-mulligan #mullbar .mull-plate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1024 / 216;
+  margin: 6px -8px 10px;
+  padding: 0 8% 0 22%;
+  background: var(--theme-banner-mulligan) center / 100% 100% no-repeat;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .6));
+}
+html.tb-ok-mulligan #mullbar .mull-plate h2 {
+  margin: 0;
+  font-size: clamp(17px, 4.4vw, 22px);
+  text-shadow: 0 2px 6px #000, 0 0 12px #000c;
+}
+
+/* ── Rendirse (menú y confirmación del duelo) ── */
+html.tb-ok-surrender[data-ui-theme] .btn.btn-surrender.btn-surrender:not(.gold):not(.ghost):not(.red):not(.small):not(#primary) {
+  background: var(--theme-banner-surrender) center / 100% 100% no-repeat !important;
+  border: 0 !important;
+  border-image: none !important;
+  box-shadow: none !important;
+  aspect-ratio: 800 / 172;
+  min-height: 0;
+  height: auto;
+  padding: 0 10% 0 24% !important;
+  color: #fff3e6 !important;
+  text-shadow: 0 2px 4px #000, 0 0 10px #000 !important;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .6));
+}
+
+/* ── Salir (menú del duelo) y Guardar y salir (menú de la expedición) ── */
+html.tb-ok-exit[data-ui-theme] .btn.btn-exit.btn-exit:not(.gold):not(.ghost):not(.danger):not(.red):not(.small):not(#primary) {
+  background: var(--theme-banner-exit) center / 100% 100% no-repeat !important;
+  border: 0 !important;
+  border-image: none !important;
+  box-shadow: none !important;
+  aspect-ratio: 800 / 172;
+  min-height: 0;
+  height: auto;
+  padding: 0 10% 0 24% !important;
+  color: #f3eedc !important;
+  text-shadow: 0 2px 4px #000, 0 0 10px #000 !important;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .6));
+}
+/* El emblema de la placa sustituye al icono del botón. */
+html.tb-ok-surrender .btn-surrender .btn-ico,
+html.tb-ok-exit .btn-exit .btn-ico { display: none; }

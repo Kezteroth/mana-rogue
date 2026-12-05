@@ -854,7 +854,7 @@
       }
     }
 
-    // C) Convergencia (5 colores jugados), Apuesta con fuego (<=3 vida), Victoria relámpago (<=3 turnos), Intocable (vida inicial+)
+    // C) Convergencia (5 colores jugados), Apuesta con fuego (<=3 vida), Victoria relámpago (tu 5.º turno o antes), Intocable (vida inicial+)
     if (Run.hasRelic(run, 'rel_convergencia')) {
       const cols = new Set(rec.playedColors || []);
       if ('SMNFV'.split('').every(e => cols.has(e))) {
@@ -865,8 +865,11 @@
     if (Run.hasRelic(run, 'rel_apuesta_fuego') && life != null && life <= 3) {
       addLine('🔥 Apuesta con fuego (≤3 vidas)', 200, true);
     }
-    if (Run.hasRelic(run, 'rel_victoria_relampago') && turns != null && turns <= 3) {
-      addLine('⚡ Victoria relámpago (≤3 turnos)', 200, true);
+    // v0.2.93: en turnos PROPIOS (Run.ownTurns); antes comparaba el contador global y era imposible de cumplir.
+    const fastWin = RELICS.rel_victoria_relampago && RELICS.rel_victoria_relampago.run && RELICS.rel_victoria_relampago.run.fastWinGold;
+    const fastMax = (fastWin && fastWin.maxTurn) || 5;
+    if (Run.hasRelic(run, 'rel_victoria_relampago') && turns != null && Run.ownTurns(turns, rec.first) <= fastMax) {
+      addLine(`⚡ Victoria relámpago (tu ${fastMax}.º turno o antes)`, (fastWin && fastWin.gold) || 200, true);
     }
     if (Run.hasRelic(run, 'rel_intocable') && life != null && life >= (rec.startLife0 || 20)) {
       addLine('🛡️ Intocable (vida inicial completa)', 150, true);

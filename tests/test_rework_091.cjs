@@ -274,10 +274,11 @@ test('1.4 Convergencia, Apuesta con fuego, Victoria relámpago, Intocable, Gana 
   assert(qWinFastLow.consistencyCopies.length >= 1, 'Gana consistencia registra copias jugadas >=2 veces');
   assert.equal(new Set(qWinFastLow.consistencyCopies).size, qWinFastLow.consistencyCopies.length, 'Máximo 1 copia extra por carta distinta');
 
-  // Intocable (vida inicial completa = 20+) y NO Apuesta con fuego / NO Victoria relámpago en turno 4
-  const qUntouched = Run.quoteReward(r, 0, true, 4, [], 20, { startLife0: 20 });
-  const qUntouchedBase = Run.quoteReward(rNoRel, 0, true, 4, [], 20, { startLife0: 20 });
-  assert.equal(qUntouched.total - qUntouchedBase.total, 150, 'Solo Intocable (+150) en turno 4 y vida 20');
+  // Intocable (vida inicial completa = 20+) y NO Apuesta con fuego / NO Victoria relámpago en el turno global 12
+  // (v0.2.93: Victoria relámpago cuenta turnos propios, «tu 5.º turno o antes»; el 12 es el 6.º propio)
+  const qUntouched = Run.quoteReward(r, 0, true, 12, [], 20, { startLife0: 20 });
+  const qUntouchedBase = Run.quoteReward(rNoRel, 0, true, 12, [], 20, { startLife0: 20 });
+  assert.equal(qUntouched.total - qUntouchedBase.total, 150, 'Solo Intocable (+150) en el 6.º turno propio y vida 20');
 
   // Interés compuesto: 15% con tope de 100g al entrar a la tienda
   const rInt = makeRun('doom', 9106, 1);

@@ -23,11 +23,23 @@
   };
 
   /* ── 2. SISTEMA DE PUNTOS Y MONEDAS: 1 punto = 1 moneda, 50 base por ganar + acciones y hazañas ── */
+  /* v0.2.93: g.s.turn cuenta los turnos de AMBOS jugadores. Turnos que empezó el jugador (P0) hasta el turno global
+   * `turn`, sabiendo quién empezó (s.runRecords.first, guardado por engine-lote-093.js). Sin `first`: ceil(turn/2). */
+  Run.ownTurns = function (turn, first) {
+    const t = Math.max(0, Math.trunc(Number(turn) || 0));
+    return first === 1 ? Math.floor(t / 2) : Math.ceil(t / 2);
+  };
+
   Run.quoteReward = function (run, n, won, turns, tally, life, duelRecords) {
     const type = (n && n.type) || 'duel';
     const P = MR.pointsOf(tally || {}, duelRecords || {});
 
     if (!won) {
+      // v0.2.93: el Desafío de única oportunidad perdido no paga nada (Run.duelEnded): la pantalla tampoco lo promete.
+      const ev = run && run.activeEventDuel;
+      if (ev && ev.kind === 'one_shot_challenge') {
+        return { points: 0, base: 0, bonusK: 0, multiplier: 1, lines: [['Desafío fallido (sin pérdida de aliento)', 0]], total: 0 };
+      }
       const keep = turns && turns >= 2 ? Math.max(10, Math.min(25, Math.floor(P.total / 2))) : 0;
       return {
         points: keep,
@@ -52,7 +64,7 @@
     }
 
     if (life != null && life >= 20) { lines.push(['🛡️ Bono: Victoria intacta (20+ vidas)', 8]); gold += 8; }
-    if (turns && turns <= 5) { lines.push(['⚡ Bono: Victoria relámpago (≤5 turnos)', 10]); gold += 10; }
+    if (turns && Run.ownTurns(turns, (duelRecords || {}).first) <= 6) { lines.push(['⚡ Bono: Victoria relámpago (tu 6.º turno o antes)', 10]); gold += 10; }
 
     // Reliquias con multiplicador de oro
     for (const r of run.relics || []) {

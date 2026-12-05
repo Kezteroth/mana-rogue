@@ -1073,7 +1073,8 @@
     const m = $('#mullbar') || (() => { const e = document.createElement('div'); e.id = 'mullbar'; $('#duel').appendChild(e); return e; })();
     const mb = UI.art && UI.art('ui.banner_mulligan');
     if (mb) { m.classList.add('has-banner'); m.style.backgroundImage = `linear-gradient(180deg, rgba(10,16,23,.74), rgba(10,16,23,.92)), url('${mb}')`; }
-    m.innerHTML = `<div class="eyebrow">${esc(D.opts.title || 'Duelo')}</div><h2>Tu mano inicial</h2><p>${h.length} cartas${g.s.rush ? ` · ⚡ Mazo de tierras aparte (${(g.P(0).landLib || []).length})` : ` · ${lands} tierra${lands === 1 ? '' : 's'}`}. Puedes cambiarla una vez gratis.</p><div class="bar"><button class="btn" data-a="mull" ${g.s.mull[0] ? 'disabled' : ''}>Mulligan</button><button class="btn gold" data-a="keep">Conservar</button></div>`;
+    // v0.2.93: .mull-plate recibe la placa banner_mulligan del tema activo vía CSS (html.tb-ok-mulligan).
+    m.innerHTML = `<div class="eyebrow">${esc(D.opts.title || 'Duelo')}</div><div class="mull-plate"><h2>Tu mano inicial</h2></div><p>${h.length} cartas${g.s.rush ? ` · ⚡ Mazo de tierras aparte (${(g.P(0).landLib || []).length})` : ` · ${lands} tierra${lands === 1 ? '' : 's'}`}. Puedes cambiarla una vez gratis.</p><div class="bar"><button class="btn" data-a="mull" ${g.s.mull[0] ? 'disabled' : ''}>Mulligan</button><button class="btn gold" data-a="keep">Conservar</button></div>`;
   }
 
   /* ───────── motor de acciones ───────── */
@@ -1093,7 +1094,8 @@
     }
     if (s.phase === 'combat') {
       if (s.step === 'attack' && s.active === 1) return g.declareAttackers(1, []);
-      if (s.step === 'block' && s.active === 0) return g.declareBlockers(1, {});
+      // v0.2.93: si «sin bloqueos» es ilegal (Vinebred Brawler debe ser bloqueada), bloqueo legal mínimo.
+      if (s.step === 'block' && s.active === 0) return g.declareBlockers(1, {}) || g.declareBlockers(1, AI.legalBlocks ? AI.legalBlocks(g, 1, {}) : {});
       if (s.step === 'tricks' || s.step === 'second') return g.combatDamage();
     }
     if (s.active === 1 && (s.phase === 'main1' || s.phase === 'main2')) {
@@ -1659,9 +1661,13 @@
   async function banner(e) {
     D.step = 'begin'; controls(); sfx.play('turn');
     const rib = (UI.themes && typeof UI.themes.plate === 'function' && UI.themes.plate('phase_ribbon')) || (UI.art && UI.art(e.pl === 0 ? 'ui.ribbon_your_turn' : 'ui.ribbon_foe_turn'));
-    const b = document.createElement('div'); b.className = 'banner ' + (e.pl === 0 ? 'you' : 'foe') + (rib ? ' has-ribbon' : '');
+    // v0.2.93: placa de turno del tema activo (ui-banners-093.js); si falla al cargar, guard() vuelve a la cinta anterior.
+    const tplate = UI.themeBanners?.src?.(e.pl === 0 ? 'your_turn' : 'foe_turn');
+    const b = document.createElement('div'); b.className = 'banner ' + (e.pl === 0 ? 'you' : 'foe') + (rib || tplate ? ' has-ribbon' : '') + (tplate ? ' theme-plate' : '');
     const who = D.g && D.g.P(e.pl), face = who && who.img ? `<img class="banner-face" src="${esc(who.img)}" alt="" draggable="false">` : '';
-    b.innerHTML = `${rib ? `<img class="banner-ribbon" src="${rib}" alt="">` : ''}${face}<span>${e.pl === 0 ? 'Tu turno' : 'Turno rival'}</span><small>Turno ${e.n}${who && e.pl === 1 ? ' · ' + esc(who.name) : ''}</small><i class="banner-sweep" aria-hidden="true"></i>`;
+    const btitle = e.pl === 0 ? 'Tu turno' : 'Turno rival', bsub = `Turno ${e.n}${who && e.pl === 1 ? ' · ' + who.name : ''}`;
+    if (tplate) { b.innerHTML = UI.themeBanners.plateHTML(tplate, btitle, bsub, face); UI.themeBanners.guard(b, rib); }
+    else b.innerHTML = `${rib ? `<img class="banner-ribbon" src="${rib}" alt="">` : ''}${face}<span>${btitle}</span><small>${esc(bsub)}</small><i class="banner-sweep" aria-hidden="true"></i>`;
     $('#fx').appendChild(b); await (UI.present?.wait ? UI.present.wait(UI.present.bannerMs ? UI.present.bannerMs(e.pl, profile().hold) : (e.pl === 0 ? 310 : 240) * profile().hold) : UI.wait((e.pl === 0 ? 310 : 240) * profile().hold));
     // v0.2.62: la cinta termina su salida sin retener la partida.
     b.classList.add('leaving'); fxLater(() => b.remove(), T(460));
@@ -1993,7 +1999,7 @@
         }
         case 'discard': if (e.pl === 1) UI.toast(`${g.P(1).name} descarta ${CARDS[e.id].name}.`); break;
         case 'draw': if (UI.fxBus?.sfxFor) UI.fxBus.sfxFor('draw'); else sfx.play('draw'); break;
-        case 'attack': if (UI.fxBus?.sfxFor) UI.fxBus.sfxFor('attack'); else sfx.play('attack'); break;
+        case 'attack': if (UI.fxBus?.sfxFor) UI.fxBus.sfxFor('attack'); else sfx.play('attack'); UI.themeBanners?.combat?.(e, g); break;
         case 'blocks': if (UI.fxBus?.sfxFor) UI.fxBus.sfxFor('blocks'); else sfx.play('tap'); break;
         case 'bounce': if (r) floater(r, '↩', 'note', 0); break;
         case 'transform': {

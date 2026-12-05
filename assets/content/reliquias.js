@@ -71,19 +71,19 @@
   /* ── reliquias conservadas + rediseñadas ── */
   addR('rel_michis', 'Los Michis', '🐱', 'poco común',
     'Cada tienda y cada reroll ofrecen una carta adicional del conjunto de gatos y sus apoyos.',
-    { shop: { extraCats: true } });
+    { img: 'art/relics/rel_michis.webp', shop: { extraCats: true } });
 
   addR('rel_amiga_ghalta', 'Ella es mi amiga Ghalta', '🦖', 'poco común',
     'Los Dinosaurios que controlas obtienen +0/+2.',
-    { anthem: { f: { sub: 'Dinosaurio' }, p: 0, t: 2 } });
+    { img: 'art/relics/rel_amiga_ghalta.webp', anthem: { f: { sub: 'Dinosaurio' }, p: 0, t: 2 } });
 
   addR('rel_scalper', 'Scalper', '📦', 'rara',
     'Añade una plaza de sobre extra a la tienda actual y a todas las tiendas y rerolls posteriores de la expedición.',
-    { shop: { extraPackSlot: true } });
+    { img: 'art/relics/rel_scalper.webp', shop: { extraPackSlot: true } });
 
   addR('rel_rompe_limites', 'Rompe los límites', '♾️', 'rara',
     'El constructor de mazos permite usar todas las copias que tengas de cada carta durante esta expedición, incluidas las que superan el límite normal.',
-    { run: { unlimitedCopies: true } });
+    { img: 'art/relics/rel_rompe_limites.webp', run: { unlimitedCopies: true } });
 
   addR('rel_gemelas', 'Salieron gemelas', '🧙‍♀️', 'rara',
     'Cada carta obtenida al abrir un sobre o comprar una carta suelta tiene un 15 % de probabilidad de añadir una copia adicional a tu colección de expedición. La copia adicional no repite el sorteo.',
@@ -91,39 +91,39 @@
 
   addR('rel_ticket_ensueno', 'Ticket de ensueño', '🎟️', 'rara',
     'Al adquirir esta reliquia, elige cualquier carta del juego y añádela a tu colección por esta expedición. La reliquia se consume.',
-    { run: { dreamTicket: true } });
+    { img: 'art/relics/rel_ticket_ensueno.webp', run: { dreamTicket: true } });
 
   addR('rel_2x1', '2x1', '🎁', 'rara',
     'Cada compra de una carta suelta añade gratis a tu colección de expedición una carta aleatoria del mismo color (si es multicolor, otorga una carta multicolor al azar).',
-    { shop: { buyOneGetSameColor: true } });
+    { img: 'art/relics/rel_2x1.webp', shop: { buyOneGetSameColor: true } });
 
   addR('rel_oraculo', 'Orbe del Oráculo', '🔮', 'poco común',
     'Antes de elegir un camino, puedes inspeccionar gratis el mazo completo, el retrato y la estrategia de todos los rivales ofrecidos.',
-    { run: { freeScout: true } });
+    { img: 'art/relics/rel_oraculo.webp', run: { freeScout: true } });
 
   addR('rel_consistencia', 'Gana consistencia', '📐', 'rara',
     'Cada vez que juegas una carta que no sea tierra 2 veces en un duelo, al final del duelo ganas una copia extra de esa carta (máximo 1 copia extra por carta distinta por duelo).',
-    { duelTrack: { consistency: true }, run: { consistencyCopy: true } });
+    { img: 'art/relics/rel_consistencia.webp', duelTrack: { consistency: true }, run: { consistencyCopy: true } });
 
   addR('rel_por_la_casa', 'La primera va por la casa', '🍺', 'poco común',
     'Obtienes un reroll gratis por tienda.',
-    { shop: { freeReroll: true } });
+    { img: 'art/relics/rel_por_la_casa.webp', shop: { freeReroll: true } });
 
   addR('rel_boostermania', 'Boostermania', '🃏', 'rara',
     'Cada vez que ganas un duelo obtienes un sobre de personaje aleatorio.',
-    { run: { winRandomCharPack: true } });
+    { img: 'art/relics/rel_boostermania.webp', run: { winRandomCharPack: true } });
 
   addR('rel_apuesta_fuego', 'Apuesta con fuego', '🔥', 'rara',
     'Si ganas un duelo teniendo 3 o menos de vida ganas un bono de 200 monedas.',
-    { run: { lowLifeWinGold: { maxLife: 3, gold: 200 } } });
+    { img: 'art/relics/rel_apuesta_fuego.webp', run: { lowLifeWinGold: { maxLife: 3, gold: 200 } } });
 
   addR('rel_corazon_herrero', 'Corazón de herrero', '⚒️', 'poco común',
     'Cada vez que juegas un Equipo en partida, acumulas 20 monedas que obtienes si ganas el duelo.',
-    { duelGold: { trigger: 'playEquipment', per: 20, cap: 200 } });
+    { img: 'art/relics/rel_corazon_herrero.webp', duelGold: { trigger: 'playEquipment', per: 20, cap: 200 } });
 
   addR('rel_pura_cremita', 'Pura cremita', '💎', 'rara',
     'El primer reroll que haces en cada tienda te ofrece solo cartas raras y míticas.',
-    { shop: { firstRerollPremiumOnly: true } });
+    { img: 'art/relics/rel_pura_cremita.webp', shop: { firstRerollPremiumOnly: true } });
 
   /* ── 15 reliquias NUEVAS (Ciclo de pureza de color, bonificadores en partida y economía) ── */
   addR('rel_pureza_blanca', 'Pureza Blanca', '🤍', 'común',
@@ -171,8 +171,8 @@
     { img: 'art/relics/rel_garras_goreclaw.webp', duelGold: { trigger: 'bigCreatureEtb', per: 20, cap: 200 } });
 
   addR('rel_victoria_relampago', 'Victoria relámpago', '⚡', 'rara',
-    'Si ganas un duelo en el turno 3 o antes, obtienes un bono de 200 monedas.',
-    { img: 'art/relics/rel_victoria_relampago.png', run: { fastWinGold: { maxTurn: 3, gold: 200 } } });
+    'Si ganas un duelo en tu 5.º turno o antes (cuentan solo tus turnos), obtienes un bono de 200 monedas.',
+    { img: 'art/relics/rel_victoria_relampago.png', run: { fastWinGold: { maxTurn: 5, gold: 200 } } });
 
   addR('rel_intocable', 'Intocable', '🛡️', 'poco común',
     'Si ganas un duelo conservando tu vida inicial completa o más, obtienes un bono de 150 monedas.',
@@ -189,13 +189,13 @@
   /* Las más raras de todas: Rey de los juegos I, II y III */
   addR('rel_rey_juegos_1', 'Rey de los juegos I', '👑', 'mítica',
     'Al adquirirla, elige una carta de coste 2 o menos de tu colección: queda impresa en la reliquia (sale de tu colección) y entra en el campo al iniciar tu Main Phase 1 de cada duelo.',
-    { tier: 1, weight: 0.22, run: { kingLevel: 1, kingMaxMv: 2 } });
+    { img: 'art/relics/rel_rey_juegos_1.webp', tier: 1, weight: 0.22, run: { kingLevel: 1, kingMaxMv: 2 } });
 
   addR('rel_rey_juegos_2', 'Rey de los juegos II', '👑', 'mítica',
     'Al adquirirla, elige una carta de coste 4 o menos de tu colección: queda impresa en la reliquia (sale de tu colección) y entra en el campo al iniciar tu Main Phase 1 de cada duelo.',
-    { tier: 2, weight: 0.16, run: { kingLevel: 2, kingMaxMv: 4 } });
+    { img: 'art/relics/rel_rey_juegos_2.webp', tier: 2, weight: 0.16, run: { kingLevel: 2, kingMaxMv: 4 } });
 
   addR('rel_rey_juegos_3', 'Rey de los juegos III', '🏆', 'mítica',
     'La más rara de todas. Elige cualquier carta de tu colección: queda impresa en la reliquia (sale de tu colección) y entra en juego al inicio de todas tus Main Phase 1 de esta expedición.',
-    { tier: 2, weight: 0.10, run: { kingLevel: 3, kingMaxMv: 99, everyMain1: true } });
+    { img: 'art/relics/rel_rey_juegos_3.webp', tier: 2, weight: 0.10, run: { kingLevel: 3, kingMaxMv: 99, everyMain1: true } });
 })(typeof module === 'object' && module.exports ? require('../js/ns.js') : window.MR);

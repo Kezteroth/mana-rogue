@@ -182,8 +182,12 @@ function playDuel(run, st) {
   const type = run.activeEventDuel ? run.activeEventDuel.kind : n.type;
   st.turns.push({ act: run.map.act, type, won, turns: g2.s.turn, life, w, foe: (Run.foeInfo(run, n) || {}).id, rg: rec.relicGold || null, cols: (rec.playedColors||[]).length });
   for (const [rid, v] of Object.entries(rec.relicGold || {})) { st.relicTrig[rid] = (st.relicTrig[rid] || 0) + (rec.relicTriggers || {})[rid] || 0; }
+  // Invariante de la Fase 1 (v0.2.93): lo cobrado es lo que la pantalla muestra (quoteReward con los registros del duelo).
+  let quoted = null, quotedLines = null;
+  try { const q = Run.quoteReward(JSON.parse(JSON.stringify(run)), Run.node(run, run.node), won, g2.s.turn, g2.s.tally[0], life, rec); quoted = q.total; quotedLines = q.lines; } catch (e) { quoted = null; }
   const res = Run.duelEnded(run, won, g2.s.turn, g2.s.tally[0], life, rec);
   const pay = run.lastPay || { lines: [] };
+  if (quoted != null) { st.payChecks = (st.payChecks || 0) + 1; if (quoted !== pay.total) { st.payMismatch = (st.payMismatch || 0) + 1; (st.payDiff ||= []).push({ quoted: quotedLines, paid: pay.lines }); } }
   for (const l of pay.lines || []) {
     let key = String(l[0]).replace(/\s*\(.*\)$/, '').replace(/[0-9]+/g, '#');
     st.payLines[key] = (st.payLines[key] || 0) + (l[1] || 0);
@@ -494,6 +498,7 @@ function kpis(a) {
     'Turnos por duelo': (duels.reduce((s, t) => s + (t.turns || 0), 0) / (duels.length || 1)).toFixed(1),
     'Duelos sin terminar': a.reduce((s, x) => s + (x.unfinished || 0), 0),
     'Errores': a.reduce((s, x) => s + (x.errors || []).length, 0),
+    'Pago == pantalla': (() => { const n = a.reduce((s, x) => s + (x.payChecks || 0), 0), bad = a.reduce((s, x) => s + (x.payMismatch || 0), 0); return n ? (100 * (n - bad) / n).toFixed(1) + ' % de ' + n : '—'; })(),
     'ms por expedición': avg(x => x.ms).toFixed(0)
   };
 }

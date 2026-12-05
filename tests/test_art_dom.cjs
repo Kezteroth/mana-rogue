@@ -14,7 +14,7 @@ const { UI, App } = MR;
 UI.stopDuel = () => {};
 const exists = src => assert(fs.existsSync(path.join(__dirname,'../assets',src)),src);
 UI.home(); assert(document.querySelector('.home').textContent.includes(require('../package.json').version));
-for (const id of ['pk_coleccion','pk_b2','pk_b3','c1']) {
+for (const id of ['c1','c2','c3','c22']) { // v0.2.93: pk_coleccion/pk_b2/pk_b3 ya no existen; c2, c3 y c22 tienen arte nuevo
   UI.actions.packInfo(id);
   const im = document.querySelector('#overlay .pack-cover'); assert(im,id); exists(im.getAttribute('src'));
   assert(!document.querySelector('#overlay .pending'));

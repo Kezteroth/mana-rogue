@@ -55,7 +55,13 @@ const REQUIRED_DUEL_HOOKS = [
   'UI.drag?.sync',
   'UI.fxBus?.hitStop',
   'UI.fxBus?.flipIn',
-  'UI.present?.setSlow'
+  'UI.present?.setSlow',
+  // v0.2.93: banners por tema (ui-banners-093.js)
+  "UI.themeBanners?.src?.(e.pl === 0 ? 'your_turn' : 'foe_turn')",
+  'UI.themeBanners.guard(b, rib)',
+  'AI.legalBlocks(g, 1, {})',
+  'UI.themeBanners?.combat?.(e, g)',
+  '<div class="mull-plate"><h2>Tu mano inicial</h2></div>'
 ];
 
 for (const hook of REQUIRED_DUEL_HOOKS) {
@@ -88,6 +94,7 @@ const REQUIRED_JS_AFTER_DUEL = [
   'js/ui-combat-preview.js',
   'js/ui-drag.js',
   'js/ui-fx-bus.js',
+  'js/ui-banners-093.js',
   'js/ui-expedition-fx.js'
 ];
 let prevJsPos = duelJsPos;
@@ -97,6 +104,11 @@ for (const js of REQUIRED_JS_AFTER_DUEL) {
   assert.ok(pos > prevJsPos, `Orden de scripts incorrecto en assets/index.html: "${js}" debe cargarse después de ui-duel.js y del módulo anterior`);
   prevJsPos = pos;
 }
+
+// 3b. v0.2.93: banners por tema. CSS antes de themes-070.css; ui-run.js marca «Guardar y salir» como btn-exit.
+assert.ok(html.indexOf('css/banners-093.css') !== -1 && html.indexOf('css/banners-093.css') < html.indexOf('css/themes-070.css'), 'css/banners-093.css debe cargarse antes de css/themes-070.css');
+assert.ok(html.indexOf('js/ui-banners-093.js') > html.indexOf('js/ui-themes-070.js'), 'js/ui-banners-093.js debe cargarse después de js/ui-themes-070.js');
+assert.ok(fs.readFileSync(path.join(ROOT, 'assets', 'js', 'ui-run.js'), 'utf8').includes('class="btn btn-exit" data-a="saveExit"'), 'ui-run.js: «Guardar y salir» debe llevar la clase btn-exit (placa banner_exit del tema)');
 
 // 4. Todos los scripts de index.html deben compilar (un error de sintaxis deja el juego en la pantalla de carga).
 const vm = require('node:vm');

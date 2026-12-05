@@ -584,7 +584,7 @@
   UI.actions.runMenu = () => {
     const st = (MR.activeStarter ? MR.activeStarter(App.run) : null) || STARTERS[App.run.starter], myPk = st && PACKS[st.pack];
     UI.modal(`<div class="eyebrow">Expedición</div><h2>${esc(st.name)}</h2><p class="mute">Victorias ${App.run.stats.wins} · derrotas ${App.run.stats.losses} · el progreso se guarda solo.</p><div class="menu"><button class="btn gold" data-a="closeModal">Seguir</button>${myPk ? `<button class="btn" data-a="packInfo:${myPk.id}">Sobre ${esc(myPk.name)} · ver cartas</button>` : ''}
-        <button class="btn" data-a="howTo">Cómo se juega</button><button class="btn" data-a="toggleSound2">Sonido: ${sfx.on ? 'activado' : 'silenciado'}</button><button class="btn" data-a="saveExit">Guardar y salir</button><button class="btn danger" data-a="abandon">Abandonar expedición</button></div>`);
+        <button class="btn" data-a="howTo">Cómo se juega</button><button class="btn" data-a="toggleSound2">Sonido: ${sfx.on ? 'activado' : 'silenciado'}</button><button class="btn btn-exit" data-a="saveExit"><span>Guardar y salir</span></button><button class="btn danger" data-a="abandon">Abandonar expedición</button></div>`);
   };
   UI.actions.toggleSound2 = () => { sfx.on = !sfx.on; try { localStorage.setItem('mana-rogue-sound', sfx.on ? '1' : '0'); } catch (e) { /* sin almacenamiento */ } UI.actions.runMenu(); };
   UI.actions.abandon = () => UI.modal('<h2>¿Abandonar la expedición?</h2><p>Se liberará esta ranura.</p><div class="menu"><button class="btn" data-a="runMenu">Volver</button><button class="btn danger" data-a="confirmAbandon">Abandonar</button></div>');

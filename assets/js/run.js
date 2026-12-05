@@ -523,7 +523,7 @@
       run.state = 'map';
     },
     /* Desglose de monedas de un duelo: puntos recolectados + premios de victoria + reliquias. */
-    payout(run, n, won, turns, tally, life) {
+    payout(run, n, won, turns, tally, life, duelRecords) {
       const P = MR.pointsOf(tally || {}), lines = P.lines.map(l => [l[0], l[1]]);
       if (!won) { const keep = Math.max(turns && turns >= 2 ? 6 : 0, Math.floor(P.total / 2)); return { lines: keep ? [['Puntos recolectados (consuelo por derrota)', keep]] : [], total: keep }; }
       lines.push([n.type === 'boss' ? 'Jefe derrotado' : n.type === 'elite' ? 'Élite derrotado' : 'Victoria', n.type === 'boss' ? 50 : n.type === 'elite' ? 28 : 12]);
@@ -550,7 +550,9 @@
       };
     },
     duelEnded(run, won, turns, tally, life, duelRecords) {
-      const n = Run.node(run, run.node), pay = Run.payout(run, n, won, turns, tally, life);
+      // v0.2.93: se pasan los registros del duelo; sin ellos las reliquias acumuladoras, Convergencia y Gana consistencia
+      // salían en pantalla (quoteReward con s.runRecords) pero no se cobraban.
+      const n = Run.node(run, run.node), pay = Run.payout(run, n, won, turns, tally, life, duelRecords);
       const records = run.records ||= {};
       const marks = duelRecords || {};
       records.damage = (records.damage || 0) + (marks.damage || 0);
