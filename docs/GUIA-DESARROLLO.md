@@ -48,9 +48,10 @@ Las secciones 1 a 13 describen cómo funciona hoy el proyecto. La sección 14 re
 ### Orden en `assets/index.html`
 
 1. **CSS:**
-   `style.css` → `hud.css` → `pulido-063.css` → `pulido-e1.css` … `pulido-e4.css` → `fx-070.css` → `fx-071.css` → `banners-093.css` → `themes-070.css`.
+   `style.css` → `hud.css` → `pulido-063.css` → `pulido-e1.css` … `pulido-e4.css` → `fx-070.css` → `fx-071.css` → `banners-093.css` → `web-095.css` → `themes-070.css`.
    > Los temas (`themes-070.css`) van **siempre al final**, para poder pisar marcos y botones. Un CSS nuevo se inserta antes que ellos.
    > `banners-093.css` (placas ilustradas por tema, v0.2.93) va justo antes de `themes-070.css`; sus selectores de botón llevan especificidad extra para ganar a las placas genéricas de los temas.
+   > `web-095.css` (v0.2.95) solo tiene reglas del navegador: mesa ancha en escritorio (`.mr-desk`), vista ampliada al pasar el ratón (`.mr-peek`) y la copia de seguridad.
 2. **Núcleo:** `js/ns.js` → `js/cards.js`.
 3. **Contenido:** `content/*.js` (personajes, reliquias, sobres, mazos, fichas `fichas-050.js`, revisiones `revision-cartas-047.js` … `069.js`, `072.js` y `073.js`, rarezas).
 4. **Motor:** `engine.js` → expansiones → `ai.js` → `engine-lote-057.js` … `069.js` → `engine-lote-073.js` … `engine-reliquias-091.js` → `engine-lote-093.js` → (lotes nuevos aquí) → `engine-fx-070.js` → `engine-rendimiento-092.js`.
@@ -58,7 +59,8 @@ Las secciones 1 a 13 describen cómo funciona hoy el proyecto. La sección 14 re
 5. **Expedición:** `run.js` → `run-expediciones-20.js` → `run-tienda-070.js` → `run-economia-094.js`.
    > `run-economia-094.js` (v0.2.94) envuelve lo que definen los dos anteriores: la tienda no compra cartas, el Buhonero compra pocas a precio bajo con presupuesto por acto, Smaug juega como jefe con su mazo de nivel 2. Un módulo de expedición nuevo va después de él.
 6. **Interfaz y arranque:**
-   `ui-core.js` → `ui-perf.js` → `arte.js` → `ui-duel.js` → `ui-hud.js` → `ui-audio.js` → `ui-anim-063.js` → `ui-present.js` → `ui-dev.js` → `ui-stack.js` → `ui-combat-preview.js` → `ui-drag.js` → `ui-fx-bus.js` → `ui-fx-070.js` → `ui-themes-070.js` → `ui-banners-093.js` → `ui-expedition-fx.js` → `ui-deck.js` → `ui-packs.js` → `ui-run.js` → `ui-fx-071.js` → `main.js`.
+   `ui-core.js` → `ui-perf.js` → `arte.js` → `ui-duel.js` → `ui-hud.js` → `ui-audio.js` → `ui-anim-063.js` → `ui-present.js` → `ui-dev.js` → `ui-stack.js` → `ui-combat-preview.js` → `ui-drag.js` → `ui-fx-bus.js` → `ui-fx-070.js` → `ui-themes-070.js` → `ui-banners-093.js` → `ui-expedition-fx.js` → `ui-deck.js` → `ui-packs.js` → `ui-run.js` → `ui-fx-071.js` → `ui-web-095.js` → `main.js`.
+   > `ui-web-095.js` (v0.2.95) envuelve `UI.home` y define `UI.duelLimits`, que `layout()` de `ui-duel.js` consulta para los topes de tamaño de las cartas. Detecta la app Android (WebView: `; wv)` en el agente de usuario o `file:`) y allí solo deja la copia de seguridad por texto. El botón Atrás del navegador y la tecla Esc llaman a `window.MRBack` (`main.js`), igual que `MainActivity.java`.
 
 **Carga en Node:** `tests/load.cjs` lee los `<script>` de `index.html` en orden y **omite `ui-*.js` y `main.js`**. Consecuencias:
 - Todo archivo nuevo de contenido o motor se registra en `index.html`, y las pruebas lo cargan solas.
@@ -326,6 +328,12 @@ Conserva `package="com.david.manarogue"` y añade `CAMBIOS-v0.2.NN.md`.
 2. Instala encima de la versión anterior con una partida guardada y comprueba que la partida sigue ahí.
 3. El APK final se distribuye fuera del historial de Git (una release o una carpeta). No se hace commit del `.apk`.
 
+**Versión web (itch.io y otros, v0.2.95):** `python tools/empaquetar_web.py`.
+- Copia `assets/` a `build/web/` sin `desktop.ini` ni archivos comprimidos, agrupa `art/cards/**` en paquetes `art/cards-web/NN.dat` de ~6 MB y genera `js/web-arte-paquetes.js`, que los carga cuando hace falta. Motivo: itch.io admite como mucho 1.000 archivos por ZIP (y 500 MB, 200 MB por archivo, rutas de 240 caracteres); el script lo comprueba.
+- Deja `../ManaRogue-Web-v<versión>.zip` con `index.html` en la raíz. Añade en el menú principal el aviso de contenido de fans de Wizards.
+- No modifica `assets/`: el APK y las pruebas no cambian. Para probarlo en local: configuración `manarogue-web` de `.claude/launch.json` (puerto 8766; su almacenamiento es distinto del de `manarogue`).
+- En itch.io: tipo HTML, «This file will be played in the browser», «Mobile friendly» en vertical y botón de pantalla completa.
+
 ## 12. Git y trabajo con varios agentes
 
 - **Ramas:** `main` es la línea estable. Cada tarea va en su propia rama, creada desde `origin/main` o desde la rama de la que dependa (dilo en la entrega). Nunca se hace force push a `main`.
@@ -371,6 +379,7 @@ Nada se fusiona a `main` ni se publica sin la aprobación del responsable.
 ## 13. Derechos y privacidad
 
 - **Repositorio privado:** debe seguir así. Contiene arte de cartas descargado de Scryfall y personajes de terceros (Marvel y otros). Que una imagen se pueda descargar no da permiso para redistribuirla.
+- **Versión web pública (decisión de David, v0.2.95):** se publica abierta, gratis y sin anuncios, con el aviso de la Fan Content Policy de Wizards. Esa política no cubre los juegos que usan su propiedad intelectual (regla 4) y Wizards puede pedir la retirada en cualquier momento (regla 5); si lo pide, se retira.
 - **Lo que nunca va a Git:** claves de firma, contraseñas, tokens, `local.properties` y `.env`.
 - **Extensiones con red:** no se añaden dependencias que necesiten red para funcionar. Firebase y similares solo si el responsable lo pide (ver `AGENTS.md`).
 

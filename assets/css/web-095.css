@@ -1,0 +1,26 @@
+/* Mana Rogue v0.2.95 — jugar en el navegador (ui-web-095.js). En la app Android no se activa nada de esto
+ * salvo los estilos de la copia de seguridad. */
+
+/* Escritorio: la mesa del duelo aprovecha el ancho (en el móvil sigue en 940 px como máximo). */
+.mr-desk #duel.screen { max-width: min(1480px, 100vw); }
+
+/* Carta ampliada al pasar el ratón. */
+.mr-peek {
+  position: fixed; z-index: 80; pointer-events: none;
+  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, .75));
+  animation: mrPeekIn .14s ease-out;
+}
+.mr-peek .card { margin: 0; transform: none; }
+@keyframes mrPeekIn { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+
+/* Copia de seguridad. */
+.web-backup-text { margin-top: 12px; }
+.web-backup-text summary { cursor: pointer; color: var(--gold, #f0cb7a); }
+.web-backup-text textarea, #web-backup-out {
+  display: block; width: 100%; box-sizing: border-box; margin: 8px 0;
+  font: 12px/1.35 ui-monospace, Consolas, monospace; color: #d9e4ea;
+  background: #0c141a; border: 1px solid #3b4b55; border-radius: 8px; padding: 8px; resize: vertical;
+  -webkit-user-select: text; user-select: text;
+}
+
+@media (prefers-reduced-motion: reduce) { .mr-peek { animation: none; } }

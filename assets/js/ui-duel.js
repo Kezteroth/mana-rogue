@@ -412,12 +412,14 @@
     if (!$('#duel')) return;
     const values = [];
     const isCombat = D.g?.s.phase === 'combat';
+    // v0.2.95: topes de tamaño ajustables (ui-web-095.js los sube en pantallas de escritorio grandes).
+    const LIM = (typeof UI.duelLimits === 'function' ? UI.duelLimits() : null) || {};
     for (const i of [0, 1]) {
       const row = $('#crea' + i);
       const availH = Math.max(isCombat ? 126 : 86, row.clientHeight - (isCombat ? 38 : 30));
       const pw = isCombat
-        ? Math.max(94, Math.min(availH / 1.39285714, 152))
-        : Math.max(66, Math.min(availH / 1.39285714, 108));
+        ? Math.max(94, Math.min(availH / 1.39285714, LIM.permCombat || 152))
+        : Math.max(66, Math.min(availH / 1.39285714, LIM.perm || 108));
       values.push([row, '--pw', Math.round(pw)]);
       const support = $('#supports' + i), sn = support.children.length || 1;
       values.push([support, '--lw', Math.max(28, Math.min(42, (support.clientWidth - 12 - (sn - 1) * 4) / sn))]);
@@ -425,7 +427,7 @@
       values.push([lands, '--lw', Math.max(16, Math.min(42, (lands.clientWidth - 12 - (n - 1) * 3) / n))]);
     }
     const hand = $('#hand'), n = hand.children.length, width = Math.max(220, hand.clientWidth - 32);
-    let hw = Math.max(68, Math.min(118, window.innerHeight * 0.135, window.innerWidth * 0.27));
+    let hw = Math.max(68, Math.min(LIM.hand || 118, window.innerHeight * (LIM.handVh || 0.135), window.innerWidth * 0.27));
     // v0.2.62: con muchas cartas, primero se solapan más (abanico) y solo después se encogen un poco o se desplaza la mano.
     if (n > 1 && (width - hw) / (n - 1) < hw * 0.36) hw = Math.max(74, Math.min(hw, width / (1 + (n - 1) * 0.36)));
     const overlap = n > 1 ? Math.min(8, (width - n * hw) / (n - 1)) : 0;
