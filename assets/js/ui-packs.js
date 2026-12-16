@@ -50,15 +50,60 @@
   /* Teatro de apertura. list: [{pack, cards:[ids], fresh:[bool]}]; done() al terminar. */
   UI.openPacks = function (list, done) {
     UI.stopDuel(); UI.closeModal();
-    let idx = 0, timers = [], stage = 'closed', shown = 0;
+    let idx = 0, timers = [], stage = 'closed', shown = 0, summaryRestore = null, completed = false;
     const later = (fn, ms) => timers.push(setTimeout(() => {
       if ($('#theatre') === view) fn();
     }, ms * (UI.fast ? 0.03 : UI.tf())));
     const clear = () => { timers.forEach(clearTimeout); timers = []; };
     const cur = () => list[idx];
-    $('#app').innerHTML = `<main id="theatre"><div class="th-top"><div class="eyebrow" id="th-n"></div><h1 id="th-t"></h1></div><div id="th-stage"></div><div class="th-bot"><p id="th-h" class="mute"></p><button class="btn gold big" id="th-open" data-a="thTap">Abrir sobre</button><button class="btn ghost" id="th-skip" data-a="thSkip" hidden>Saltar animación</button><button class="btn gold big" id="th-go" data-a="thNext" hidden></button></div></main>`;
+    $('#app').innerHTML = `<main id="theatre"><div class="th-top"><div class="eyebrow" id="th-n"></div><h1 id="th-t"></h1></div><div id="th-stage"></div><div class="th-bot"><p id="th-h" class="mute"></p><button class="btn gold big" id="th-open" data-a="thTap">Abrir sobre</button><button class="btn ghost" id="th-skip" data-a="thSkip" hidden>Saltar animación</button><button class="btn gold big" id="th-go" data-a="thNext" hidden></button><button class="btn small" id="th-loot" data-a="thLoot" hidden>Revisar lote</button><button class="btn small" id="th-back" data-a="thLootBack" hidden>Volver a los sobres</button><button class="btn gold big" id="th-accept" data-a="thLootDone" hidden>Continuar con el botín</button></div></main>`;
     const view = $('#theatre');
     const reduceMotion = UI.fast || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+    const remaining = () => list.slice(idx);
+    const canReview = () => !!Run.lootOverview && remaining().reduce((n,p)=>n+(p.cards?.length||0),0)>=9;
+    const finishOnce = () => {
+      if (completed) return;
+      completed = true; clear(); done();
+    };
+    const summaryRow = (row, hint) =>
+      `<button type="button" class="loot-row" data-a="thLootCard:${esc(row.id)}">
+        <span class="loot-name">${esc(CARDS[row.id].name)}${hint ? '<small>'+esc(hint)+'</small>' : ''}</span>
+        <span class="loot-count">${row.fresh ? '<small class="loot-new">Nueva</small>' : ''} <b>×${row.count}</b></span>
+      </button>`;
+    UI.actions.thLoot = () => {
+      if ((stage !== 'closed' && stage !== 'done') || !canReview()) return;
+      const stageEl = $('#th-stage'), n = $('#th-n'), t = $('#th-t'), h = $('#th-h');
+      const controls = ['th-open','th-skip','th-go','th-loot'];
+      summaryRestore = { stage, stageEl, nodes: [...stageEl.childNodes], header:[n.textContent,t.textContent,h.textContent],
+        hidden: controls.map(id=>$('#'+id).hidden) };
+      stage = 'loot';
+      const { items, picks } = Run.lootOverview(MR.App?.run, remaining());
+      n.textContent = 'Resumen del botín'; t.textContent = 'Revisa las cartas del lote';
+      h.textContent = 'Ya están en tu colección. Nada se añade al mazo automáticamente.';
+      for (const id of controls) $('#'+id).hidden = true;
+      $('#th-back').hidden = false; $('#th-accept').hidden = false;
+      const newCount = items.filter(row=>row.fresh).length, totals = items.reduce((acc,row)=>acc+row.count,0);
+      stageEl.innerHTML = `<section class="loot-summary" aria-label="Resumen de cartas" tabindex="0">
+        <p class="mute">${totals} cartas · ${newCount} nuevas · copias agrupadas</p>
+        ${picks.length ? `<h2>Hasta tres cartas que vale la pena mirar</h2><div class="loot-list">${picks.map(row=>summaryRow(row,row.why)).join('')}</div>` : ''}
+        <h2>Todas las cartas</h2><div class="loot-list">${items.map(row=>summaryRow(row,'')).join('')}</div>
+      </section>`;
+      stageEl.querySelector('.loot-summary')?.focus();
+    };
+    UI.actions.thLootCard = id => {
+      if (stage === 'loot' && CARDS[id]) UI.detail(id);
+    };
+    UI.actions.thLootBack = () => {
+      if (stage !== 'loot' || !summaryRestore) return;
+      const keep = summaryRestore; summaryRestore = null; stage = keep.stage;
+      keep.stageEl.replaceChildren(...keep.nodes);
+      ['th-n','th-t','th-h'].forEach((id,i)=>$('#'+id).textContent=keep.header[i]);
+      ['th-open','th-skip','th-go','th-loot'].forEach((id,i)=>$('#'+id).hidden=keep.hidden[i]);
+      $('#th-back').hidden = true; $('#th-accept').hidden = true;
+      $('#th-loot').focus();
+    };
+    UI.actions.thLootDone = () => { if (stage === 'loot') { stage='finished'; summaryRestore=null; finishOnce(); } };
 
     function bindPack(target, model) {
       let drag = null, blockClick = false;
@@ -122,7 +167,7 @@
       $('#th-n').textContent = list.length > 1 ? `Sobre ${idx + 1} de ${list.length}` : 'Sobre';
       $('#th-t').textContent = cur().star ? 'Tu carta inicial · ' + p.name : p.name;
       $('#th-h').textContent = reduceMotion ? 'Pulsa Abrir sobre' : 'Mueve el mouse o arrastra el sobre para inclinarlo';
-      $('#th-open').hidden = false; $('#th-go').hidden = true; $('#th-skip').hidden = true;
+      $('#th-open').hidden = false; $('#th-go').hidden = true; $('#th-skip').hidden = true; $('#th-loot').hidden = !canReview();
       const cardBacks = [0, 1, 2].map(k => `<div class="pk3d-card c${k}">${UI.backHTML('big')}</div>`).join('');
       const face = cover
         ? `<img class="pk3d-img" src="${esc(cover)}" alt="" draggable="false">`
@@ -147,7 +192,7 @@
     }
     function rip() {
       if (stage !== 'closed') return;
-      stage = 'ripping'; $('#th-open').hidden = true; $('#th-skip').hidden = false;
+      stage = 'ripping'; $('#th-open').hidden = true; $('#th-skip').hidden = false; $('#th-loot').hidden = true;
       $('#th-h').textContent = 'Abriendo el sobre…'; sfx.play('attack'); UI.buzz(25);
       const model = $('#th-stage .pk3d-model');
       model.classList.remove('tilting', 'dragging');
@@ -220,7 +265,7 @@
       const newCards = fresh ? `${fresh} carta${fresh > 1 ? 's nuevas' : ' nueva'}` : 'Copias adicionales';
       const review = cur().cards.length > 1 ? 'Desliza para revisar las cartas.' : 'Mantén pulsada la carta para verla.';
       $('#th-h').textContent = `${newCards} · ${review}`;
-      const b = $('#th-go'); b.hidden = false; b.textContent = idx < list.length - 1 ? 'Siguiente sobre' : 'Continuar';
+      const b = $('#th-go'); b.hidden = false; b.textContent = idx < list.length - 1 ? 'Siguiente sobre' : 'Continuar'; $('#th-loot').hidden = !canReview();
     }
     // Chispas solo al rasgar el envoltorio, no al revelar la carta.
     function burst() {
@@ -240,7 +285,7 @@
       centerCard(cur().cards.length - 1, false);
     };
     UI.actions.thTap = rip;
-    UI.actions.thNext = () => { if (stage !== 'done') return; sfx.play('tap'); if (idx < list.length - 1) { idx++; closed(); } else { clear(); done(); } };
+    UI.actions.thNext = () => { if (stage !== 'done') return; sfx.play('tap'); if (idx < list.length - 1) { idx++; closed(); } else { stage='finished'; finishOnce(); } };
     closed();
   };
 })(window.MR);

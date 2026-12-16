@@ -108,32 +108,35 @@
   }
   /* ── pilas: criaturas idénticas en el mismo estado se dibujan como una sola carta «×N» ──
    * El estado incluye el mareo de invocación, así que salen dos pilas: las recién llegadas y las listas. */
-  function pileSig(c) {
-    const g = D.g, s = g.s, st = g.stats(c);
-    return [c.id, c.token ? 1 : 0, c.tapped ? 1 : 0, c.sick && !g.kw(c, 'haste') && s.active === c.pl ? 1 : 0, c.stun ? 1 : 0, c.counters || 0, c.damage || 0, st.p, st.t, g.kws(c).join('.'),
-      s.attackers.includes(c.uid) ? 1 : 0, Object.values(s.blocks).some(b => b.includes(c.uid)) ? 1 : 0,
-      Object.keys(D.sel && D.sel.blocks || {}).find(k => D.sel.blocks[k].includes(c.uid)) || '',
+  function pileSig(c, view, st, kws) {
+    const g = D.g, s = g.s;
+    return [c.id, c.token ? 1 : 0, c.tapped ? 1 : 0, c.sick && !g.kw(c, 'haste') && s.active === c.pl ? 1 : 0, c.stun ? 1 : 0, c.counters || 0, c.damage || 0, st.p, st.t, kws.join('.'),
+      view.attackers.has(c.uid) ? 1 : 0, view.blocked.has(c.uid) ? 1 : 0,
+      view.pendingBlocks.get(c.uid) || '',
       c.face || '', c.flipped ? 1 : 0, JSON.stringify(c.avCounters || {})].join('|');
   }
-  function piles(i) {
+  function piles(i, view) {
     const out = [], by = new Map();
-    for (const c of D.g.creatures(i)) {
-      const k = pileSig(c), p = by.get(k);
-      if (p) p.members.push(c); else { const n = { rep: c, members: [c] }; by.set(k, n); out.push(n); }
+    const g = D.g;
+    for (const c of g.creatures(i)) {
+      // El representante ya calculó estadísticas y habilidades para decidir la pila.
+      const stats = g.stats(c), kws = g.kws(c), k = pileSig(c, view, stats, kws), p = by.get(k);
+      if (p) p.members.push(c); else { const n = { rep: c, members: [c], stats, kws }; by.set(k, n); out.push(n); }
     }
-    return out.map(p => Object.assign(Object.create(p.rep), { uid: p.rep.uid, members: p.members }));
+    return out.map(p => Object.assign(Object.create(p.rep), { uid: p.rep.uid, members: p.members, pileStats: p.stats, pileKws: p.kws }));
   }
   const membersOf = uid => { const n = nodeOf(uid); return n && n.dataset.uids ? n.dataset.uids.trim().split(' ').map(Number) : [uid]; };
   function permHTML(c) {
     const d = CARDS[c.id];
     return `<div class="perm ${UI.elClass(d)}" data-k="c${c.uid}" data-uid="${c.uid}" data-card="${c.id}" data-a="perm:${c.uid}"><div class="p-in">${UI.faceHTML(d)}</div><div class="p-kws" data-a="permIcons:${c.uid}" title="Ver efectos"></div><div class="p-ctr" data-a="permIcons:${c.uid}" title="Ver contadores y efectos"></div><div class="p-pt"><span class="c-atk"></span><span>/</span><span class="c-def"></span></div><div class="p-badge"></div></div>`;
   }
-  function setStat(el, v, base, hurt) {
+  function queuePop(el, pops) { el.classList.remove('pop'); pops.push(el); }
+  function setStat(el, v, base, hurt, pops) {
     const t = String(v);
-    if (el.textContent !== t) { const had = el.textContent !== ''; el.textContent = t; if (had) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); } }
+    if (el.textContent !== t) { const had = el.textContent !== ''; el.textContent = t; if (had) queuePop(el, pops); }
     el.classList.toggle('up', v > base && !hurt); el.classList.toggle('down', !!hurt || v < base);
   }
-  function updateAbilityButton(n, members, cls) {
+  function updateAbilityButton(n, members, cls, view) {
     const g = D.g, s = g.s;
     let button = n.querySelector('.' + cls);
     if (D.busy || D.tg || s.pending || s.winner !== null) {
@@ -145,7 +148,7 @@
       const d = CARDS[c.id];
       return { c, abilities, has: abilities.length || d.forage || d.activated };
     }).filter(x => x.has);
-    const ready = options.find(x => g.canActivate(x.c.uid));
+    const ready = options.find(x => view.canActivate(x.c.uid));
     const option = ready || options[0];
     if (!option) {
       if (button) button.hidden = true;
@@ -175,8 +178,8 @@
     button.hidden = false;
     button.disabled = !ready;
   }
-  function permUpdate(n, grp) {
-    const g = D.g, s = g.s, members = grp.members || [grp], c = members[0], d = CARDS[c.id], st = g.stats(c), mine = c.pl === 0;
+  function permUpdate(n, grp, view) {
+    const g = D.g, s = g.s, members = grp.members, c = members[0], d = CARDS[c.id], st = grp.pileStats, mine = c.pl === 0;
     if (n.dataset.card !== c.id) {
       n.dataset.card = c.id;
       for (const cl of Array.from(n.classList)) if (cl.startsWith('el-')) n.classList.remove(cl);
@@ -189,14 +192,15 @@
     n.classList.toggle('pile', members.length > 1);
     n.dataset.token = c.token ? 'true' : 'false';
     let cnt = n.querySelector('.p-count'); if (!cnt) { cnt = document.createElement('div'); cnt.className = 'p-count'; n.appendChild(cnt); }
-    const cTxt = members.length > 1 ? '×' + members.length : ''; if (cnt.textContent !== cTxt) { cnt.textContent = cTxt; if (cTxt) { cnt.classList.remove('pop'); void cnt.offsetWidth; cnt.classList.add('pop'); } }
-    updateAbilityButton(n, members, 'p-act');
-    const attacking = s.attackers.includes(c.uid);
+    const cTxt = members.length > 1 ? '×' + members.length : ''; if (cnt.textContent !== cTxt) { cnt.textContent = cTxt; if (cTxt) queuePop(cnt, view.pops); }
+    updateAbilityButton(n, members, 'p-act', view);
+    const attacking = view.attackers.has(c.uid);
     n.querySelector('.p-pt').hidden = false;
-    setStat(n.querySelector('.c-atk'), st.p, d.p); setStat(n.querySelector('.c-def'), st.t - c.damage, d.t, c.damage > 0);
+    setStat(n.querySelector('.c-atk'), st.p, d.p, false, view.pops);
+    setStat(n.querySelector('.c-def'), st.t - c.damage, d.t, c.damage > 0, view.pops);
     const KW_PRIO = ['hexproof', 'indestructible', 'ward', 'protection', 'deathtouch', 'lifelink', 'flying', 'trample', 'first', 'double', 'vigilance', 'menace', 'reach', 'haste'];
-    const rawKws = g.kws(c).filter(k => KW[k]);
-    const sortedKws = rawKws.slice().sort((a, b) => {
+    const sortedKws = grp.pileKws.filter(k => KW[k]);
+    sortedKws.sort((a, b) => {
       const ia = KW_PRIO.indexOf(a), ib = KW_PRIO.indexOf(b);
       return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
     });
@@ -216,14 +220,14 @@
     const ctrEl = n.querySelector('.p-ctr'), ctrH = counterHTML(c); ctrEl.dataset.a = 'permIcons:' + c.uid; if (ctrEl.dataset.v !== ctrH) { ctrEl.dataset.v = ctrH; ctrEl.innerHTML = ctrH; }
     const humanMain = s.active === 0 && (s.phase === 'main1' || (s.phase === 'combat' && s.step === 'attack')) && !D.busy && !D.tg && !s.pending;
     const blockMode = s.phase === 'combat' && s.step === 'block' && s.active === 1 && !D.busy && !blockResponse(g);
-    const able = members.filter(m => g.canAttack(m)), nSel = members.filter(m => D.sel.atk.includes(m.uid)).length, selAtk = nSel > 0;
-    const isBlk = m => Object.values(s.blocks).some(b => b.includes(m.uid)) || Object.values(D.sel.blocks).some(b => b.includes(m.uid)), nBlk = members.filter(isBlk).length, blocking = nBlk > 0;
+    const able = members.filter(m => g.canAttack(m)), nSel = members.filter(m => view.selectedAttackers.has(m.uid)).length, selAtk = nSel > 0;
+    const isBlk = m => view.blocked.has(m.uid) || view.pendingBlocks.has(m.uid), nBlk = members.filter(isBlk).length, blocking = nBlk > 0;
     const cls = {
       tapped: c.tapped, sick: c.sick && !g.kw(c, 'haste') && s.active === c.pl, attacking, 'atk-sel': selAtk, blocking,
       'can-atk': mine && humanMain && able.length > nSel,
       'can-blk': mine && blockMode && members.some(m => !isBlk(m) && s.attackers.some(a => g.canBlock(m, g.find(a)))),
       'blk-sel': members.some(m => D.sel.blocker === m.uid), stun: !!c.stun,
-      target: !!D.tg && members.some(m => D.tg.legal.includes(m.uid)), 'has-ability': mine && !D.tg && members.some(m => g.canActivate(m.uid))
+      target: !!D.tg && members.some(m => view.targets.has(m.uid)), 'has-ability': mine && !D.tg && members.some(m => view.canActivate(m.uid))
     };
     for (const k of Object.keys(cls)) n.classList.toggle(k, !!cls[k]);
     const many = members.length > 1;
@@ -286,7 +290,7 @@
     const d = CARDS[c.id];
     return `<div class="chip image-chip ${d.type === 'land' ? 'land' : 'ench'} ${UI.elClass(d)}" data-k="c${c.uid}" data-uid="${c.uid}" data-card="${c.id}" data-a="perm:${c.uid}" aria-label="${esc(d.name)}">${UI.faceHTML(d)}<div class="p-ctr"></div>${d.type === 'land' ? `<div class="land-mana${d.b1?.chooseType === 'deckLand' ? ' tribal-mana-icons' : ''}">${UI.pips(UI.landMana(d, D.g, c))}</div>` : ''}</div>`;
   }
-  function chipUpdate(n,c) {
+  function chipUpdate(n,c,view) {
     const d = CARDS[c.id];
     if (d && n.dataset.card !== c.id) {
       n.dataset.card = c.id;
@@ -298,7 +302,7 @@
     }
     n.classList.toggle('tapped',!!c.tapped);
     const ctrEl = n.querySelector('.p-ctr'), ctrH = counterHTML(c); if (ctrEl && ctrEl.dataset.v !== ctrH) { ctrEl.dataset.v = ctrH; ctrEl.innerHTML = ctrH; }
-    updateAbilityButton(n, [c], 'chip-ability');
+    updateAbilityButton(n, [c], 'chip-ability', view);
   }
   function handHTML(c) { return UI.cardHTML(c.id, { k: 'c' + c.uid, uid: c.uid, attrs: ` data-a="hand:${c.uid}"` }); }
   function handUpdate(n, c) {
@@ -307,7 +311,7 @@
     n.classList.toggle('sel', !!D.tg && D.tg.uid === c.uid);
     n.classList.toggle('discardable', s.phase === 'discard' && s.active === 0);
   }
-  function setNum(el, v) { const t = String(v); if (el.textContent !== t) { el.textContent = t; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); } }
+  function setNum(el, v, pops) { const t = String(v); if (el.textContent !== t) { el.textContent = t; queuePop(el, pops); } }
 
   const markup = new WeakMap();
   function setMarkup(node, html) {
@@ -339,16 +343,29 @@
     if(s.phase==='combat'&&s.step==='attack'&&s.active===0)D.sel.atk=[...new Set(D.sel.atk.concat(g.attackersAvail(0).filter(c=>g.kw(c,'mustattack')).map(c=>c.uid)))];
     const safeRun = (tag, fn) => { try { fn(); } catch (e) { console.error('sync:' + tag, e); if (!D.lastSyncErr) D.lastSyncErr = tag + ': ' + (e && e.message || e); } };
     D.lastSyncErr = null;
+    const pendingBlocks = new Map(), activate = new Map();
+    for (const [attacker, blockers] of Object.entries(D.sel.blocks)) {
+      // Ante una selección temporal duplicada se conserva el mismo primer atacante que devolvía find().
+      for (const uid of blockers) if (!pendingBlocks.has(uid)) pendingBlocks.set(uid, attacker);
+    }
+    const view = {
+      pops: [], attackers: new Set(s.attackers), blocked: new Set(Object.values(s.blocks || {}).flat()),
+      selectedAttackers: new Set(D.sel.atk), pendingBlocks, targets: new Set(D.tg?.legal),
+      canActivate(uid) {
+        if (!activate.has(uid)) activate.set(uid, g.canActivate(uid));
+        return activate.get(uid);
+      }
+    };
     for (const i of [0, 1]) {
       const p = g.P(i);
       safeRun('hud' + i, () => {
-        if (UI.hud) UI.hud.life(i, $(`#life${i} b`), p.life); else setNum($(`#life${i} b`), p.life);
+        if (UI.hud) UI.hud.life(i, $(`#life${i} b`), p.life); else setNum($(`#life${i} b`), p.life, view.pops);
         $(`#life${i}`).classList.toggle('low', p.life <= 5);
         setText($(`#hc${i} b`), p.hand.length); setText($(`#lib${i} b`), p.lib.length); setText($(`#gr${i} b`), p.grave.length); setText($(`#ex${i} b`), (p.exile || []).length); if (i === 0) { const canPeek = g.sources(0).some(s => (s.d.b1 || {}).mihail || MR.fxData(s.d).topArtifacts24 || MR.fxData(s.d).daredevil34); const lb = $('#lib0'); if (lb) { lb.classList.toggle('can-peek', canPeek); lb.title = canPeek ? 'Toca para mirar la carta superior de tu biblioteca' : 'Biblioteca'; } }
       });
-      safeRun('crea' + i, () => recon($('#crea' + i), piles(i), permHTML, permUpdate));
-      safeRun('supports' + i, () => recon($('#supports' + i), p.field.filter(c => c && CARDS[c.id] && !g.isCreature(c) && ['enchantment', 'artifact'].includes(CARDS[c.id].type)), chipHTML, chipUpdate));
-      safeRun('lands' + i, () => recon($('#lands' + i), p.field.filter(c => c && CARDS[c.id] && CARDS[c.id].type === 'land' && !c.earthbend52), chipHTML, (n, c) => { chipUpdate(n,c); const d = CARDS[c.id]; if (d && d.type === 'land') { const mana = UI.landMana(d, g, c); if (n.dataset.manaOptions !== mana) { const lm = n.querySelector('.land-mana'); if (lm) lm.innerHTML = UI.pips(mana); n.dataset.manaOptions = mana; } } }));
+      safeRun('crea' + i, () => recon($('#crea' + i), piles(i, view), permHTML, (n, p) => permUpdate(n, p, view)));
+      safeRun('supports' + i, () => recon($('#supports' + i), p.field.filter(c => c && CARDS[c.id] && !g.isCreature(c) && ['enchantment', 'artifact'].includes(CARDS[c.id].type)), chipHTML, (n, c) => chipUpdate(n, c, view)));
+      safeRun('lands' + i, () => recon($('#lands' + i), p.field.filter(c => c && CARDS[c.id] && CARDS[c.id].type === 'land' && !c.earthbend52), chipHTML, (n, c) => { chipUpdate(n,c,view); const d = CARDS[c.id]; if (d && d.type === 'land') { const mana = UI.landMana(d, g, c); if (n.dataset.manaOptions !== mana) { const lm = n.querySelector('.land-mana'); if (lm) lm.innerHTML = UI.pips(mana); n.dataset.manaOptions = mana; } } }));
       safeRun('states' + i, () => {
         $('#av' + i).classList.toggle('target', !!D.tg && D.tg.legal.includes('P' + i));
         $('#hud' + i).classList.toggle('active', s.active === i && s.winner === null); syncPlayerStates(i, p, g);
@@ -394,6 +411,12 @@
     safeRun('cprev', () => UI.combatPreview?.scheduleSync(g, D));
     safeRun('drag', () => UI.drag?.sync(g, D));
     UI.audio?.setTension(g.s.phase === 'combat' || g.P(0).life <= 5);
+    // Reinicio de las animaciones CSS en lote: un único layout entre quitar y reponer
+    // las clases, incluso si un efecto simultáneo cambia las estadísticas de toda la fila.
+    if (view.pops.length) {
+      void $('#duel').offsetWidth;
+      for (const node of view.pops) node.classList.add('pop');
+    }
     if (geometryNow) layout();
     scheduleLayout();
   }
@@ -452,19 +475,29 @@
   function drawLines() {
     const svg = $('#lines'); if (!svg || !D.g) return;
     const duel = $('#duel'); if (!duel) return;
+    const confirmed = Object.entries(D.g.s.blocks || {}), pending = Object.entries(D.sel.blocks || {});
+    if (!confirmed.length && !pending.length) { setMarkup(svg, ''); return; }
+    const centers = new Map();
+    const getCenter = uid => {
+      const key = String(uid);
+      if (!centers.has(key)) {
+        const node = nodeOf(uid);
+        centers.set(key, node ? center(node) : null);
+      }
+      return centers.get(key);
+    };
     const o = duel.getBoundingClientRect(); let h = '';
     const add = (map, cls) => {
-      for (const [a, bs] of Object.entries(map || {})) {
+      for (const [a, bs] of map) {
         for (const b of bs) {
-          const na = nodeOf(a), nb = nodeOf(b); if (!na || !nb) continue;
-          const p = center(na), q = center(nb);
+          const p = getCenter(a), q = getCenter(b); if (!p || !q) continue;
           const x1 = q.x - o.left, y1 = q.y - o.top, x2 = p.x - o.left, y2 = p.y - o.top;
           h += `<line class="${cls}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><circle class="${cls}-dot" cx="${x1}" cy="${y1}" r="5"/><circle class="${cls}-dot" cx="${x2}" cy="${y2}" r="5"/>`;
         }
       }
     };
-    add(D.g.s.blocks, 'set'); add(D.sel.blocks, 'pending');
-    svg.innerHTML = h;
+    add(confirmed, 'set'); add(pending, 'pending');
+    setMarkup(svg, h);
   }
 
   /* ───────── barra de fases, pista y botón principal ───────── */
@@ -571,9 +604,9 @@
     else { hint = s.phase === 'combat' ? 'Combate…' : `${esc(g.P(1).name)} está jugando…`; label = 'Turno rival'; off = true; }
     const all = $('#allatk'), canSel = mine && !D.busy && !D.tg && !s.pending && s.winner === null && (s.phase === 'combat' && s.step === 'attack');
     const avail = canSel ? g.attackersAvail(0) : [], allOn = avail.length && avail.every(c => D.sel.atk.includes(c.uid));
-    all.hidden = true; all.innerHTML = allOn ? '✕ Ninguno' : icon('act_attack', '⚔') + ' Atacar con todo'; all.classList.toggle('on', !!allOn);
-    $('#hint').innerHTML = hint; D.hint = hint;
-    const b = $('#primary'); b.innerHTML = (labelIcon ? icon(labelIcon) + ' ' : '') + esc(label); b.className = 'btn ' + cls; b.disabled = off || !act; D.primary = act;
+    all.hidden = true; setMarkup(all, allOn ? '✕ Ninguno' : icon('act_attack', '⚔') + ' Atacar con todo'); all.classList.toggle('on', !!allOn);
+    setMarkup($('#hint'), hint); D.hint = hint;
+    const b = $('#primary'); setMarkup(b, (labelIcon ? icon(labelIcon) + ' ' : '') + esc(label)); b.className = 'btn ' + cls; b.disabled = off || !act; D.primary = act;
     const midrow = $('#midrow');
     if (midrow) {
       const needBar = !!D.tg || s.phase === 'discard' || !$('#grave-ready').hidden;
@@ -1083,7 +1116,7 @@
   UI.actions.keep = () => { UI.modalSticky = false; UI.closeModal(); actLater(() => { if (AI.wantsMulligan(D.g, 1)) D.g.mulligan(1); return D.g.keep(); }); };
   function showMulligan() {
     const g = D.g, h = g.P(0).hand, lands = h.filter(c => CARDS[c.id].type === 'land').length;
-    $('#hint').innerHTML = `Mano inicial: ${h.length} cartas, ${lands} tierra${lands === 1 ? '' : 's'}`;
+    setMarkup($('#hint'), `Mano inicial: ${h.length} cartas, ${lands} tierra${lands === 1 ? '' : 's'}`);
     const m = $('#mullbar') || (() => { const e = document.createElement('div'); e.id = 'mullbar'; $('#duel').appendChild(e); return e; })();
     const mb = UI.art && UI.art('ui.banner_mulligan');
     if (mb) { m.classList.add('has-banner'); m.style.backgroundImage = `linear-gradient(180deg, rgba(10,16,23,.74), rgba(10,16,23,.92)), url('${mb}')`; }

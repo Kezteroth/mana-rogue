@@ -206,6 +206,37 @@
       const w = {}; for (const id of Run.deckIds(run)) if (CARDS[id].type !== 'land') for (const e of parseCost(CARDS[id].cost).c) w[e] = (w[e] || 0) + 1;
       return w;
     },
+    /* Reparte el mismo número de básicas: demanda del mazo activo, no del personaje
+       ni de la colección. Cada símbolo híbrido cuenta solo una vez en total. */
+    basicRebalance(run) {
+      const keys = [...ELS];
+      const count = Run.basicsCount(run);
+      const weights = Object.fromEntries(keys.map(e => [e, 0]));
+      const active = new Set(run.deck);
+      for (const entry of run.col) {
+        const d = CARDS[entry.id];
+        if (!active.has(entry.k) || !d || d.type === 'land') continue;
+        for (const symbol of parseCost(d.cost).c) {
+          const colors = [].concat(symbol).filter(e => keys.includes(e));
+          for (const e of colors) weights[e] += 1 / colors.length;
+        }
+      }
+      if (!keys.some(e => weights[e])) {
+        for (const e of keys) weights[e] = run.basics[e] || 0;
+      }
+      const total = keys.reduce((sum, e) => sum + weights[e], 0);
+      const allocation = Object.fromEntries(keys.map(e => [e, 0]));
+      if (!total) return allocation;
+      // Reserve one source where possible, then fill the largest proportional deficits.
+      const wanted = keys.filter(e => weights[e] > 0).sort((a, b) => weights[b] - weights[a]);
+      for (const e of wanted.slice(0, count)) allocation[e] = 1;
+      for (let i = Math.min(count, wanted.length); i < count; i++) {
+        const best = wanted.reduce((a, e) => (weights[e] * count / total - allocation[e] >
+          weights[a] * count / total - allocation[a] ? e : a));
+        allocation[best]++;
+      }
+      return allocation;
+    },
     deckTribes(run) { const w = {}; for (const id of Run.deckIds(run)) if (CARDS[id].sub) w[CARDS[id].sub] = (w[CARDS[id].sub] || 0) + 1; return w; },
     /* Rellena los huecos con tierras básicas repartidas según los colores del mazo. */
     autoFill(run) {

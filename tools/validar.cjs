@@ -91,6 +91,10 @@ require('../tests/test_enganches_ui.cjs');
 require('../tests/test_tienda_niveles_070.cjs');
 require('../tests/test_rework_091.cjs');
 require('../tests/test_rework_091_dom.cjs');
+require('../tests/test_botin_102.cjs');
+require('node:child_process').execFileSync(process.execPath, ['--test', require('node:path').join(__dirname, '../tests/test_eventos_102.cjs')], { stdio: 'inherit' });
+require('node:child_process').execFileSync(process.execPath, ['--test', require('node:path').join(__dirname, '../tests/test_alivio_smaug_102.cjs')], { stdio: 'inherit' });
+require('node:child_process').execFileSync(process.execPath, ['--test', require('node:path').join(__dirname, '../tests/test_alivio_smaug_102_dom.cjs')], { stdio: 'inherit' });
 require('../tests/test_fx_070_dom.cjs');
 // Pruebas en proceso propio: test_fx_070_dom termina con process.exit y cortaría las asíncronas registradas detrás.
 // Si una falla, execFileSync lanza y validar.cjs sale con código distinto de 0.

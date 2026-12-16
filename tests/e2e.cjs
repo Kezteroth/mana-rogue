@@ -29,7 +29,7 @@ const SLOW = !!process.env.E2E_SLOW, LABELS = (process.env.E2E_SHOTS || 'node,ca
     const { UI, App, Run } = MR, D = UI.duelState(), ov = q('#overlay');
     if (q('.home')) return 'home';
     if (!ov.hidden) {
-      for (const s of ['[data-a="duelDone"]', '[data-a^="pick:"]', '[data-a^="tgt:"]', '[data-a^="fight:"]', '#overlay [data-a="openDeck"]', '[data-a^="route:"]', '[data-a="closeModal"]']) if (click(s)) return 'modal ' + s;
+      for (const s of ['[data-a="duelDone"]', '[data-a^="pick:"]', '[data-a^="tgt:"]', '[data-a^="alivioSmaug:"]', '[data-a^="fight:"]', '#overlay [data-a="openDeck"]', '[data-a^="route:"]', '[data-a="closeModal"]']) if (click(s)) return 'modal ' + s;
       return 'modal?';
     }
     if (q('#roulette')) { const b = q('#rl-go'); if (b) { const was = b.dataset.a; b.click(); return was === 'rlDone' ? 'spindone' : 'spin'; } return 'wait'; }

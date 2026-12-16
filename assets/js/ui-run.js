@@ -1087,12 +1087,24 @@
   UI.actions.rest = c => { const run = App.run; sfx.play(c === 'heal' ? 'heal' : 'tap'); Run.rest(run, c); App.save(); UI.go(); };
 
   /* ── eventos atómicos y dinámicos de Expediciones (incluye los 4 eventos v0.2.91) ── */
-  let evRef = null, evPick = { card: null, col: null, mode: 'remove', multi: [] };
+  let evRef = null, evPick = { card: null, col: null, mode: 'remove', multi: [], page: 0 };
   const landscapeEventArt = new Set(['forge', 'altar', 'bonfire', 'wandering', 'pact', 'lost_pack', 'rift', 'sanctuary', 'library']);
   function eventScreen() {
     const run = App.run, ev = run.event;
     if (!ev) { Run.leave(run); App.save(); return UI.go(); }
-    if (evRef !== ev) { evRef = ev; evPick = { card: null, col: null, mode: 'remove', multi: [] }; }
+    if (evRef !== ev) { evRef = ev; evPick = { card: null, col: null, mode: 'remove', multi: [], page: 0 }; }
+    const offerCard = id => `<div>${ev.cardRoles?.[id] ? `<small class="mute">${esc(ev.cardRoles[id])}</small>` : ''}
+      ${UI.cardHTML(id, { cls: evPick.card === id ? 'in' : '', attrs: ` data-a="evSelectCard:${id}"` })}</div>`;
+    const sourceCard = e => UI.cardHTML(e.id, { cls: evPick.col === e.k ? 'in' : '',
+      attrs: ` data-a="evSelectCol:${e.k}"`, extra: run.deck.includes(e.k) ? '<span class="dup-badge orig">MAZO</span>' : '' });
+    const sourceList = (entries, empty, render = sourceCard) => {
+      if (!entries.length) return `<p class="mute">${esc(empty)}</p>`;
+      const size = 24, pages = Math.max(1, Math.ceil(entries.length / size));
+      const page = Math.max(0, Math.min(pages - 1, evPick.page));
+      return `<div class="cardrow flow-row">${entries.slice(page * size, (page + 1) * size).map(render).join('')}</div>
+        ${pages > 1 ? `<div class="filter-pills"><button class="btn small" data-a="evPage:${page - 1}" ${page === 0 ? 'disabled' : ''}>Anterior</button>
+          <small>${page + 1} de ${pages}</small><button class="btn small" data-a="evPage:${page + 1}" ${page + 1 >= pages ? 'disabled' : ''}>Siguiente</button></div>` : ''}`;
+    };
     let body = '', foot = '<button class="btn ghost" data-a="evAct:skip">Continuar sin elegir</button>';
 
     if (ev.kind === 'relic_ground') {
@@ -1104,7 +1116,7 @@
         <p class="lead">${esc(ev.desc)}</p>
         <div class="choices">
           ${freeR ? `<button class="choice" data-a="evAct:takeFree"><span>${UI.relicIcon(freeR)}</span><b>Recoger ${esc(freeR.name)} · Gratis (${esc(freeR.rarity)})</b><p>${esc(freeR.tx)}</p></button>` : ''}
-          ${riskR ? `<button class="choice" data-a="evAct:takeRisk" ${canRisk ? '' : 'disabled'}><span>${UI.relicIcon(riskR)}</span><b>Forzar el cofre · ${esc(riskR.name)} (${esc(riskR.rarity)}) · ${icon('coin', '🪙')} ${ev.riskCost || 40}</b><p>${esc(riskR.tx)} <small class="warn">(Riesgo: −3 vidas iniciales en tu próximo duelo)</small></p></button>` : ''}
+          ${riskR ? `<button class="choice" data-a="evAct:takeRisk" ${canRisk ? '' : 'disabled'}><span>${UI.relicIcon(riskR)}</span><b>Forzar el cofre · ${esc(riskR.name)} (${esc(riskR.rarity)}) · ${icon('coin', '🪙')} ${ev.riskCost || 40}</b><p>${esc(riskR.tx)} <small class="warn">(Coste adicional: −3 vidas iniciales en tu próximo duelo)</small></p></button>` : ''}
         </div>`;
     } else if (ev.kind === 'relic_guardian') {
       const art = UI.art && UI.art('event.relic_guardian');
@@ -1113,7 +1125,7 @@
       const okDeck = Run.deckValid(run);
       body = `${art ? `<div class="event-portrait"><img src="${esc(art)}" alt="${esc(ev.title)}"></div>` : ''}
         <p class="lead">${esc(ev.desc)}</p>
-        ${guard ? `<p><b>Guardián:</b> ${esc(guard.name)}</p>` : ''}
+        ${guard ? `<p><b>Guardián:</b> ${esc(guard.name)} · Nv. ${Math.min(3, (run.map?.act || 0) + 2)}</p>` : ''}
         ${rel ? `<div class="relicrow flow-row">${relicCard(rel.id, true, 'relicInfo:' + rel.id)}</div>` : ''}
         ${!okDeck ? `<p class="warn">Tu mazo tiene ${Run.deckCount(run)} cartas y necesita ${run.deckSize}.</p>` : ''}`;
       foot = `<button class="btn red" data-a="evAct:fight" ${okDeck ? '' : 'disabled'}>⚔️ Enfrentar al guardián</button>` + foot;
@@ -1123,9 +1135,9 @@
       const okDeck = Run.deckValid(run);
       body = `${art ? `<div class="event-portrait"><img src="${esc(art)}" alt="${esc(ev.title)}"></div>` : ''}
         <p class="lead">${esc(ev.desc)}</p>
-        ${rival ? `<p><b>Retador:</b> ${esc(rival.name)}</p>` : ''}
+        ${rival ? `<p><b>Retador:</b> ${esc(rival.name)} · Nv. ${Math.min(3, (run.map?.act || 0) + 2)}</p>` : ''}
         <div class="p-relic bonus"><span>🏆</span><div><b>Recompensa si ganas:</b><br>${esc(ev.prizeLabel || '')}</div></div>
-        <p class="mute">Garantía: perder este desafío no te quita vidas/alientos de expedición ni termina la ruta.</p>
+        <p class="mute">Si pierdes, no ganas oro ni pierdes aliento. Las bendiciones y maldiciones del próximo duelo sí se consumen.</p>
         ${!okDeck ? `<p class="warn">Tu mazo tiene ${Run.deckCount(run)} cartas y necesita ${run.deckSize}.</p>` : ''}`;
       foot = `<button class="btn gold" data-a="evAct:fight" ${okDeck ? '' : 'disabled'}>⚔️ Aceptar desafío</button>` + foot;
     } else if (ev.kind === 'pulverizer_station') {
@@ -1134,13 +1146,20 @@
       const selected = Array.isArray(evPick.multi) ? evPick.multi : [];
       const ready = selected.length >= 8 && selected.length <= 10;
       const hasScrap = Run.hasRunRelic && Run.hasRunRelic(run, 'scrapBonus');
+      const canForge = ready && Run.pulverizerRewardPool(run, selected.length).length > 0;
       body = `${art ? `<div class="event-portrait"><img src="${esc(art)}" alt="${esc(ev.title)}"></div>` : ''}
         <p class="lead">${esc(ev.desc)}${hasScrap ? ' <b>(Chatarra valiosa: +15 🪙 por carta)</b>' : ''}</p>
-        <p class="mute">Seleccionadas: <b>${selected.length} / 8–10</b> · Elegibles: ${elig.length}</p>
-        ${elig.length >= 8 ? `<div style="margin-bottom:8px"><button class="btn small" data-a="evAutoSelect:8">Seleccionar 8 automáticamente</button></div>` : '<p class="warn">Necesitas al menos 8 cartas sobrantes fuera de tu mazo activo.</p>'}
-        <div class="cardrow flow-row">${elig.slice(0, 30).map(e => UI.cardHTML(e.id, { cls: selected.includes(e.k) ? 'in' : '', attrs: ` data-a="evToggleMulti:${e.k}"` })).join('')}</div>`;
-      foot = `<button class="btn gold" data-a="evAct:pulverizeBuff" ${ready ? '' : 'disabled'}>⚡ Bono (+120 🪙 + 1 sobre al ganar)</button>
-        <button class="btn" data-a="evAct:pulverizeRarity" ${ready ? '' : 'disabled'}>💎 Carta rara/mítica</button>` + foot;
+        <p class="mute">Seleccionadas: <b>${selected.length} / 8–10</b> · Elegibles: ${elig.length} · Sobrantes de menor a mayor rareza</p>
+        ${elig.length >= 8 ? `<div class="filter-pills"><button class="btn small" data-a="evAutoSelect:8">Sugerir 8 sobrantes</button>
+          ${elig.length >= 10 ? '<button class="btn small" data-a="evAutoSelect:10">Sugerir 10 sobrantes</button>' : ''}</div>` :
+          '<p class="warn">Necesitas al menos 8 cartas fuera de tu mazo activo.</p>'}
+        ${run.pulverizeBuff ? '<p class="mute">Ya tienes un bono pendiente: puedes forjar otra carta sin perder ese bono.</p>' : ''}
+        ${ready && !canForge ? '<p class="mute">No hay candidatas de esa rareza y colores.</p>' : ''}
+        ${sourceList(elig, 'No hay sobrantes.', e => UI.cardHTML(e.id, {
+          cls: selected.includes(e.k) ? 'in' : '', attrs: ` data-a="evToggleMulti:${e.k}"`
+        }))}`;
+      foot = `<button class="btn gold" data-a="evAct:pulverizeBuff" ${ready && !run.pulverizeBuff ? '' : 'disabled'}>⚡ +120 oro y 1 sobre en tu próxima victoria</button>
+        <button class="btn" data-a="evAct:pulverizeRarity" ${canForge ? '' : 'disabled'}>💎 ${selected.length === 10 ? 'Mítica garantizada' : 'Rara o mítica compatible'}</button>` + foot;
     } else if (ev.kind === 'shadow_dealer') {
       const portrait = `<div style="max-width:240px;margin:0 auto 12px;border-radius:14px;overflow:hidden;border:2px solid #8c6d3f;box-shadow:0 8px 28px rgba(0,0,0,.85)"><img src="art/mtrogue/event_shadow.webp" alt="El Sujeto de las Sombras" style="width:100%;display:block"></div>`;
       if (ev.resolved && ev.outcome) {
@@ -1151,21 +1170,23 @@
         foot = `<button class="btn gold" data-a="evAct:finish">Continuar expedición ›</button>`;
       } else if (ev.accepted) {
         const mythics = Run.mythicColEntries ? Run.mythicColEntries(run) : [];
-        body = `${portrait}<p class="lead">Sus manos pálidas despliegan <b>todas tus cartas míticas</b> sobre la mesa de piedra. Elige una: <b>50%</b> la duplica, <b>50%</b> la rompe y te arroja 2 monedas de oro.</p>
-          <div class="cardrow flow-row">${mythics.length ? mythics.map(e => UI.cardHTML(e.id, { cls: evPick.col === e.k ? 'in' : '', attrs: ` data-a="evSelectCol:${e.k}"` })).join('') : '<p class="mute">No tienes cartas míticas en tu colección para apostar.</p>'}</div>`;
+        body = `${portrait}<p class="lead">Solo se pueden apostar míticas que puedas perder sin dejar un hueco en el mazo. Elige una: <b>50%</b> la duplica, <b>50%</b> la rompe y te arroja 2 monedas de oro.</p>
+          ${sourceList(mythics, 'No tienes míticas que puedas apostar sin comprometer el mazo.')}`;
         foot = mythics.length
           ? `<button class="btn red" data-a="evAct:bet" ${evPick.col != null ? '' : 'disabled'}>Apostar carta mítica (50/50)</button><button class="btn ghost" data-a="evAct:skip">Retirarse</button>`
           : `<button class="btn gold" data-a="evAct:skip">Continuar expedición ›</button>`;
       } else {
         body = `${portrait}<p class="lead">${esc(ev.desc)}</p>
-          <p class="mute">Si aceptas, pondrá todas tus cartas míticas sobre la mesa de piedra y deberás elegir una al azar (50% duplicarla / 50% destruirla por 2 🪙).</p>`;
+          <p class="mute">Tú eliges la mítica y el resultado es al azar: 50% duplicarla / 50% perderla a cambio de 2 oro.</p>`;
         foot = `<button class="btn red" data-a="evAct:accept">Aceptar trato</button><button class="btn ghost" data-a="evAct:skip">Rechazar</button>`;
       }
     } else if (ev.kind === 'forge') {
-      const canBuy = run.gold >= ev.upgradeCost;
+      const canBuy = run.gold >= ev.upgradeCost, next = Run.basicRebalance(run);
+      const changes = Object.keys(next).filter(e => next[e] !== run.basics[e]);
+      const manaChange = changes.map(e => `${esc(MR.ELEMENTS[e]?.name || e)} ${run.basics[e]} → ${next[e]}`).join(' · ');
       body = `<p class="lead">${esc(ev.desc)}</p>
         <div class="choices">
-          <button class="choice" data-a="evAct:rebalance"><span>⚖️</span><b>Reequilibrar tierras básicas · Gratis</b><p>Ajusta tu base de tierras básicas sin costo.</p></button>
+          <button class="choice" data-a="evAct:rebalance" ${changes.length ? '' : 'disabled'}><span>⚖️</span><b>Reequilibrar tierras básicas · Gratis</b><p>${changes.length ? manaChange : 'Tus básicas ya están equilibradas.'}</p></button>
         </div>
         ${ev.landOffer && ev.landOffer.length ? `<h4>O añade 1 tierra no-básica · ${icon('coin', '🪙')} ${ev.upgradeCost}</h4>
           <div class="cardrow flow-row">${ev.landOffer.map(id => UI.cardHTML(id, { cls: evPick.card === id ? 'in' : '', attrs: ` data-a="evSelectCard:${id}"` })).join('')}</div>` : ''}`;
@@ -1173,53 +1194,64 @@
         foot = `<button class="btn gold" data-a="evAct:upgradeLand:${evPick.card || ''}" ${!evPick.card || !canBuy ? 'disabled' : ''}>Añadir tierra · ${icon('coin', '🪙')} ${ev.upgradeCost}</button>` + foot;
       }
     } else if (ev.kind === 'altar') {
-      const rem = Run.removableCards(run);
+      const sources = Run.eventTradeCards(run, evPick.card);
       body = `<p class="lead">${esc(ev.desc)}</p>
-        <h4>1. Elige la carta que recibirás</h4>
-        <div class="cardrow flow-row">${ev.cards.map(id => UI.cardHTML(id, { cls: evPick.card === id ? 'in' : '', attrs: ` data-a="evSelectCard:${id}"` })).join('')}</div>
-        <h4>2. Elige la carta de tu colección que sacrificarás</h4>
-        <div class="cardrow flow-row">${rem.map(e => UI.cardHTML(e.id, { cls: evPick.col === e.k ? 'in' : '', attrs: ` data-a="evSelectCol:${e.k}"` })).join('') || '<p class="mute">Sin cartas elegibles.</p>'}</div>`;
-      foot = `<button class="btn gold" data-a="evAct:sacrifice" ${evPick.card && evPick.col != null ? '' : 'disabled'}>Confirmar sacrificio</button>` + foot;
+        <h4>1. Carta que recibirás</h4>
+        <div class="cardrow flow-row">${ev.cards.map(offerCard).join('') || '<p class="mute">No hay candidatas compatibles.</p>'}</div>
+        ${evPick.card ? `<h4>2. Carta que entregarás</h4>
+          ${sourceList(sources, 'No puedes intercambiar ninguna carta por esta opción.')}` : ''}`;
+      foot = `<button class="btn gold" data-a="evAct:sacrifice" ${sources.some(e => e.k === evPick.col) ? '' : 'disabled'}>Confirmar sacrificio</button>` + foot;
     } else if (ev.kind === 'bonfire') {
-      const full = run.hearts >= run.heartsMax;
+      const full = run.hearts >= run.heartsMax, pending = (run.eventBuff?.sources || [run.eventBuff]).some(b => b?.id === 'bonfire_life');
       body = `<p class="lead">${esc(ev.desc)}</p><div class="choices">
-        <button class="choice" data-a="evAct:heal" ${full ? 'disabled' : ''}><span>❤️</span><b>Recuperar 1 aliento</b><p>${full ? 'Ya tienes todos tus alientos.' : 'Recuperas un aliento de expedición.'}</p></button>
-        <button class="choice" data-a="evAct:buff"><span>🔥</span><b>Bendición arcana</b><p>Empiezas tu próximo combate con +4 vidas iniciales.</p></button>
+        <button class="choice" data-a="evAct:heal" ${full ? 'disabled' : ''}><span>❤️</span><b>Recuperar 1 aliento</b><p>Tienes ${run.hearts} de ${run.heartsMax} alientos.</p></button>
+        <button class="choice" data-a="evAct:buff" ${pending ? 'disabled' : ''}><span>🔥</span><b>Bendición arcana</b><p>${pending ? 'Ya tienes esta bendición preparada.' : '+4 vidas al iniciar tu próximo duelo; se consume aunque pierdas.'}</p></button>
       </div>`;
     } else if (ev.kind === 'wandering') {
-      const canBuy = run.gold >= ev.cost;
+      const canBuy = run.gold >= ev.cost, tradeCost = Math.max(0, ev.cost - (ev.tradeDiscount || 10));
+      const sources = Run.eventTradeCards(run, evPick.card, true);
       body = `<p class="lead">${esc(ev.desc)}</p>
-        <div class="cardrow flow-row">${ev.cards.map(id => UI.cardHTML(id, { cls: evPick.card === id ? 'in' : '', attrs: ` data-a="evSelectCard:${id}"` })).join('')}</div>`;
-      foot = `<button class="btn gold" data-a="evAct:buy:${evPick.card || ''}" ${!evPick.card || !canBuy ? 'disabled' : ''}>Comprar · ${icon('coin', '🪙')} ${ev.cost}</button>` + foot;
+        ${ev.specialty ? `<p class="mute">Especialidad: ${esc(ev.specialty)}</p>` : ''}
+        <div class="cardrow flow-row">${ev.cards.map(offerCard).join('') || '<p class="mute">No hay cartas compatibles.</p>'}</div>
+        ${evPick.card && sources.length ? `<h4>Opcional: entrega una carta de reserva</h4>${sourceList(sources, '')}` : ''}`;
+      foot = `<button class="btn gold" data-a="evAct:buy:${evPick.card || ''}" ${!evPick.card || !canBuy ? 'disabled' : ''}>Comprar · ${ev.cost} oro</button>
+        ${sources.length ? `<button class="btn" data-a="evAct:trade" ${run.gold >= tradeCost && sources.some(e => e.k === evPick.col) ? '' : 'disabled'}>Trueque · ${tradeCost} oro</button>` : ''}` + foot;
     } else if (ev.kind === 'pact') {
+      const relic = ev.relic && RELICS[ev.relic], price = ev.buyout || 50;
+      const pending = run.curses?.some(c => c.id === ev.curse?.id);
       body = `<p class="lead">${esc(ev.desc)}</p>
-        ${ev.relic && RELICS[ev.relic] ? `<div class="relicrow flow-row">${relicCard(ev.relic, true, 'relicInfo:' + ev.relic)}</div>` : ''}
-        <p class="warn">Maldición explícita: ${esc(ev.curse.label)}</p>`;
-      foot = `<button class="btn red" data-a="evAct:accept" ${ev.relic ? '' : 'disabled'}>Aceptar pacto</button><button class="btn ghost" data-a="evAct:skip">Rechazar</button>`;
+        ${relic ? `<div class="relicrow flow-row">${relicCard(ev.relic, true, 'relicInfo:' + ev.relic)}</div>` : ''}
+        ${pending ? '<p class="warn">Ya tienes una maldición de pacto pendiente.</p>' : ''}`;
+      foot = `<button class="btn red" data-a="evAct:accept" ${relic && !pending ? '' : 'disabled'}>Aceptar · −3 vidas en el próximo duelo</button>
+        <button class="btn gold" data-a="evAct:buyout" ${relic && run.gold >= price ? '' : 'disabled'}>Pagar ${price} oro · Sin maldición</button>` + foot;
     } else if (ev.kind === 'lost_pack') {
       body = `<p class="lead">${esc(ev.desc)}</p>
         <div class="packrow flow-row">${ev.packs.map(id => UI.packHTML(id, { attrs: ` data-a="evAct:pack:${id}"` })).join('')}</div>`;
       foot = `<button class="btn gold" data-a="evAct:gold">Tomar ${icon('coin', '🪙')} ${ev.goldAlt}</button>`;
     } else if (ev.kind === 'rift') {
       const canRisk = run.gold >= ev.riskCost;
+      const pending = (run.eventBuff?.sources || [run.eventBuff]).some(b => b?.id === 'rift_ward');
       body = `<p class="lead">${esc(ev.desc)}</p><div class="choices">
         <button class="choice" data-a="evAct:risk" ${canRisk ? '' : 'disabled'}><span>🌀</span><b>Arriesgar ${icon('coin', '🪙')} ${ev.riskCost}</b><p>${canRisk ? `50% ganar +${ev.riskWin} oro · 50% perder ${ev.riskCost} oro.` : `Necesitas al menos ${ev.riskCost} oro.`}</p></button>
         <button class="choice" data-a="evAct:safe"><span>🪙</span><b>Opción segura · +${ev.safeGold} oro</b><p>Aseguras ${ev.safeGold} monedas sin riesgo.</p></button>
+        <button class="choice" data-a="evAct:tactical" ${pending ? 'disabled' : ''}><span>🛡️</span><b>Absorber amparo</b><p>${pending ? 'Ya tienes este amparo preparado.' : `+${ev.tacticalLife || 3} vidas iniciales en tu próximo duelo, sin gastar oro.`}</p></button>
       </div>`;
-      foot = '';
     } else if (ev.kind === 'sanctuary') {
-      const rem = Run.removableCards(run);
+      const trans = evPick.mode === 'transform', gold = ev.removeGold ?? 10;
+      const sources = trans ? run.col.filter(e => CARDS[e.id] && CARDS[e.id].type !== 'land') : Run.removableCards(run);
+      const choices = trans && evPick.col != null ? Run.eventTransformChoices(run, evPick.col) : [];
       body = `<p class="lead">${esc(ev.desc)}</p>
         <div class="filter-pills">
-          <button class="pill ${evPick.mode === 'remove' ? 'on' : ''}" data-a="evMode:remove">Eliminar (Gratis)</button>
-          <button class="pill ${evPick.mode === 'transform' ? 'on' : ''}" data-a="evMode:transform">Transformar (Gratis)</button>
+          <button class="pill ${!trans ? 'on' : ''}" data-a="evMode:remove">Retirar · +${gold} oro</button>
+          <button class="pill ${trans ? 'on' : ''}" data-a="evMode:transform">Transformar · Gratis</button>
         </div>
-        <div class="cardrow flow-row">${rem.map(e => UI.cardHTML(e.id, { cls: evPick.col === e.k ? 'in' : '', attrs: ` data-a="evSelectCol:${e.k}"` })).join('') || '<p class="mute">Sin cartas elegibles.</p>'}</div>`;
-      foot = `<button class="btn gold" data-a="evAct:${evPick.mode}" ${evPick.col != null ? '' : 'disabled'}>${evPick.mode === 'transform' ? 'Transformar carta' : 'Eliminar carta'}</button>` + foot;
+        ${sourceList(sources, 'Sin cartas elegibles sin dejar un hueco en el mazo.')}
+        ${trans && evPick.col != null ? `<h4>Elige el reemplazo</h4><div class="cardrow flow-row">${choices.map(offerCard).join('') || '<p class="mute">No hay una opción compatible de esa función o tipo.</p>'}</div>` : ''}`;
+      const ready = trans ? choices.includes(evPick.card) : sources.some(e => e.k === evPick.col);
+      foot = `<button class="btn gold" data-a="evAct:${evPick.mode}" ${ready ? '' : 'disabled'}>${trans ? 'Transformar carta' : 'Retirar carta'}</button>` + foot;
     } else {
-      // library
       body = `<p class="lead">${esc(ev.desc)}</p>
-        <div class="cardrow flow-row">${(ev.cards || []).map(id => UI.cardHTML(id, { cls: evPick.card === id ? 'in' : '', attrs: ` data-a="evSelectCard:${id}"` })).join('')}</div>`;
+        <div class="cardrow flow-row">${(ev.cards || []).map(offerCard).join('') || '<p class="mute">No hay cartas compatibles para ofrecer.</p>'}</div>`;
       foot = `<button class="btn gold" data-a="evAct:take:${evPick.card || ''}" ${evPick.card ? '' : 'disabled'}>Tomar carta</button>` + foot;
     }
 
@@ -1231,8 +1263,17 @@
       ${foot ? flowFoot(foot) : ''}
     </main>`, '.duel-reward .pad');
   }
-  UI.actions.evSelectCard = id => { evPick.card = evPick.card === id ? null : id; sfx.play('tap'); eventScreen(); };
-  UI.actions.evSelectCol = k => { evPick.col = evPick.col === +k ? null : +k; sfx.play('tap'); eventScreen(); };
+  UI.actions.evSelectCard = id => {
+    evPick.card = evPick.card === id ? null : id;
+    if (['altar', 'wandering'].includes(App.run.event?.kind)) evPick.page = 0;
+    sfx.play('tap'); eventScreen();
+  };
+  UI.actions.evSelectCol = k => {
+    evPick.col = evPick.col === +k ? null : +k;
+    if (App.run.event?.kind === 'sanctuary') evPick.card = null;
+    sfx.play('tap'); eventScreen();
+  };
+  UI.actions.evPage = p => { evPick.page = Number(p) || 0; eventScreen(); };
   UI.actions.evToggleMulti = k => {
     const key = +k;
     evPick.multi = Array.isArray(evPick.multi) ? evPick.multi : [];
@@ -1246,12 +1287,19 @@
     evPick.multi = elig.slice(0, Math.min(10, Math.max(8, +count || 8))).map(e => e.k);
     sfx.play('tap'); eventScreen();
   };
-  UI.actions.evMode = m => { evPick.mode = m === 'transform' ? 'transform' : 'remove'; sfx.play('tap'); eventScreen(); };
+  UI.actions.evMode = m => {
+    evPick.mode = m === 'transform' ? 'transform' : 'remove';
+    evPick.col = evPick.card = null;
+    evPick.page = 0;
+    sfx.play('tap'); eventScreen();
+  };
   UI.actions.evAct = (action, arg) => {
     const run = App.run;
     let actName = action, a1 = arg, a2;
     if (action === 'sacrifice') { a1 = evPick.col; a2 = evPick.card; }
-    else if (action === 'remove' || action === 'transform' || action === 'bet') { a1 = evPick.col; }
+    else if (action === 'trade') { a1 = evPick.card; a2 = evPick.col; }
+    else if (action === 'transform') { a1 = evPick.col; a2 = evPick.card; }
+    else if (action === 'remove' || action === 'bet') { a1 = evPick.col; }
     else if (action === 'pulverizeBuff' || action === 'pulverizeRarity') {
       actName = 'pulverize';
       a1 = Array.isArray(evPick.multi) ? evPick.multi.slice() : [];

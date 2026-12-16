@@ -9,6 +9,7 @@
  *   --resumen f.md       resumen Markdown (por defecto a stderr)
  *   --comparar <ruta>    juega las MISMAS semillas también con otra copia del juego (p. ej. ../ManaRogue-base-091)
  *                        y muestra las dos columnas en el resumen
+ *   --comparar-sin-alivio compara esta misma copia con/sin el piloto previo a Smaug (mismas semillas)
  *   --reliquias a,b      reliquias iniciales          --semilla S   semilla base (por defecto 1000)
  *   --personajes a,b     personajes (también CHARS=)  --alientos N  alientos fijos (también HEARTS=)
  * Compatibilidad: la forma antigua `<n> <política> <rush 0|1> [reliquias|-] [semilla]` sigue funcionando.
@@ -22,6 +23,7 @@ let POLICY = 'normal', RUSH = true, START_RELIC = null;
 function init(o) {
   MR = require(path.join(o.root, 'tests/load.cjs'));
   ({ Run, Duel, STARTERS, CARDS, RELICS, PACKS, parseCost, isRemoval } = MR);
+  if (o.noRelief && Run.alivioSmaug) Run.alivioSmaugEnabled = false;
   POLICY = o.policy; RUSH = o.rush; START_RELIC = o.relics;
   if (o.hearts) process.env.HEARTS = String(o.hearts);
 }
@@ -288,14 +290,44 @@ function doEvent(run, st) {
       const land = (ev.landOffer || []).find(id => String(CARDS[id].el || '').split('').filter(c => set.has(c)).length >= 2);
       r = land && run.gold >= ev.upgradeCost + 30 ? R('upgradeLand', land) : R('rebalance'); break;
     }
-    case 'altar': { const sp = spares(); const best = (ev.cards || []).sort((a, b) => cardFit(run, b) - cardFit(run, a))[0]; r = sp.length && best ? R('sacrifice', sp[0].k, best) : R('skip'); break; }
+    case 'altar': {
+      const best = (ev.cards || []).slice().sort((a,b)=>cardFit(run,b)-cardFit(run,a))[0];
+      const sp = best && Run.eventTradeCards ? Run.eventTradeCards(run,best,true).sort((a,b)=>cardFit(run,a.id)-cardFit(run,b.id)) : spares();
+      r = sp.length && best ? R('sacrifice',sp[0].k,best) : R('skip'); break;
+    }
     case 'bonfire': r = R(run.hearts < run.heartsMax ? 'heal' : 'buff'); break;
-    case 'wandering': { const best = (ev.cards || []).sort((a, b) => cardFit(run, b) - cardFit(run, a))[0]; r = best && cardFit(run, best) > 5 && run.gold >= 70 ? R('buy', best) : R('skip'); break; }
-    case 'pact': r = ev.relic && relicScore(run, ev.relic) >= 4 ? R('accept') : R('skip'); if (r.ok && ev.relic) { st.relics.push(ev.relic); st.relicSrc[ev.relic] = 'pacto'; resolvePending(run, st); } break;
+    case 'wandering': {
+      const best = (ev.cards || []).slice().sort((a,b)=>cardFit(run,b)-cardFit(run,a))[0];
+      const trade = best && ev.tradeDiscount && Run.eventTradeCards?.(run,best,true)
+        ?.slice().sort((a,b)=>cardFit(run,a.id)-cardFit(run,b.id))
+        .find(e=>cardFit(run,best)>cardFit(run,e.id)+2);
+      r = best && cardFit(run,best)>5 && trade && run.gold>=ev.cost-ev.tradeDiscount+40 ? R('trade',best,trade.k)
+        : best && cardFit(run,best)>5 && run.gold>=70 ? R('buy',best) : R('skip'); break;
+    }
+    case 'pact': {
+      const worth = ev.relic && relicScore(run,ev.relic)>=4;
+      const mode = worth && ev.buyout && run.gold>=ev.buyout+55 && run.hearts<=2 ? 'buyout' : worth ? 'accept' : 'skip';
+      r=R(mode);
+      if (r.ok && mode!=='skip' && ev.relic) { st.relics.push(ev.relic); st.relicSrc[ev.relic]='pacto'; resolvePending(run,st); }
+      break;
+    }
     case 'lost_pack': r = ev.packs && ev.packs.length ? R('pack', ev.packs[0]) : R('gold'); break;
-    case 'rift': r = run.gold >= 20 ? R('risk') : R('safe'); break;
+    case 'rift': {
+      if (ev.tacticalLife && run.hearts<=1 && !run.eventBuff) r=R('tactical');
+      if (!r?.ok) r=R(run.gold>=20 ? 'risk' : 'safe');
+      break;
+    }
     case 'library': { const best = (ev.cards || []).sort((a, b) => cardFit(run, b) - cardFit(run, a))[0]; r = best ? R('take', best) : R('skip'); break; }
-    case 'sanctuary': { const sp = spares(); r = sp.length ? R('remove', sp[0].k) : R('skip'); break; }
+    case 'sanctuary': {
+      const sp = spares();
+      if (Run.eventTransformChoices) {
+        const fits=sp.slice(0,3).flatMap(e=>Run.eventTransformChoices(run,e.k).map(id=>({e,id,plus:cardFit(run,id)-cardFit(run,e.id)})))
+          .sort((a,b)=>b.plus-a.plus);
+        if (fits[0]?.plus>=1) r=R('transform',fits[0].e.k,fits[0].id);
+      }
+      if (!r?.ok) r=sp.length ? R('remove',sp[0].k) : R('skip');
+      break;
+    }
     case 'shadow_dealer': {
       const myth = Run.mythicColEntries(run).filter(e => !run.deck.includes(e.k));
       if (myth.length && POLICY !== 'safe') { R('accept'); r = R('bet', myth[0].k); st.shadow = (st.shadow || 0) + 1; R('finish'); } else r = R('skip');
@@ -321,13 +353,21 @@ function doEvent(run, st) {
     }
     case 'pulverizer_station': {
       const sp = spares();
-      if (sp.length >= 8) { const keys = sp.slice(0, 10).map(e => e.k); r = R('pulverize', keys, POLICY === 'mitico' ? 'rarity' : 'buff'); if (r.ok) st.pulverized = (st.pulverized || 0) + 1; }
+      if (sp.length >= 8) {
+        const keys = sp.slice(0,10).map(e=>e.k);
+        const willUseRarity = POLICY === 'mitico' || (!!Run.pulverizerRewardPool && !!run.pulverizeBuff);
+        const viable = !willUseRarity || !Run.pulverizerRewardPool || Run.pulverizerRewardPool(run,keys.length).length;
+        if (viable) r=R('pulverize',keys,willUseRarity ? 'rarity':'buff');
+        if (r?.ok) st.pulverized=(st.pulverized||0)+1;
+      }
       if (!r || !r.ok) r = R('skip');
       break;
     }
     default: r = R('skip');
   }
   if (run.state === 'event') { const x = Run.resolveEvent(run, 'skip'); if (!x.ok) { run.event = null; Run.leave(run); } }
+  const action = run.resolvedEvents?.[ev.nodeId]?.action;
+  if (action) st.events[ev.kind + ':' + action] = (st.events[ev.kind + ':' + action] || 0) + 1;
 }
 
 function doReward(run, st) {
@@ -372,6 +412,16 @@ function playRun(ch, seed) {
         if (!id) break;
         const nn = Run.node(run, id);
         if (nn.routes && nn.routes.length > 1) Run.pickRoute(run, id, Math.floor(rnd() * nn.routes.length));
+        const relief = Run.alivioSmaug?.(run, id);
+        if (relief) {
+          const heartsBefore = run.hearts;
+          const choice = relief.heal && (run.hearts <= 1 || !relief.card) ? 'heal' : relief.card ? 'card' : 'skip';
+          const result = Run.takeAlivioSmaug(run, id, choice);
+          if (!result) { st.errors.push('No se pudo resolver el alivio de Smaug'); break; }
+          if (choice === 'card') buildDeck(run, st);
+          st.alivioSmaug = { ...result, heartsBefore, heartsAfter: run.hearts,
+            usedInDeck: result.card ? Run.inDeck(run, result.card) > 0 : null };
+        }
         if (!Run.enter(run, id)) { st.errors.push('enter fail ' + nn.type + ' valid=' + Run.deckValid(run)); break; }
         st.nodes[nn.type] = (st.nodes[nn.type] || 0) + 1;
         continue;
@@ -395,7 +445,7 @@ function playRun(ch, seed) {
 
 /* ── orquestación: opciones, hilos, JSONL y resumen ── */
 function parseArgs(argv) {
-  const o = { n: 20, policy: 'normal', rush: true, relics: null, seed: 1000, threads: 0, out: null, summary: null, compare: null, chars: null, hearts: null };
+  const o = { n: 20, policy: 'normal', rush: true, relics: null, seed: 1000, threads: 0, out: null, summary: null, compare: null, compareNoRelief: false, chars: null, hearts: null };
   const pos = [];
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i], next = () => argv[++i];
@@ -405,6 +455,7 @@ function parseArgs(argv) {
     else if (a === '--salida') o.out = next();
     else if (a === '--resumen') o.summary = next();
     else if (a === '--comparar') o.compare = path.resolve(next());
+    else if (a === '--comparar-sin-alivio') o.compareNoRelief = true;
     else if (a === '--reliquias') o.relics = next().split(',');
     else if (a === '--semilla') o.seed = +next();
     else if (a === '--personajes') o.chars = next().split(',');
@@ -446,8 +497,13 @@ function main(o) {
   const root = path.join(__dirname, '..');
   const sides = [{ tag: 'actual', root }];
   if (o.compare) sides.push({ tag: 'base', root: o.compare });
+  if (o.compareNoRelief) {
+    if (o.compare) throw new Error('Usa solo una de --comparar o --comparar-sin-alivio');
+    sides.push({ tag: 'sin alivio', root, noRelief: true });
+  }
   // Personajes: los de la copia actual (en --comparar, los comunes a ambas copias se eligen igual).
   init(Object.assign({ root }, { policy: o.policy, rush: o.rush, relics: o.relics }));
+  if (o.compareNoRelief && !Run.alivioSmaug) throw new Error('El piloto debe estar cargado desde assets/index.html');
   const chars = o.chars || Object.keys(STARTERS);
   const version = MR.VERSION;
   const jobs = [];
@@ -469,7 +525,7 @@ function main(o) {
   };
 
   // Hilo único sin comparación: en este mismo proceso (más fácil de depurar).
-  if (o.threads <= 1 && !o.compare) { for (const j of jobs) write(runJob(j)); return finish(); }
+  if (o.threads <= 1 && sides.length === 1) { for (const j of jobs) write(runJob(j)); return finish(); }
 
   // Un grupo de hilos por copia del juego; cada hilo carga su copia y pide trabajos de su cola.
   let alive = 0;
@@ -477,7 +533,7 @@ function main(o) {
     const queue = jobs.filter(j => j.tag === s.tag);
     const nThreads = Math.max(1, Math.round(o.threads / sides.length));
     for (let k = 0; k < Math.min(nThreads, queue.length); k++) {
-      const w = new Worker(__filename, { workerData: { root: s.root, policy: o.policy, rush: o.rush, relics: o.relics, hearts: o.hearts } });
+      const w = new Worker(__filename, { workerData: { root: s.root, policy: o.policy, rush: o.rush, relics: o.relics, hearts: o.hearts, noRelief: s.noRelief } });
       alive++;
       const feed = () => w.postMessage(queue.length ? queue.shift() : null);
       w.on('message', st => { write(st); feed(); });
@@ -498,6 +554,8 @@ function kpis(a) {
     'Expediciones': a.length,
     'Expediciones ganadas': (100 * a.filter(x => x.won).length / n).toFixed(1) + '%',
     'Mueren en el Acto I': (100 * a.filter(x => !x.won && (x.actReached || 0) === 0).length / n).toFixed(1) + '%',
+    'Alivio de Smaug: aliento / carta / ninguno': ['heal', 'card', 'skip'].map(c => a.filter(x => x.alivioSmaug?.choice === c).length).join(' / '),
+    'Alivio de Smaug: cartas que entran al mazo': a.filter(x => x.alivioSmaug?.usedInDeck).length,
     'Jefe Acto I': wr(t => t.type === 'boss' && t.act === 0),
     'Jefe Acto II': wr(t => t.type === 'boss' && t.act === 1),
     'Jefe Acto III': wr(t => t.type === 'boss' && t.act === 2),
@@ -522,16 +580,16 @@ function kpis(a) {
   };
 }
 function summarize(results, o, version, ms) {
-  const tags = o.compare ? ['actual', 'base'] : ['actual'];
+  const tags = o.compareNoRelief ? ['actual', 'sin alivio'] : o.compare ? ['actual', 'base'] : ['actual'];
   const cols = tags.map(t => kpis(results.filter(r => (r.tag || 'actual') === t).sort((x, y) => x.idx - y.idx)));
   const vers = tags.map(t => (results.find(r => (r.tag || 'actual') === t) || {}).version || '?');
   let md = '## Simulación de expediciones · ' + (o.rush ? 'Rush' : 'clásico') + ' · política ' + o.policy + '\n\n';
   md += o.n + ' expediciones por copia · semilla ' + o.seed + ' · ' + o.threads + ' hilos · ' + (ms / 1000).toFixed(1) + ' s' + (o.relics ? ' · reliquias ' + o.relics.join(',') : '') + '\n\n';
   md += '| Indicador | ' + tags.map((t, i) => t + ' (' + vers[i] + ')').join(' | ') + ' |\n|---|' + tags.map(() => '---:').join('|') + '|\n';
   for (const k of Object.keys(cols[0])) md += '| ' + k + ' | ' + cols.map(c => c[k]).join(' | ') + ' |\n';
-  if (o.compare) {
+  if (tags.length > 1) {
     const by = t => new Map(results.filter(r => r.tag === t).map(r => [r.idx, r]));
-    const A = by('actual'), B = by('base');
+    const A = by(tags[0]), B = by(tags[1]);
     let same = 0, diff = 0;
     for (const [i, r] of A) { const b = B.get(i); if (!b) continue; if (!!r.won === !!b.won && r.actReached === b.actReached) same++; else diff++; }
     md += '\nSemillas emparejadas con el mismo desenlace (ganada y acto): ' + same + ' · distinto: ' + diff + '\n';

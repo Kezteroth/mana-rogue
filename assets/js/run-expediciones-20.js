@@ -84,6 +84,10 @@
       }
     }
 
+    if (run.activeEventDuel?.kind === 'one_shot_challenge' && run.activeEventDuel.prize === 'immediate_gold') {
+      lines.push(['🏆 Premio del Desafío único', 45, 0, true]);
+      gold += 45;
+    }
     return { points: gold, base: baseWin, bonusK: gold - baseWin, multiplier: 1, lines, total: gold };
   };
 
@@ -675,46 +679,151 @@
     return true;
   };
 
-  /* Servicios de tienda / santuario: eliminar carta (30 oro) o transformar carta (40 oro) con protección de mazo legal. */
-  Run.removableCards = function (run) {
-    // Nunca permitir romper la capacidad de armar un mazo legal (las básicas son ilimitadas, pero no dejar 0 cartas no-tierra)
-    if (run.col.length <= 1) return [];
-    return run.col.filter(e => CARDS[e.id] && CARDS[e.id].type !== 'land');
+  /* Elegibilidad y transacciones de carta sin cambios parciales en un mazo Rush. */
+  const roleOf = d => MR.stapleTags?.(d) || [];
+  const roleLabels = {
+    removal: 'Respuestas', draw: 'Robo y selección', ramp: 'Aceleración de maná',
+    interaction: 'Interacción', protection: 'Protección', boardwipe: 'Limpieza de mesa',
+    curve: 'Criatura de curva baja', utility: 'Utilidad'
+  };
+  const eventColors = run => {
+    const active = new Set(run.deck);
+    const colors = new Set(ELS.split('').filter(e => run.basics[e] > 0));
+    if (!colors.size) {
+      for (const x of run.col) {
+        const d = CARDS[x.id];
+        if (active.has(x.k) && d && d.type !== 'land')
+          for (const e of parseCost(d.cost || '').c.flat()) if (ELS.includes(e)) colors.add(e);
+      }
+    }
+    if (!colors.size) for (const e of STARTERS[run.starter]?.el || '') colors.add(e);
+    return colors;
+  };
+  const fitsColors = (d, colors) => parseCost(d.cost || '').c
+    .every(symbol => [].concat(symbol).some(e => colors.has(e) || e === 'C'));
+  const usableEventPool = (run, keep = () => true) => {
+    const colors = eventColors(run), own = new Map();
+    for (const e of run.col) own.set(e.id, (own.get(e.id) || 0) + 1);
+    const byId = Object.values(CARDS).filter(d => collectible(d) && !d.retired && !d.exclusive &&
+      !d.backOf && !d.adventureOf && d.type !== 'land' && fitsColors(d, colors) &&
+      (own.get(d.id) || 0) < Run.maxCopies(run) && keep(d));
+    return byId.map(d => ({ d, w: (own.get(d.id) || 0) ? 1 : 2 }));
   };
 
+  function planCardRemoval(run, colKey, replacementId) {
+    const entry = run.col.find(e => e.k === colKey && CARDS[e.id] && !CARDS[e.id].basic);
+    if (!entry || (run.col.length <= 1 && !replacementId)) return null;
+    const slot = run.deck.indexOf(colKey);
+    if (slot < 0) return { entry, slot };
+    const remaining = run.deck.filter(k => k !== colKey);
+    const counts = new Map(), keys = new Set(remaining);
+    for (const e of run.col) if (keys.has(e.k)) counts.set(e.id, (counts.get(e.id) || 0) + 1);
+    const fitsDeck = id => (counts.get(id) || 0) < Run.maxCopies(run);
+    if (replacementId) return fitsDeck(replacementId) ? { entry, slot } : null;
+    if (!run.rush) return { entry, slot };
+    const colors = eventColors(run), tags = roleOf(CARDS[entry.id]);
+    const score = e => {
+      const d = CARDS[e.id];
+      return (d.type === 'land' ? -20 : 0) + (fitsColors(d, colors) ? 30 : 0) +
+        (d.type === CARDS[entry.id].type ? 5 : 0) +
+        roleOf(d).filter(t => tags.includes(t)).length * 3 - parseCost(d.cost || '').mv;
+    };
+    const bench = run.col.filter(e => e.k !== colKey && !keys.has(e.k) && CARDS[e.id] &&
+      !CARDS[e.id].basic && fitsDeck(e.id)).sort((a, b) => score(b) - score(a) || a.k - b.k)[0];
+    return bench ? { entry, slot, bench } : null;
+  }
+  const noReplacement = 'No puedes retirar esa carta sin dejar un hueco en el mazo activo.';
+  function applyCardRemoval(run, plan) {
+    const { entry, slot, bench } = plan;
+    run.col.splice(run.col.indexOf(entry), 1);
+    if (slot >= 0) {
+      if (bench) run.deck[slot] = bench.k;
+      else { run.deck.splice(slot, 1); Run.autoFill(run); }
+    }
+    return { ok: true, removedId: entry.id, replacementId: bench?.id };
+  }
+  Run.removableCards = function (run) {
+    return run.col.filter(e => CARDS[e.id] && CARDS[e.id].type !== 'land' && planCardRemoval(run, e.k));
+  };
   Run.removeCardFromRun = function (run, colKey, goldCost, txId) {
-    const idx = run.col.findIndex(e => e.k === colKey);
-    if (idx < 0 || run.col.length <= 1) return { ok: false, reason: 'No puedes retirar esa carta.' };
+    const plan = planCardRemoval(run, colKey);
+    if (!plan) return { ok: false, reason: noReplacement };
     if (goldCost > 0) {
       const tx = Run.commitLedger(run, txId || `rm:${colKey}:${Date.now()}`, -goldCost, { kind: 'remove', colKey });
-      if (!tx.ok) return { ok: false, reason: 'Oro insuficiente.' };
+      if (!tx.ok) return { ok: false, reason: 'No se pudo cobrar ese retiro.' };
     }
-    const [removed] = run.col.splice(idx, 1);
-    const di = run.deck.indexOf(colKey);
-    if (di >= 0) {
-      run.deck.splice(di, 1);
-      // Rellenar automáticamente con una tierra básica si el mazo quedó bajo deckSize
-      Run.autoFill(run);
-    }
-    return { ok: true, removedId: removed.id };
+    return applyCardRemoval(run, plan);
+  };
+  Run.eventTradeCards = function (run, replacementId, benchOnly = false) {
+    if (!CARDS[replacementId]) return [];
+    return run.col.filter(e => e.id !== replacementId && CARDS[e.id]?.type !== 'land' &&
+      (!benchOnly || (!run.deck.includes(e.k) && !CARDS[e.id]?.mythic && CARDS[e.id]?.r <= 2)) &&
+      planCardRemoval(run, e.k, replacementId));
+  };
+  function eventTrade(run, colKey, replacementId, benchOnly, cost, txId) {
+    if (!Run.eventTradeCards(run, replacementId, benchOnly).some(e => e.k === colKey)) return null;
+    if (cost && !Run.commitLedger(run, txId, -cost, { kind: 'event_trade', card: replacementId }).ok) return null;
+    const index = run.col.findIndex(e => e.k === colKey), slot = run.deck.indexOf(colKey);
+    const fromId = run.col[index].id;
+    const replacement = Run.addCard(run, replacementId);
+    run.col.splice(index, 1);
+    // The new card is marked fresh, but replaces exactly the sacrificed slot if active.
+    if (slot >= 0) run.deck[slot] = replacement.k;
+    return fromId;
+  }
+  Run.eventTransformChoices = function (run, colKey) {
+    const old = CARDS[run.col.find(e => e.k === colKey)?.id];
+    if (!old || old.type === 'land') return [];
+    const tags = roleOf(old), wantedMv = parseCost(old.cost || '').mv;
+    const score = d => (old.type === d.type ? 8 : 0) +
+      (d.r === old.r && !!d.mythic === !!old.mythic ? 5 : 0) +
+      roleOf(d).filter(t => tags.includes(t)).length * 6 -
+      Math.abs(parseCost(d.cost || '').mv - wantedMv);
+    return usableEventPool(run, d => d.id !== old.id && baseName(d.id) !== baseName(old.id) &&
+      (d.r || 1) <= (old.r || 1) && (!d.mythic || old.mythic) &&
+      (d.type === old.type || roleOf(d).some(t => tags.includes(t))) &&
+      planCardRemoval(run, colKey, d.id))
+      .sort((a, b) => score(b.d) - score(a.d) || a.d.id.localeCompare(b.d.id)).slice(0, 3).map(x => x.d.id);
+  };
+  Run.transformCardInRun = function (run, colKey, goldCost, txId, pickId) {
+    const choices = Run.eventTransformChoices(run, colKey);
+    const id = pickId || choices[0];
+    if (!choices.includes(id)) return { ok: false, reason: 'No hay un reemplazo compatible para esa carta.' };
+    const fromId = eventTrade(run, colKey, id, false, goldCost, txId || `tr:${colKey}:${Date.now()}`);
+    return fromId ? { ok: true, fromId, toId: id } : { ok: false, reason: 'No se pudo completar la transformación.' };
   };
 
-  Run.transformCardInRun = function (run, colKey, goldCost, txId) {
-    const entry = run.col.find(e => e.k === colKey);
-    if (!entry || !CARDS[entry.id]) return { ok: false, reason: 'Carta no encontrada.' };
-    const oldCard = CARDS[entry.id];
-    const pool = Run.pool(run).filter(x => x.d.id !== oldCard.id && x.d.type === oldCard.type && Math.abs((x.d.r || 1) - (oldCard.r || 1)) <= 1);
-    const fallback = Run.pool(run).filter(x => x.d.id !== oldCard.id && x.d.type !== 'land');
-    const cand = pool.length ? pool : fallback;
-    if (!cand.length) return { ok: false, reason: 'No hay reemplazo disponible.' };
-    if (goldCost > 0) {
-      const tx = Run.commitLedger(run, txId || `tr:${colKey}:${Date.now()}`, -goldCost, { kind: 'transform', colKey });
-      if (!tx.ok) return { ok: false, reason: 'Oro insuficiente.' };
+  function offerRoleCards(run, pool, roles) {
+    const active = run.col.filter(e => run.deck.includes(e.k)).map(e => CARDS[e.id]).filter(Boolean);
+    const demand = t => active.filter(d => roleOf(d).includes(t)).length;
+    const chosen = [], cardRoles = {};
+    const pick = (source, role) => {
+      const eligible = source.filter(x => !chosen.some(id => baseName(id) === baseName(x.d.id)));
+      if (!eligible.length) return;
+      const id = Run.weighted(run, eligible, x => x.w).d.id;
+      chosen.push(id);
+      cardRoles[id] = roleLabels[role] || roleLabels[roleOf(CARDS[id])[0]] || roleLabels.utility;
+    };
+    for (const role of [...roles].sort((a, b) => demand(a) - demand(b))) {
+      if (chosen.length === 3) break;
+      pick(pool.filter(x => role === 'curve' ?
+        x.d.type === 'creature' && parseCost(x.d.cost || '').mv <= 3 : roleOf(x.d).includes(role)), role);
     }
-    const picked = Run.weighted(run, cand, x => x.w).d;
-    entry.id = picked.id;
-    return { ok: true, fromId: oldCard.id, toId: picked.id };
-  };
+    while (chosen.length < 3) {
+      const count = chosen.length;
+      pick(pool);
+      if (chosen.length === count) break;
+    }
+    return { cards: chosen, cardRoles };
+  }
+  function temporaryEventBuff(run, id, label, lifeDelta) {
+    const bonuses = run.eventBuff?.sources || (run.eventBuff ? [run.eventBuff] : []);
+    if (bonuses.some(b => b.id === id)) return false;
+    const sources = [...bonuses, { id, label, lifeDelta }];
+    run.eventBuff = { id, label, sources, lifeDelta: sources.reduce((n, b) => n + b.lifeDelta, 0) };
+    return true;
+  }
+  const pendingEventBuff = (run, id) => (run.eventBuff?.sources || [run.eventBuff]).some(b => b?.id === id);
 
   /* ── 7. LOS 9 EVENTOS ATÓMICOS DE EXPEDICIONES 2.0 ── */
   Run.genEvent = function (run, n) {
@@ -734,89 +843,82 @@
       };
     }
     if (kind === 'altar') {
-      const pool = Run.pool(run).filter(x => (x.d.r || 1) <= 2 && x.d.type !== 'land');
-      const cards = [];
-      for (let i = 0; i < 3; i++) {
-        const c = pool.filter(x => !cards.includes(x.d.id));
-        if (!c.length) break;
-        cards.push(Run.weighted(run, c, x => x.w).d.id);
-      }
+      const offer = offerRoleCards(run, usableEventPool(run, d => (d.r || 1) <= 2), ['removal', 'draw', 'ramp', 'curve']);
       return {
         nodeId: n.id, kind: 'altar', title: 'Altar del sacrificio',
-        desc: 'Retira una carta no-tierra de tu colección para elegir 1 de estas 3 cartas C/U, o rechaza.',
-        cards, resolved: false
+        desc: 'Intercambia una carta por otra común o infrecuente que puedas jugar. Si entregas una carta activa, la elegida ocupa su lugar.',
+        ...offer, resolved: false
       };
     }
     if (kind === 'bonfire') {
       return {
         nodeId: n.id, kind: 'bonfire', title: 'Hoguera arcana',
-        desc: 'Recibe un beneficio temporal para tu próximo combate o recupera un aliento.',
+        desc: 'Recupera un aliento de expedición o empieza tu próximo duelo con más vidas.',
         resolved: false
       };
     }
     if (kind === 'wandering') {
-      const pool = Run.pool(run).filter(x => (x.d.r || 1) === 2 && x.d.type !== 'land');
-      const cards = [];
-      for (let i = 0; i < 3; i++) {
-        const c = pool.filter(x => !cards.includes(x.d.id));
-        if (!c.length) break;
-        cards.push(Run.weighted(run, c, x => x.w).d.id);
-      }
+      const specialties = ['removal', 'draw', 'ramp', 'curve'];
+      const start = Run.pickOne(run, specialties);
+      const pool = usableEventPool(run, d => d.r === 2);
+      const matches = pool.filter(x => start === 'curve'
+        ? x.d.type === 'creature' && parseCost(x.d.cost || '').mv <= 3 : roleOf(x.d).includes(start));
+      const offer = offerRoleCards(run, matches.length >= 3 ? matches : pool, [start]);
       return {
         nodeId: n.id, kind: 'wandering', title: 'Mercader errante',
-        desc: 'Paga 30 oro por una carta infrecuente a elección, o conserva tu oro.',
+        desc: 'Compra una infrecuente o entrega una sobrante común/infrecuente y paga menos. Solo un trato por visita.',
         cost: (CFG().services && CFG().services.wanderingMerchant) || 30,
-        cards, resolved: false
+        tradeDiscount: 10, specialty: matches.length >= 3 ? roleLabels[start] : 'Surtido compatible',
+        ...offer, resolved: false
       };
     }
     if (kind === 'pact') {
       const rel = Run.relicChoices(run, 1)[0] || null;
       return {
         nodeId: n.id, kind: 'pact', title: 'Pacto de poder',
-        desc: 'Acepta una reliquia poderosa a cambio de una maldición explícita en tu próximo duelo (−3 vidas iniciales), o rechaza.',
-        relic: rel, curse: { id: 'blood_pact', label: 'Empiezas el próximo duelo con −3 vidas', lifeDelta: -3 },
+        desc: 'La misma reliquia, dos precios: paga oro ahora o cede vidas iniciales en tu siguiente duelo.',
+        relic: rel, buyout: 50, curse: { id: 'blood_pact', label: 'Empiezas el próximo duelo con −3 vidas', lifeDelta: -3 },
         resolved: false
       };
     }
     if (kind === 'lost_pack') {
-      const packs = [];
-      for (let i = 0; i < 3; i++) {
+      const colors = eventColors(run), packs = [];
+      const compatible = Object.values(PACKS).filter(p => (p.personal || p.type === 'character') &&
+        !!p.el && [...p.el].every(e => colors.has(e)));
+      const first = compatible.length ? Run.pickOne(run, compatible).id : (PACKS.pk_aleatorio ? 'pk_aleatorio' : null);
+      if (first) packs.push(first);
+      while (packs.length < 3) {
         const pid = pickPackByFamily(run, 'character', packs);
-        if (pid) packs.push(pid);
+        if (!pid) break;
+        packs.push(pid);
       }
       return {
         nodeId: n.id, kind: 'lost_pack', title: 'Expansión perdida',
-        desc: 'Elige 1 sobre de personaje entre 3 opciones afines, o toma 25 oro (no ambos).',
-        packs, goldAlt: 25, resolved: false
+        desc: compatible.length ? 'El primer sobre de personaje coincide con tus colores. Puedes explorar otro o llevarte oro.'
+          : 'No hay sobre de personaje de tus colores. El primer sobre es aleatorio con afinidad por tu mazo.',
+        packs, compatiblePack: first, goldAlt: 25, resolved: false
       };
     }
     if (kind === 'rift') {
       return {
         nodeId: n.id, kind: 'rift', title: 'Falla en el portal',
-        desc: 'Arriesga 20 oro (50% ganar 60 oro / 50% perder 20 oro) o toma la opción segura de 15 oro.',
-        riskCost: 20, riskWin: 60, safeGold: 15, resolved: false
+        desc: 'Vende el hallazgo, arriesga monedas o aprovecha su energía en el próximo duelo.',
+        riskCost: 20, riskWin: 60, safeGold: 15, tacticalLife: 3, resolved: false
       };
     }
     if (kind === 'sanctuary') {
       return {
         nodeId: n.id, kind: 'sanctuary', title: 'Santuario',
-        desc: 'Depura tu colección: elimina 1 carta no-tierra gratis o transforma 1 carta en otra de función similar.',
-        resolved: false
+        desc: 'Retira una carta a cambio de una pequeña ofrenda o elige una transformación compatible de función similar.',
+        removeGold: 10, resolved: false
       };
     }
-    // Default: Biblioteca (prioriza removal/draw/ramp)
-    const missingPool = Run.pool(run).filter(x => MR.stapleTags && MR.stapleTags(x.d).length > 0);
-    const srcPool = missingPool.length >= 3 ? missingPool : Run.pool(run);
-    const cards = [];
-    for (let i = 0; i < 3; i++) {
-      const c = srcPool.filter(x => !cards.includes(x.d.id));
-      if (!c.length) break;
-      cards.push(Run.weighted(run, c, x => x.w).d.id);
-    }
+    const offer = offerRoleCards(run, usableEventPool(run, d => d.r <= 2),
+      ['removal', 'draw', 'ramp', 'interaction', 'protection', 'curve']);
     return {
       nodeId: n.id, kind: 'library', title: 'Biblioteca',
-      desc: 'Elige 1 de 3 cartas funcionales compatibles para tu colección, o continúa sin llevar ninguna.',
-      cards, resolved: false
+      desc: 'Elige una carta que puedas jugar, priorizando las funciones menos presentes en tu mazo.',
+      ...offer, resolved: false
     };
   };
 
@@ -834,13 +936,15 @@
 
     if (ev.kind === 'forge') {
       if (action === 'rebalance') {
-        Run.autoFill(run);
+        const next = Run.basicRebalance(run);
+        if (!Object.keys(next).some(e => next[e] !== run.basics[e])) return { ok: false, msg: 'Tus básicas ya están equilibradas.' };
+        run.basics = next;
         ev.resolved = true;
         run.resolvedEvents[ev.nodeId] = { kind: 'forge', action: 'rebalance' };
         Run.leave(run);
         return { ok: true, msg: 'Base de tierras básicas ajustada gratis.' };
       }
-      if (action === 'upgradeLand' && ev.landOffer.includes(arg1)) {
+      if (action === 'upgradeLand' && ev.landOffer.includes(arg1) && CARDS[arg1]?.type === 'land' && Run.owned(run, arg1) < Run.maxCopies(run)) {
         const tx = Run.commitLedger(run, txPrefix + ':land', -ev.upgradeCost, { land: arg1 });
         if (!tx.ok) return { ok: false, msg: 'No tienes oro suficiente.' };
         Run.gainCard(run, arg1);
@@ -854,25 +958,26 @@
     if (ev.kind === 'altar' && action === 'sacrifice') {
       const colKey = +arg1, pickId = arg2;
       if (!ev.cards.includes(pickId)) return { ok: false, msg: 'Carta inválida.' };
-      const rm = Run.removeCardFromRun(run, colKey, 0);
-      if (!rm.ok) return { ok: false, msg: rm.reason };
-      Run.gainCard(run, pickId);
+      const fromId = eventTrade(run, colKey, pickId, false);
+      if (!fromId) return { ok: false, msg: 'No puedes hacer ese intercambio sin romper el límite de copias.' };
       ev.resolved = true;
-      run.resolvedEvents[ev.nodeId] = { kind: 'altar', removed: rm.removedId, gained: pickId };
+      run.resolvedEvents[ev.nodeId] = { kind: 'altar', removed: fromId, gained: pickId };
       Run.leave(run);
-      return { ok: true, msg: `Sacrificaste ${CARDS[rm.removedId].name} y obtuviste ${CARDS[pickId].name}.` };
+      return { ok: true, msg: `Sacrificaste ${CARDS[fromId].name} y obtuviste ${CARDS[pickId].name}.` };
     }
 
     if (ev.kind === 'bonfire') {
       if (action === 'heal') {
-        run.hearts = Math.min(run.heartsMax, run.hearts + 1);
+        if (run.hearts >= run.heartsMax) return { ok: false, msg: 'Ya tienes todos tus alientos.' };
+        run.hearts++;
         ev.resolved = true;
         run.resolvedEvents[ev.nodeId] = { kind: 'bonfire', action: 'heal' };
         Run.leave(run);
         return { ok: true, msg: 'Recuperas 1 aliento.' };
       }
       if (action === 'buff') {
-        run.eventBuff = { id: 'bonfire_life', label: '+4 vidas iniciales en el próximo combate', lifeDelta: 4 };
+        if (!temporaryEventBuff(run, 'bonfire_life', 'Hoguera arcana', 4))
+          return { ok: false, msg: 'Esa bendición ya está preparada para el próximo duelo.' };
         ev.resolved = true;
         run.resolvedEvents[ev.nodeId] = { kind: 'bonfire', action: 'buff' };
         Run.leave(run);
@@ -880,24 +985,37 @@
       }
     }
 
-    if (ev.kind === 'wandering' && action === 'buy' && ev.cards.includes(arg1)) {
-      const tx = Run.commitLedger(run, txPrefix + ':buy', -ev.cost, { card: arg1 });
-      if (!tx.ok) return { ok: false, msg: 'No tienes 30 oro.' };
-      Run.gainCard(run, arg1);
+    if (ev.kind === 'wandering' && (action === 'buy' || action === 'trade') && ev.cards.includes(arg1) && CARDS[arg1]) {
+      let fromId;
+      if (action === 'trade') {
+        fromId = eventTrade(run, +arg2, arg1, true, Math.max(0, ev.cost - (ev.tradeDiscount || 10)), txPrefix + ':trade');
+        if (!fromId) return { ok: false, msg: 'Selecciona una carta sobrante compatible y comprueba tu oro.' };
+      } else {
+        const tx = Run.commitLedger(run, txPrefix + ':buy', -ev.cost, { card: arg1 });
+        if (!tx.ok) return { ok: false, msg: `No tienes ${ev.cost} oro.` };
+        Run.gainCard(run, arg1);
+      }
       ev.resolved = true;
-      run.resolvedEvents[ev.nodeId] = { kind: 'wandering', card: arg1 };
+      run.resolvedEvents[ev.nodeId] = { kind: 'wandering', action, card: arg1, fromId };
       Run.leave(run);
-      return { ok: true, msg: `Compraste ${CARDS[arg1].name}.` };
+      return { ok: true, msg: `Conseguiste ${CARDS[arg1].name}.` };
     }
 
-    if (ev.kind === 'pact' && action === 'accept' && ev.relic && RELICS[ev.relic]) {
+    if (ev.kind === 'pact' && ['accept', 'buyout'].includes(action) && ev.relic &&
+        RELICS[ev.relic] && !run.relics.includes(ev.relic)) {
+      if (action === 'buyout') {
+        if (!Run.commitLedger(run, txPrefix + ':buyout', -(ev.buyout || 50), { kind: 'blood_pact' }).ok)
+          return { ok: false, msg: `Necesitas ${ev.buyout || 50} oro.` };
+      } else {
+        if (run.curses?.some(c => c.id === ev.curse.id))
+          return { ok: false, msg: 'Ya tienes una maldición de pacto pendiente.' };
+        (run.curses ||= []).push(ev.curse);
+      }
       Run.gainRelic(run, ev.relic);
-      run.curses = run.curses || [];
-      run.curses.push(ev.curse);
       ev.resolved = true;
-      run.resolvedEvents[ev.nodeId] = { kind: 'pact', relic: ev.relic };
+      run.resolvedEvents[ev.nodeId] = { kind: ev.kind, action, relic: ev.relic };
       Run.leave(run);
-      return { ok: true, msg: `Obtuviste ${RELICS[ev.relic].name} bajo maldición.` };
+      return { ok: true, msg: `Obtuviste ${RELICS[ev.relic].name}${action === 'accept' ? ' bajo maldición' : ''}.` };
     }
 
     if (ev.kind === 'lost_pack') {
@@ -918,6 +1036,15 @@
     }
 
     if (ev.kind === 'rift') {
+      if (action === 'tactical') {
+        const life = ev.tacticalLife || 3;
+        if (!temporaryEventBuff(run, 'rift_ward', 'Amparo del portal', life))
+          return { ok: false, msg: 'Ya tienes un amparo del portal pendiente.' };
+        ev.resolved = true;
+        run.resolvedEvents[ev.nodeId] = { kind: ev.kind, action, life };
+        Run.leave(run);
+        return { ok: true, msg: `Amparo: +${life} vidas iniciales en el próximo duelo.` };
+      }
       if (action === 'safe') {
         Run.commitLedger(run, txPrefix + ':safe', ev.safeGold, { kind: 'rift' });
         ev.resolved = true;
@@ -947,15 +1074,20 @@
 
     if (ev.kind === 'sanctuary') {
       if (action === 'remove') {
-        const rm = Run.removeCardFromRun(run, +arg1, 0);
-        if (!rm.ok) return { ok: false, msg: rm.reason };
+        const plan = planCardRemoval(run, +arg1);
+        if (!plan || CARDS[plan.entry.id]?.type === 'land') return { ok: false, msg: noReplacement };
+        const gold = ev.removeGold ?? 10;
+        if (!Run.commitLedger(run, txPrefix + ':remove', gold, { kind: ev.kind, card: plan.entry.id }).ok)
+          return { ok: false, msg: 'La ofrenda de este santuario ya se recibió.' };
+        const rm = applyCardRemoval(run, plan);
         ev.resolved = true;
-        run.resolvedEvents[ev.nodeId] = { kind: 'sanctuary', action: 'remove', card: rm.removedId };
+        run.resolvedEvents[ev.nodeId] = { kind: 'sanctuary', action: 'remove', card: rm.removedId, gold };
         Run.leave(run);
-        return { ok: true, msg: `${CARDS[rm.removedId].name} retirada de tu expedición.` };
+        return { ok: true, msg: `${CARDS[rm.removedId].name} retirada; recibiste ${gold} oro.` };
       }
       if (action === 'transform') {
-        const tr = Run.transformCardInRun(run, +arg1, 0);
+        if (!arg2) return { ok: false, msg: 'Elige primero un reemplazo.' };
+        const tr = Run.transformCardInRun(run, +arg1, 0, null, arg2);
         if (!tr.ok) return { ok: false, msg: tr.reason };
         ev.resolved = true;
         run.resolvedEvents[ev.nodeId] = { kind: 'sanctuary', action: 'transform', from: tr.fromId, to: tr.toId };
@@ -1074,14 +1206,21 @@
           if (run.offer) run.offer.guardianRelic = evDuel.relic;
           run.resolvedEvents[evDuel.nodeId || (n && n.id)] = { kind: 'relic_guardian', won: true, relic: evDuel.relic };
         } else if (evDuel.kind === 'one_shot_challenge') {
-          if (evDuel.prize === 'shop_upgrade_half') {
-            run.nextShopUpgradeDiscount = 0.5;
-          } else if (evDuel.prize === 'free_premium_pack') {
-            const pkId = evDuel.prizePack && PACKS[evDuel.prizePack] ? evDuel.prizePack : 'pk_prem_rares';
-            if (PACKS[pkId]) Run.grantPack(run, pkId);
-          } else if (evDuel.prize === 'free_forge_token') {
-            run.freeTransmute = (run.freeTransmute || 0) + 1;
-            run.freeClone = (run.freeClone || 0) + 1;
+          const prizePack = evDuel.prizePack && PACKS[evDuel.prizePack] ? evDuel.prizePack : 'pk_prem_rares';
+          if (evDuel.prize === 'free_premium_pack' || evDuel.prize === 'free_staples_pack') {
+            if (PACKS[prizePack]) Run.grantPack(run, prizePack);
+          } else if (evDuel.prize === 'shop_upgrade_half' || evDuel.prize === 'free_forge_token') {
+            // A challenge saved before this version keeps the announced prize when still usable.
+            if (evDuel.prize === 'shop_upgrade_half' && Run.shopLevel(run) < 6 && !run.nextShopUpgradeDiscount) {
+              run.nextShopUpgradeDiscount = 0.5;
+            } else if (evDuel.prize === 'free_forge_token' && Run.shopLevel(run) >= 6) {
+              run.freeTransmute = (run.freeTransmute || 0) + 1;
+              run.freeClone = (run.freeClone || 0) + 1;
+            } else if (PACKS[prizePack]) {
+              Run.grantPack(run, prizePack);
+              evDuel.prize = 'free_premium_pack';
+              evDuel.prizeLabel = '1 Sobre Premium gratis (reemplaza el premio de tienda que no puedes usar)';
+            }
           }
           if (run.offer) run.offer.challengePrize = evDuel.prizeLabel || evDuel.prize;
           run.resolvedEvents[evDuel.nodeId || (n && n.id)] = { kind: 'one_shot_challenge', won: true, prize: evDuel.prize };
@@ -1209,47 +1348,56 @@
   /* ── C. EVENTOS DINÁMICOS DE EXPEDICIÓN (El Sujeto de las Sombras + 4 nuevos eventos) ── */
   Run.mythicColEntries = function (run) {
     if (!run || !Array.isArray(run.col)) return [];
-    return run.col.filter(e => CARDS[e.id] && CARDS[e.id].mythic);
+    return run.col.filter(e => CARDS[e.id]?.mythic && planCardRemoval(run, e.k));
   };
 
   Run.pulverizeEligible = function (run) {
     if (!run || !Array.isArray(run.col)) return [];
     const inDeck = new Set(run.deck || []);
-    return run.col.filter(e => !inDeck.has(e.k) && CARDS[e.id] && !CARDS[e.id].basic);
+    const colors = eventColors(run);
+    const copies = new Map();
+    for (const e of run.col) copies.set(e.id, (copies.get(e.id) || 0) + 1);
+    const score = e => {
+      const d = CARDS[e.id];
+      return (d.mythic ? 80 : d.r >= 3 ? 50 : d.r === 2 ? 20 : 0) +
+        (fitsColors(d, colors) ? 6 : 0) - Math.min(copies.get(e.id) || 1, 6);
+    };
+    return run.col.filter(e => !inDeck.has(e.k) && CARDS[e.id] && !CARDS[e.id].basic)
+      .sort((a, b) => score(a) - score(b) || a.k - b.k);
   };
 
+  Run.pulverizerRewardPool = function (run, count) {
+    return usableEventPool(run, d => count >= 10 ? !!d.mythic : d.r >= 3);
+  };
   Run.pulverizeCards = function (run, colKeys, mode) {
     const elig = Run.pulverizeEligible(run);
     const eligSet = new Set(elig.map(e => e.k));
-    const clean = [...new Set((colKeys || []).map(Number))].filter(k => eligSet.has(k));
-    if (clean.length < 8 || clean.length > 10) {
+    const clean = [...new Set((Array.isArray(colKeys) ? colKeys : []).map(Number))];
+    if (clean.length < 8 || clean.length > 10 || !clean.every(k => eligSet.has(k))) {
       return { ok: false, reason: 'Debes seleccionar entre 8 y 10 cartas sobrantes.' };
     }
     if (run.col.length - clean.length < 1) {
       return { ok: false, reason: 'No puedes quedarte sin cartas en la colección.' };
     }
+    if (mode !== 'rarity' && mode !== 'buff') return { ok: false, reason: 'Recompensa inválida.' };
+    if (mode === 'buff' && run.pulverizeBuff)
+      return { ok: false, reason: 'Aún tienes un bono de la estación pendiente. Puedes forjar una carta en su lugar.' };
+    const pool = mode === 'rarity' ? Run.pulverizerRewardPool(run, clean.length) : [];
+    if (mode === 'rarity' && !pool.length)
+      return { ok: false, reason: 'No hay una carta de esa rareza que encaje en tus colores.' };
     const rmSet = new Set(clean);
+    const scrapGold = Run.hasRunRelic(run, 'scrapBonus') ? clean.length * 15 : 0;
+    if (scrapGold && !Run.commitLedger(run, `pulverize:scrap:${run.node || 'ev'}:${Date.now()}`,
+        scrapGold, { kind: 'scrap_pulverize', count: clean.length }).ok)
+      return { ok: false, reason: 'Ya recibiste oro por esas cartas.' };
+    const picked = pool.length ? Run.weighted(run, pool, x => x.w).d : null;
     run.col = run.col.filter(e => !rmSet.has(e.k));
-
-    let scrapGold = 0;
-    if (Run.hasRunRelic(run, 'scrapBonus')) {
-      scrapGold = clean.length * 15;
-      Run.commitLedger(run, `pulverize:scrap:${run.node || 'ev'}:${Date.now()}`, scrapGold, { kind: 'scrap_pulverize', count: clean.length });
+    if (picked) {
+      Run.gainCard(run, picked.id);
+      return { ok: true, mode, count: clean.length, scrapGold, cardId: picked.id };
     }
-
-    if (mode === 'rarity') {
-      const wantMythic = clean.length >= 10;
-      const pool = Object.values(CARDS).filter(d =>
-        d && collectible(d) && !d.retired && !d.exclusive && d.type !== 'land' &&
-        (wantMythic ? !!d.mythic : ((d.r || 1) >= 3))
-      );
-      const picked = pool.length ? Run.pickOne(run, pool) : null;
-      if (picked) Run.gainCard(run, picked.id);
-      return { ok: true, mode, count: clean.length, scrapGold, cardId: picked ? picked.id : null };
-    }
-
     run.pulverizeBuff = { gold: 120, pack: 'pk_aleatorio', count: clean.length };
-    return { ok: true, mode: 'buff', count: clean.length, scrapGold, buff: run.pulverizeBuff };
+    return { ok: true, mode, count: clean.length, scrapGold, buff: run.pulverizeBuff };
   };
 
   function pickUnownedRelicsByRarity(run, rarities) {
@@ -1308,7 +1456,7 @@
         nodeId: n.id,
         kind: 'relic_guardian',
         title: 'Guardián de reliquia',
-        desc: 'Un centinela antiguo custodia un pedestal sagrado. Si lo derrotas en duelo, su reliquia será tuya.',
+        desc: 'Vence al centinela para quedarte con su reliquia, además del botín habitual. Una derrota cuesta un aliento.',
         foe,
         relic: rel ? rel.id : null,
         resolved: false
@@ -1317,16 +1465,16 @@
     if (n && n.eventKind === 'one_shot_challenge') {
       const foe = pickEventFoe(run);
       const prizes = [
-        { prize: 'shop_upgrade_half', label: '50 % de descuento en tu próxima mejora de nivel de tienda' },
+        { prize: 'immediate_gold', label: '45 oro al ganar, sin pasar por la tienda' },
         { prize: 'free_premium_pack', label: '1 Sobre Premium gratis', pack: Run.pickOne(run, ['pk_prem_rares', 'pk_prem_removal', 'pk_prem_equipos']) },
-        { prize: 'free_forge_token', label: '1 uso gratis de Transmutador y 1 uso gratis de Clonador' }
+        { prize: 'free_staples_pack', label: '1 Sobre de Recursos gratis', pack: PACKS.pk_staples ? 'pk_staples' : 'pk_prem_rares' }
       ];
       const chosen = Run.pickOne(run, prizes);
       return {
         nodeId: n.id,
         kind: 'one_shot_challenge',
         title: 'Desafío de única oportunidad',
-        desc: 'Un duelista misterioso te ofrece una apuesta sin coste de alientos: si pierdes, sigues tu expedición; si ganas, obtienes un premio económico excepcional.',
+        desc: 'El retador ofrece un premio adicional al botín habitual. Si pierdes, sigues sin perder un aliento y no recibes monedas.',
         foe,
         prize: chosen.prize,
         prizeLabel: chosen.label,
@@ -1351,7 +1499,9 @@
   const origResolveEvent = Run.resolveEvent;
   Run.resolveEvent = function (run, action, arg1, arg2) {
     const ev = run && run.event;
-    if (ev && ev.kind === 'shadow_dealer') {
+    if (!ev || (ev.resolved && !(ev.kind === 'shadow_dealer' && action === 'finish' && ev.outcome)))
+      return { ok: false, msg: 'Evento ya resuelto.' };
+    if (ev.kind === 'shadow_dealer') {
       if (action === 'skip' || action === 'finish') {
         ev.resolved = true;
         run.resolvedEvents[ev.nodeId] = { kind: 'shadow_dealer', outcome: ev.outcome || 'declined' };
@@ -1366,11 +1516,13 @@
         const colKey = +arg1;
         const entry = run.col.find(e => e.k === colKey && CARDS[e.id] && CARDS[e.id].mythic);
         if (!entry) return { ok: false, msg: 'Elige una carta mítica válida.' };
+        const plan = planCardRemoval(run, colKey);
+        if (!plan) return { ok: false, msg: noReplacement };
         const cardId = entry.id;
         const win = Run.rnd(run) < 0.5;
-        ev.resolved = true;
         if (win) {
           Run.addCard(run, cardId);
+          ev.resolved = true;
           ev.outcome = {
             won: true,
             cardId,
@@ -1379,14 +1531,16 @@
           };
           return { ok: true, msg: `«Buen trato.» Duplicaste ${CARDS[cardId].name}.` };
         } else {
-          Run.removeCardFromRun(run, colKey, 0);
-          Run.commitLedger(run, `shadow:${run.expeditionId || run.seed}:${ev.nodeId}:loss`, 2, { kind: 'shadow_break', card: cardId });
+          const tx = Run.commitLedger(run, `shadow:${run.expeditionId || run.seed}:${ev.nodeId}:loss`, 2, { kind: 'shadow_break', card: cardId });
+          if (!tx.ok) return { ok: false, msg: 'Esta apuesta ya se registró.' };
+          const result = applyCardRemoval(run, plan);
+          ev.resolved = true;
           ev.outcome = {
             won: false,
             cardId,
             gold: 2,
             quote: '«¡JAJAJAJAJA! ¡Qué delicia escucharla romperse! Toma tus dos monedas de oro...»',
-            detail: `${CARDS[cardId].name} fue destruida por esta expedición. Recibes +2 monedas de oro.`
+            detail: `${CARDS[cardId].name} se perdió en esta expedición. Recibes +2 oro.${result.replacementId ? ' Entra al mazo ' + CARDS[result.replacementId].name + '.' : ''}`
           };
           return { ok: true, msg: `¡Rompió ${CARDS[cardId].name}! Recibes +2 🪙.` };
         }
@@ -1401,14 +1555,14 @@
         Run.leave(run);
         return { ok: true, msg: 'Sigues adelante.' };
       }
-      if (action === 'takeFree' && ev.freeRelic && RELICS[ev.freeRelic]) {
+      if (action === 'takeFree' && ev.freeRelic && RELICS[ev.freeRelic] && !run.relics.includes(ev.freeRelic)) {
         Run.gainRelic(run, ev.freeRelic);
         ev.resolved = true;
         run.resolvedEvents[ev.nodeId] = { kind: 'relic_ground', action: 'takeFree', relic: ev.freeRelic };
         Run.leave(run);
         return { ok: true, msg: `Recogiste ${RELICS[ev.freeRelic].name}.` };
       }
-      if (action === 'takeRisk' && ev.riskRelic && RELICS[ev.riskRelic]) {
+      if (action === 'takeRisk' && ev.riskRelic && RELICS[ev.riskRelic] && !run.relics.includes(ev.riskRelic)) {
         const cost = ev.riskCost || 40;
         const tx = Run.commitLedger(run, `ev:${run.expeditionId || run.seed}:${ev.nodeId}:riskRelic`, -cost, { relic: ev.riskRelic });
         if (!tx.ok) return { ok: false, msg: `Necesitas ${cost} monedas para abrir el cofre.` };

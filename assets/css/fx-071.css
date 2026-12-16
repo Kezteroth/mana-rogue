@@ -110,3 +110,28 @@
   box-shadow: 0 7px 22px #0009;
 }
 .event-landscape img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; }
+
+/* Resumen opcional de botín. El teatro animado original sigue disponible. */
+.loot-summary {
+  align-self: stretch;
+  min-height: 0;
+  max-height: 100%;
+  box-sizing: border-box;
+  width: min(100%, 620px);
+  padding: 10px 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  text-align: left;
+}
+.loot-summary h2 { font: 700 1.1em var(--serif); margin: 13px 0 5px; }
+.loot-list { display: grid; gap: 5px; }
+.loot-row {
+  display:flex; justify-content:space-between; align-items:center; gap:.55em;
+  width:100%; min-height:42px; padding:7px 10px; text-align:left;
+  color:inherit; background:#172630; border:1px solid #595044; border-radius:7px;
+}
+.loot-row:focus-visible { outline:2px solid #e9c786; }
+.loot-name { overflow-wrap:anywhere; }
+.loot-name small { display:block; margin-top:2px; color:#b8c8cb; }
+.loot-count { display:flex; align-items:center; gap:.45em; white-space:nowrap; color:#ffe5aa; }
+.loot-new { color:#a5dcff; }
