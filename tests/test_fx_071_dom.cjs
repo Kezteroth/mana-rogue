@@ -46,7 +46,7 @@ function bootDom(opts = {}) {
   sandbox.window.innerHeight = 844;
   sandbox.globalThis = sandbox;
   const ctx = vm.createContext(sandbox);
-  for (const rel of ['js/arte.js', 'js/ui-core.js', 'js/ui-present.js', 'js/ui-duel.js', 'js/ui-fx-bus.js', 'js/ui-fx-070.js', 'js/ui-themes-070.js', 'js/ui-fx-071.js']) {
+  for (const rel of ['js/ui-core.js', 'js/arte.js', 'js/ui-present.js', 'js/ui-duel.js', 'js/ui-fx-bus.js', 'js/ui-fx-070.js', 'js/ui-themes-070.js', 'js/ui-fx-071.js', 'js/ui-packs.js']) {
     vm.runInContext(src(rel), ctx, { filename: rel });
   }
   sandbox.MR.UI.fast = opts.fast !== false;
@@ -69,10 +69,34 @@ async function runAll() {
     assert(!/\.flip\.on\.myth \.card\s*\{[^}]*box-shadow/.test(css), 'style.css no debe pintar box-shadow mítico en la carta del sobre');
     assert(!css70.includes('.flip.open'), 'ui-packs marca la carta girada con .on, no .open');
     assert(css70.includes('.flip.on .pack-halo'), 'El halo del sobre aparece al girar la carta (.flip.on)');
-    assert(css70.includes('fx71ImgSpin') && /@keyframes fx71ImgSpin\s*\{[^}]*translate\(-50%, ?-50%\) rotate/.test(css70), 'El giro del halo va dentro de transform (sin órbita)');
+    assert(!/fx71(?:Img|PackHalo)Spin/.test(css70), 'Los marcos no giran');
+    assert(css70.includes('.flip img.pack-halo-rare { filter:'));
+    assert(css70.includes('.flip img.pack-halo-mythic { filter:'));
+    assert(!css70.includes('img.pack-halo-uncommon { filter:'), 'El azul se conserva sin filtro');
     const run = src('js/ui-run.js');
     assert(run.includes("haloArt ? ' has-art' : ''"), 'El halo con ilustración lleva .has-art (sin el anillo CSS de reserva)');
     assert(css71.length > 0);
+  });
+
+  await test('1b. Un sobre revela los tres marcos ilustrados y no pone halo en comunes', () => {
+    const { MR, UI, document } = bootDom();
+    const p = MR.PACKS.c5, odds = MR.Run.packOdds('c5').groups;
+    const cards = [odds.common[0], odds.uncommon[0],
+      odds.premium.find(id => !MR.packRarity(p, id).mythic),
+      odds.premium.find(id => MR.packRarity(p, id).mythic)];
+    assert(cards.every(Boolean), 'C5 ofrece las cuatro rarezas de la prueba');
+    UI.sfx.on = false;
+    UI.openPacks([{ pack: 'c5', cards, fresh: cards.map(() => false) }], () => {});
+    UI.actions.thTap();
+    UI.actions.thSkip();
+    const flips = [...document.querySelectorAll('#theatre .flip.on')];
+    assert.equal(flips.length, 4);
+    assert.equal(flips[0].querySelector('.pack-halo'), null);
+    ['uncommon', 'rare', 'mythic'].forEach((rarity, i) => {
+      const frame = flips[i + 1].querySelector('img.pack-halo-' + rarity);
+      assert.equal(frame?.getAttribute('src'), 'art/fx/halo_uncommon.png');
+    });
+    assert.equal(document.querySelectorAll('#theatre .pk-burst').length, 0, 'Sin destellos al revelar');
   });
 
   await test('2. Banner de nivel con emblema grande, número, progresión 1..7 y botón de mejora', () => {

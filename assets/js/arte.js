@@ -73,8 +73,9 @@
     'map.fog': 'art/fx/map_fog.webp',
     'map.path': 'art/fx/map_path.webp',
     'fx.pack_shreds': 'art/fx/pack_shreds.webp',
-    'fx.halo_rare': 'art/fx/halo_rare.webp',
-    'fx.halo_mythic': 'art/fx/halo_mythic.webp',
+    // Un mismo marco ilustrado; CSS mantiene el azul y da un acabado propio a las otras rarezas.
+    'fx.halo_rare': 'art/fx/halo_uncommon.png',
+    'fx.halo_mythic': 'art/fx/halo_uncommon.png',
     'fx.coins_burst': 'art/fx/coins_burst.webp',
     'fx.prize_flash': 'art/fx/prize_flash.webp',
     'ui.frame_modal': 'art/fx/frame_modal.webp',

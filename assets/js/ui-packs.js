@@ -125,13 +125,13 @@
           model.appendChild(im);
           later(() => im.remove(), 880);
         }
-        burst(false);
+        burst();
         later(() => { if (model) model.classList.add('rising'); sfx.play('draw'); }, 220);
         later(() => deal(true), 920);
         return;
       }
       const pk = $('#th-stage .pack'); if (pk) { pk.classList.remove('wobble'); pk.classList.add('rip'); }
-      burst(false);
+      burst();
       later(() => deal(true), 420);
     }
     function deal(animated) {
@@ -178,7 +178,7 @@
       if (animated) {
         const r = MR.packRarity(PACKS[cur().pack], cur().cards[i]).r;
         $('#th-h').textContent = `${shown} de ${cur().cards.length} · Toca para saltar`;
-        if (r >= 3) { sfx.play('win'); UI.buzz(40); burst(true, n); }
+        if (r >= 3) { sfx.play('win'); UI.buzz(40); }
         else sfx.play(r === 2 ? 'buff' : 'tap');
       }
       if (shown >= cur().cards.length) finish();
@@ -194,10 +194,12 @@
       $('#th-h').textContent = `${newCards} · ${review}`;
       const b = $('#th-go'); b.hidden = false; b.textContent = idx < list.length - 1 ? 'Siguiente sobre' : 'Continuar';
     }
-    function burst(gold, at) {
-      const host = $('#theatre'), r = (at || $('#th-stage')).getBoundingClientRect(), fx = document.createElement('div');
-      fx.className = 'pk-burst' + (gold ? ' gold' : ''); fx.style.left = (r.left + r.width / 2) + 'px'; fx.style.top = (r.top + r.height / 2) + 'px';
-      for (let i = 0; i < (gold ? 22 : 30); i++) { const d = document.createElement('i'), a = i * 2.39996, dist = 60 + (i % 7) * 24; d.style.setProperty('--dx', Math.cos(a) * dist + 'px'); d.style.setProperty('--dy', Math.sin(a) * dist + 'px'); d.style.animationDelay = (i % 5) * 25 + 'ms'; fx.appendChild(d); }
+    // Chispas solo al rasgar el envoltorio, no al revelar la carta.
+    function burst() {
+      if (reduceMotion) return;
+      const host = $('#theatre'), r = $('#th-stage').getBoundingClientRect(), fx = document.createElement('div');
+      fx.className = 'pk-burst'; fx.style.left = (r.left + r.width / 2) + 'px'; fx.style.top = (r.top + r.height / 2) + 'px';
+      for (let i = 0; i < 30; i++) { const d = document.createElement('i'), a = i * 2.39996, dist = 60 + (i % 7) * 24; d.style.setProperty('--dx', Math.cos(a) * dist + 'px'); d.style.setProperty('--dy', Math.sin(a) * dist + 'px'); d.style.animationDelay = (i % 5) * 25 + 'ms'; fx.appendChild(d); }
       host.appendChild(fx); setTimeout(() => fx.remove(), 1300 * UI.tf());
     }
     UI.actions.thSkip = () => {

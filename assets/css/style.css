@@ -380,7 +380,6 @@ h1, h2, h3, h4, p { margin: 0; }
 /* v0.2.71: sin borde luminoso por rareza; lo muestra el halo ilustrado (.pack-halo, fx-070.css). */
 .pk-burst { position: fixed; width: 0; height: 0; z-index: 95; pointer-events: none; }
 .pk-burst i { position: absolute; width: 9px; height: 9px; margin: -4px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px #9fd4ff; animation: spark .95s ease-out both; }
-.pk-burst.gold i { background: #ffe9a8; box-shadow: 0 0 12px #ffd35a; }
 @keyframes spark { from { transform: translate(0, 0) scale(1.3); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0; } }
 
 /* ── recolector de puntos y desglose de monedas ── */
