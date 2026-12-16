@@ -1088,6 +1088,7 @@
 
   /* ── eventos atómicos y dinámicos de Expediciones (incluye los 4 eventos v0.2.91) ── */
   let evRef = null, evPick = { card: null, col: null, mode: 'remove', multi: [] };
+  const landscapeEventArt = new Set(['forge', 'altar', 'bonfire', 'wandering', 'pact', 'lost_pack', 'rift', 'sanctuary', 'library']);
   function eventScreen() {
     const run = App.run, ev = run.event;
     if (!ev) { Run.leave(run); App.save(); return UI.go(); }
@@ -1222,9 +1223,11 @@
       foot = `<button class="btn gold" data-a="evAct:take:${evPick.card || ''}" ${evPick.card ? '' : 'disabled'}>Tomar carta</button>` + foot;
     }
 
+    const art = landscapeEventArt.has(ev.kind) && UI.art?.('event.' + ev.kind);
+    const illustration = art ? `<figure class="event-landscape"><img src="${esc(art)}" width="1000" height="500" alt="" decoding="async"></figure>` : '';
     screen(`<main class="reward duel-reward compact-flow">${runBar(run)}
       ${flowHeading('rest', esc(ev.title), '')}
-      <div class="pad flow-panel">${body}</div>
+      <div class="pad flow-panel">${illustration}${body}</div>
       ${foot ? flowFoot(foot) : ''}
     </main>`, '.duel-reward .pad');
   }

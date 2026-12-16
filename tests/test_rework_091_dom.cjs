@@ -135,6 +135,33 @@ try {
     assert.equal(UI.art('event.pulverizer'), 'art/mtrogue/event_pulverizer.webp');
   });
 
+  test('4.1b Los 14 eventos muestran una ilustración en la interfaz real', () => {
+    const names = {
+      forge: 'forge', altar: 'altar', bonfire: 'bonfire', wandering: 'wandering',
+      pact: 'pact', lost_pack: 'lost_pack', rift: 'rift', sanctuary: 'sanctuary', library: 'library',
+      shadow_dealer: 'shadow', relic_ground: 'relic_ground', relic_guardian: 'relic_guardian',
+      one_shot_challenge: 'one_shot', pulverizer_station: 'pulverizer'
+    };
+    const testRun = App.run = Run.create('doom', 10101, { rush: true });
+    testRun.reveal = [];
+    testRun.firstDeck = false;
+    testRun.state = 'event';
+    for (const [kind, filename] of Object.entries(names)) {
+      const relative = 'art/mtrogue/event_' + filename + '.webp';
+      const node = { id: 'fixture-' + kind, type: 'event', eventKind: kind };
+      testRun.event = Run.genEvent(testRun, node);
+      UI.go();
+      const panel = document.querySelector('.duel-reward .flow-panel');
+      const matches = panel && panel.querySelectorAll('img[src="' + relative + '"]');
+      assert.equal(matches?.length, 1, 'Se renderiza una sola ilustración para ' + kind);
+      assert(fs.existsSync(path.join(__dirname, '../assets', relative)), relative);
+      assert(document.querySelector('[data-a^="evAct:"]'), 'La ilustración no reemplaza las decisiones: ' + kind);
+    }
+    testRun.event = Run.genEvent(testRun, { id: 'fixture-lands', type: 'lands' });
+    UI.go();
+    assert(document.querySelector('.event-landscape img[src$="event_forge.webp"]'), 'Tierras y Forja comparten pantalla');
+  });
+
   /* 2. Botón permanente de Nivel de Tienda en HUD + modal de 2 pestañas + silueta brightness(0) */
   test('4.2 Botón HUD de nivel de tienda, modal 2 pestañas y silueta negra de próxima tienda', () => {
     const r = App.run = Run.create('doom', 9201);
