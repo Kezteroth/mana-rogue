@@ -33,7 +33,7 @@ const SLOW = !!process.env.E2E_SLOW, LABELS = (process.env.E2E_SHOTS || 'node,ca
       return 'modal?';
     }
     if (q('#roulette')) { const b = q('#rl-go'); if (b) { const was = b.dataset.a; b.click(); return was === 'rlDone' ? 'spindone' : 'spin'; } return 'wait'; }
-    if (q('#theatre')) { const b = q('#th-go'); if (b && !b.hidden) { b.click(); return 'packnext'; } q('#theatre').click(); return 'pack'; }
+    if (q('#theatre')) { const b = q('#th-go'); if (b && !b.hidden) { b.click(); return 'packnext'; } const open = q('#th-open'); if (open && !open.hidden) open.click(); return 'pack'; }
     if (q('#deck')) { click('[data-a="deckFill"]'); click('[data-a="deckDone"]'); return 'deck'; }
     if (q('#duel') && D.g) {
       const g = D.g, s = g.s;

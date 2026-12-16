@@ -56,9 +56,64 @@
     }, ms * (UI.fast ? 0.03 : UI.tf())));
     const clear = () => { timers.forEach(clearTimeout); timers = []; };
     const cur = () => list[idx];
-    $('#app').innerHTML = `<main id="theatre" data-a="thTap"><div class="th-top"><div class="eyebrow" id="th-n"></div><h1 id="th-t"></h1></div><div id="th-stage"></div><div class="th-bot"><p id="th-h" class="mute"></p><button class="btn ghost" id="th-skip" data-a="thSkip" hidden>Saltar animación</button><button class="btn gold big" id="th-go" data-a="thNext" hidden></button></div></main>`;
+    $('#app').innerHTML = `<main id="theatre"><div class="th-top"><div class="eyebrow" id="th-n"></div><h1 id="th-t"></h1></div><div id="th-stage"></div><div class="th-bot"><p id="th-h" class="mute"></p><button class="btn gold big" id="th-open" data-a="thTap">Abrir sobre</button><button class="btn ghost" id="th-skip" data-a="thSkip" hidden>Saltar animación</button><button class="btn gold big" id="th-go" data-a="thNext" hidden></button></div></main>`;
     const view = $('#theatre');
     const reduceMotion = UI.fast || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+    function bindPack(target, model) {
+      let drag = null, blockClick = false;
+      const clamp = n => Math.max(-1, Math.min(1, n));
+      const tilt = (x, y) => {
+        model.style.setProperty('--rx', (6 - y * 19).toFixed(1) + 'deg');
+        model.style.setProperty('--ry', (x * 34).toFixed(1) + 'deg');
+        model.style.setProperty('--rz', (x * 4).toFixed(1) + 'deg');
+        model.style.setProperty('--px', ((x + 1) * 50).toFixed(1) + '%');
+        model.style.setProperty('--py', ((y + 1) * 50).toFixed(1) + '%');
+        model.classList.add('tilting');
+      };
+      const center = () => {
+        model.classList.remove('tilting', 'dragging');
+        for (const key of ['--rx', '--ry', '--rz', '--px', '--py']) model.style.removeProperty(key);
+      };
+      target.addEventListener('click', e => {
+        if (blockClick || stage !== 'closed') { e.preventDefault(); return; }
+        rip();
+      });
+      if (reduceMotion) return;
+      target.classList.add('can-tilt');
+      target.addEventListener('pointerdown', e => {
+        if (stage !== 'closed' || drag || e.isPrimary === false || e.button !== 0) return;
+        blockClick = false;
+        drag = { id: e.pointerId, x: e.clientX, y: e.clientY, rect: target.getBoundingClientRect(), moved: false };
+        target.setPointerCapture?.(e.pointerId);
+      });
+      target.addEventListener('pointermove', e => {
+        if (stage !== 'closed') return;
+        if (drag) {
+          if (drag.id !== e.pointerId) return;
+          const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+          if (!drag.moved && Math.hypot(dx, dy) < 9) return;
+          drag.moved = true;
+          model.classList.add('dragging');
+          tilt(clamp(dx / Math.max(32, drag.rect.width * .45)), clamp(dy / Math.max(32, drag.rect.height * .35)));
+        } else if (e.pointerType === 'mouse' || e.pointerType === 'pen') {
+          const b = target.getBoundingClientRect();
+          tilt(clamp(2 * (e.clientX - b.left) / Math.max(1, b.width) - 1),
+            clamp(2 * (e.clientY - b.top) / Math.max(1, b.height) - 1));
+        }
+      });
+      const finish = e => {
+        if (!drag || drag.id !== e.pointerId) return;
+        blockClick = drag.moved || e.type !== 'pointerup';
+        drag = null;
+        if (target.hasPointerCapture?.(e.pointerId)) target.releasePointerCapture(e.pointerId);
+        center();
+      };
+      target.addEventListener('pointerup', finish);
+      target.addEventListener('pointercancel', finish);
+      target.addEventListener('lostpointercapture', finish);
+      target.addEventListener('pointerleave', () => { if (!drag) center(); });
+    }
 
     function closed() {
       stage = 'closed'; shown = 0; clear();
@@ -66,73 +121,46 @@
       const cover = UI.packCover(p);
       $('#th-n').textContent = list.length > 1 ? `Sobre ${idx + 1} de ${list.length}` : 'Sobre';
       $('#th-t').textContent = cur().star ? 'Tu carta inicial · ' + p.name : p.name;
-      $('#th-h').textContent = cur().star ? 'Toca para descubrir tu carta destacada' : 'Toca o desliza el sobre para rasgarlo';
-      $('#th-go').hidden = true; $('#th-skip').hidden = true;
-      if (cover) {
-        const cardBacks = [0, 1, 2].map(k => `<div class="pk3d-card c${k}">${UI.backHTML('big')}</div>`).join('');
-        $('#th-stage').innerHTML = `<div class="th-pack pk3d-scene">
+      $('#th-h').textContent = reduceMotion ? 'Pulsa Abrir sobre' : 'Mueve el mouse o arrastra el sobre para inclinarlo';
+      $('#th-open').hidden = false; $('#th-go').hidden = true; $('#th-skip').hidden = true;
+      const cardBacks = [0, 1, 2].map(k => `<div class="pk3d-card c${k}">${UI.backHTML('big')}</div>`).join('');
+      const face = cover
+        ? `<img class="pk3d-img" src="${esc(cover)}" alt="" draggable="false">`
+        : UI.packHTML(cur().pack, { cls: 'pk3d-fallback' });
+      const depth = cover ? [3, 2, 1].map(k =>
+        `<div class="pk3d-depth d${k}" aria-hidden="true">${face}</div>`).join('') : '';
+      $('#th-stage').innerHTML = `<div class="th-pack pk3d-scene">
+        <div class="pk3d-target">
           <div class="pk3d-model ${UI.elClass(p)}" role="img" aria-label="${esc(p.name)}">
             <div class="pk3d-shadow" aria-hidden="true"></div>
-            <div class="pk3d-depth d3" aria-hidden="true"><img class="pk3d-img" src="${esc(cover)}" alt="" draggable="false"></div>
-            <div class="pk3d-depth d2" aria-hidden="true"><img class="pk3d-img" src="${esc(cover)}" alt="" draggable="false"></div>
-            <div class="pk3d-depth d1" aria-hidden="true"><img class="pk3d-img" src="${esc(cover)}" alt="" draggable="false"></div>
+            ${depth}
+            <i class="pk3d-edge left" aria-hidden="true"></i><i class="pk3d-edge right" aria-hidden="true"></i>
             <div class="pk3d-slit-glow" aria-hidden="true"></div>
             <div class="pk3d-riser" aria-hidden="true">${cardBacks}</div>
-            <div class="pk3d-body">
-              <img class="pk3d-img" src="${esc(cover)}" alt="${esc(p.name)}" draggable="false">
-            </div>
-            <div class="pk3d-top">
-              <img class="pk3d-img" src="${esc(cover)}" alt="" aria-hidden="true" draggable="false">
-            </div>
+            <div class="pk3d-body" aria-hidden="true">${face}</div>
+            <div class="pk3d-top" aria-hidden="true">${face}</div>
+            <i class="pk3d-lip" aria-hidden="true"></i>
             <div class="pk3d-seam" aria-hidden="true"></div>
-            <span class="pk-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
           </div>
-        </div>`;
-        const model = $('#th-stage .pk3d-model');
-        if (model && !reduceMotion) {
-          const setTilt = (cx, cy) => {
-            if (stage !== 'closed') return;
-            const r = model.getBoundingClientRect();
-            const nx = Math.max(-1, Math.min(1, ((cx - r.left) / Math.max(1, r.width)) * 2 - 1));
-            const ny = Math.max(-1, Math.min(1, ((cy - r.top) / Math.max(1, r.height)) * 2 - 1));
-            model.style.setProperty('--rx', (6 - ny * 14).toFixed(1) + 'deg');
-            model.style.setProperty('--ry', (-16 + nx * 20).toFixed(1) + 'deg');
-            model.style.setProperty('--px', ((nx + 1) * 50).toFixed(1) + '%');
-            model.style.setProperty('--py', ((ny + 1) * 50).toFixed(1) + '%');
-            model.classList.add('tilting');
-          };
-          const resetTilt = () => {
-            model.classList.remove('tilting');
-            model.style.setProperty('--rx', '6deg');
-            model.style.setProperty('--ry', '-16deg');
-          };
-          model.addEventListener('pointermove', e => setTilt(e.clientX, e.clientY));
-          model.addEventListener('pointerleave', resetTilt);
-        }
-      } else {
-        $('#th-stage').innerHTML = `<div class="th-pack">${UI.packHTML(cur().pack, { cls: 'big wobble pack-3d', openArt: true })}</div>`;
-      }
+        </div></div>`;
+      bindPack($('#th-stage .pk3d-target'), $('#th-stage .pk3d-model'));
     }
     function rip() {
-      stage = 'ripping'; $('#th-skip').hidden = false; $('#th-h').textContent = 'Toca para saltar a la última carta'; sfx.play('attack'); UI.buzz(25);
+      if (stage !== 'closed') return;
+      stage = 'ripping'; $('#th-open').hidden = true; $('#th-skip').hidden = false;
+      $('#th-h').textContent = 'Abriendo el sobre…'; sfx.play('attack'); UI.buzz(25);
       const model = $('#th-stage .pk3d-model');
-      if (model) {
-        model.classList.remove('tilting');
-        model.classList.add('ripping');
-        const sh = UI.art && UI.art('fx.pack_shreds');
-        if (sh) {
-          const im = document.createElement('img'); im.className = 'pk3d-shreds'; im.src = sh; im.alt = '';
-          model.appendChild(im);
-          later(() => im.remove(), 880);
-        }
-        burst();
-        later(() => { if (model) model.classList.add('rising'); sfx.play('draw'); }, 220);
-        later(() => deal(true), 920);
-        return;
+      model.classList.remove('tilting', 'dragging');
+      model.classList.add('ripping');
+      const sh = !reduceMotion && UI.art && UI.art('fx.pack_shreds');
+      if (sh) {
+        const im = document.createElement('img'); im.className = 'pk3d-shreds'; im.src = sh; im.alt = '';
+        model.appendChild(im);
+        later(() => im.remove(), 880);
       }
-      const pk = $('#th-stage .pack'); if (pk) { pk.classList.remove('wobble'); pk.classList.add('rip'); }
       burst();
-      later(() => deal(true), 420);
+      later(() => { model.classList.add('rising'); sfx.play('draw'); }, 220);
+      later(() => deal(true), 920);
     }
     function deal(animated) {
       stage = 'dealing';
@@ -149,7 +177,7 @@
         return `<div class="flip r${rarity.r}${rarity.mythic ? ' myth' : ''}">${halo}<div class="flip-in"><div class="f-back">${UI.backHTML('big')}</div><div class="f-front" aria-hidden="true">${UI.cardHTML(id, { rarity, extra })}</div></div></div>`;
       }).join('');
       $('#th-stage').innerHTML = `<div class="th-cards" role="region" aria-label="Cartas del sobre">${cards}</div>`;
-      $('#th-h').textContent = 'Toca para saltar a la última carta';
+      $('#th-h').textContent = 'Revelando las cartas…';
       sfx.play('draw');
       if (!c.cards.length) finish();
       else if (animated) revealNext(0);
@@ -177,7 +205,7 @@
       shown++;
       if (animated) {
         const r = MR.packRarity(PACKS[cur().pack], cur().cards[i]).r;
-        $('#th-h').textContent = `${shown} de ${cur().cards.length} · Toca para saltar`;
+        $('#th-h').textContent = `${shown} de ${cur().cards.length} · Revelando cartas`;
         if (r >= 3) { sfx.play('win'); UI.buzz(40); }
         else sfx.play(r === 2 ? 'buff' : 'tap');
       }
@@ -211,10 +239,7 @@
       cur().cards.forEach((_, i) => flip(i, false));
       centerCard(cur().cards.length - 1, false);
     };
-    UI.actions.thTap = () => {
-      if (stage === 'closed') return rip();
-      UI.actions.thSkip();
-    };
+    UI.actions.thTap = rip;
     UI.actions.thNext = () => { if (stage !== 'done') return; sfx.play('tap'); if (idx < list.length - 1) { idx++; closed(); } else { clear(); done(); } };
     closed();
   };

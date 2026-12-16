@@ -99,6 +99,39 @@ async function runAll() {
     assert.equal(document.querySelectorAll('#theatre .pk-burst').length, 0, 'Sin destellos al revelar');
   });
 
+  await test('1c. Arrastrar el sobre inclina sin abrir; un toque abre y no salta', () => {
+    const { UI, document } = bootDom({ fast: false });
+    UI.sfx.on = false;
+    const pack = 'pk_prem_rares', card = M.Run.packOdds(pack).groups.premium[0];
+    UI.openPacks([{ pack, cards: [card], fresh: [false] }], () => {});
+    const target = document.querySelector('.pk3d-target'), model = target.querySelector('.pk3d-model');
+    assert.ok(model.querySelector('.pk3d-body .pk3d-fallback'), 'los sobres sin portada también tienen volumen');
+    const fire = (type, x, y, pointerType = 'touch') => target.dispatchEvent(Object.assign(
+      new document.defaultView.Event(type, { bubbles: true, cancelable: true }),
+      { pointerType, pointerId: 1, button: 0, isPrimary: true, clientX: x, clientY: y }));
+    fire('pointermove', 170, 210, 'mouse');
+    assert.ok(model.classList.contains('tilting'));
+    fire('pointerdown', 145, 215);
+    fire('pointermove', 80, 235);
+    assert.ok(parseFloat(model.style.getPropertyValue('--ry')) < 0);
+    fire('pointermove', 205, 220);
+    assert.ok(parseFloat(model.style.getPropertyValue('--ry')) > 0);
+    fire('pointerup', 205, 220);
+    fire('click', 205, 220);
+    assert.ok(!model.classList.contains('ripping'), 'el clic sintético después del arrastre no abre');
+    assert.ok(!model.classList.contains('tilting'), 'se centra al soltar');
+    assert.ok(!document.querySelector('#th-open').hidden);
+    fire('pointerdown', 145, 215);
+    fire('pointerup', 145, 215);
+    fire('click', 145, 215);
+    assert.ok(model.classList.contains('ripping'), 'un toque sin arrastre abre el sobre');
+    assert.ok(!document.querySelector('#th-skip').hidden);
+    UI.actions.thTap();
+    assert.equal(document.querySelectorAll('.flip.on').length, 0, 'un segundo toque no salta el giro');
+    UI.actions.thSkip();
+    assert.equal(document.querySelectorAll('.flip.on').length, 1);
+  });
+
   await test('2. Banner de nivel con emblema grande, número, progresión 1..7 y botón de mejora', () => {
     const run = src('js/ui-run.js');
     for (const k of ['shop-lvl-badge', 'shop-lvl-emblem', 'shop-lvl-img', 'shop-lvl-text', 'shop-lvl-pips', 'shop-upgrade-btn']) assert(run.includes(k), `Falta ${k} en el banner`);

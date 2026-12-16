@@ -1108,23 +1108,34 @@ html, body, #app { max-width: 100vw; overflow-x: hidden; }
   place-items: center;
   padding: 20px 0 8px;
 }
+.pk3d-target {
+  position: relative;
+  width: min(60vw, 264px, calc((100dvh - 195px) * .5625));
+  min-width: 96px;
+  aspect-ratio: 9 / 16;
+  cursor: pointer;
+}
+.pk3d-target.can-tilt { touch-action: none; user-select: none; cursor: grab; }
+.pk3d-target:has(.pk3d-model.dragging) { cursor: grabbing; }
 .pk3d-model {
-  --pw3d: min(56vw, 224px);
   --rx: 6deg;
   --ry: -18deg;
+  --rz: 0deg;
   position: relative;
-  width: var(--pw3d);
-  aspect-ratio: 9 / 16;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
   transform-style: preserve-3d;
-  transform: rotateX(var(--rx)) rotateY(var(--ry)) translateZ(0);
+  transform: rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(var(--rz));
   transition: transform .35s cubic-bezier(.22, 1, .36, 1);
   animation: pk3dFloat 3.2s ease-in-out infinite;
   cursor: pointer;
   background: transparent;
 }
-.pk3d-model.tilting {
-  animation: none;
-  transition: transform .08s linear;
+.pk3d-model.tilting { animation: none; transition: transform .09s linear; }
+.pk3d-model.dragging { transition: transform .035s linear; }
+@media (prefers-reduced-motion: reduce) {
+  .pk3d-model { animation: none; }
 }
 @keyframes pk3dFloat {
   0%, 100% { transform: rotateX(6deg) rotateY(-18deg) translateY(0px); }
@@ -1154,7 +1165,21 @@ html, body, #app { max-width: 100vw; overflow-x: hidden; }
 .pk3d-depth.d1 { transform: translateZ(-4px); z-index: 1; opacity: .92; }
 .pk3d-depth.d2 { transform: translateZ(-8px); z-index: 1; opacity: .78; }
 .pk3d-depth.d3 { transform: translateZ(-12px); z-index: 1; opacity: .55; }
-.pk3d-model.ripping .pk3d-depth { opacity: 0; }
+.pk3d-edge {
+  position: absolute;
+  top: 4%; bottom: 4%; width: 13px;
+  background: linear-gradient(90deg, #1d2430, #796a55 42%, #ceb48a 82%, #332b25);
+  border-radius: 48% 30% 32% 42% / 6% 8% 8% 6%;
+  backface-visibility: hidden;
+  pointer-events: none;
+  transition: opacity .35s ease;
+}
+.pk3d-edge.left { left: 2%; transform-origin: left center; transform: rotateY(90deg); }
+.pk3d-edge.right { right: 2%; transform-origin: right center; transform: rotateY(-90deg); }
+.pk3d-model.ripping .pk3d-depth, .pk3d-model.ripping .pk3d-edge { opacity: 0; }
+.pk3d-model .pk3d-fallback {
+  width: 100%; height: 100%; max-width: none; aspect-ratio: auto;
+}
 
 .pk3d-body, .pk3d-top {
   position: absolute;
@@ -1190,10 +1215,23 @@ html, body, #app { max-width: 100vw; overflow-x: hidden; }
   transform-origin: 85% 14%;
   transition: transform .58s cubic-bezier(.16, .85, .28, 1), opacity .48s ease, filter .2s ease;
 }
-.pk3d-model.tilting .pk3d-body,
-.pk3d-model.tilting .pk3d-top {
-  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, .82)) brightness(1.08);
+.pk3d-body::after, .pk3d-top::after {
+  content: ''; position: absolute; inset: 3% 4%; opacity: 0; pointer-events: none;
+  background: radial-gradient(ellipse at var(--px, 50%) var(--py, 50%),
+    rgba(255, 228, 169, .38), rgba(255, 228, 169, .07) 27%, transparent 55%);
+  mix-blend-mode: screen;
+  transition: opacity .18s ease;
 }
+.pk3d-model.tilting .pk3d-body::after, .pk3d-model.tilting .pk3d-top::after { opacity: .85; }
+.pk3d-lip {
+  position: absolute; z-index: 5; top: 13.5%; left: 6%; right: 6%; height: 8%;
+  background: linear-gradient(175deg, #e3ba82, #827254 21%, #342821 29%, #191719 70%);
+  clip-path: polygon(0 30%, 10% 8%, 21% 39%, 34% 12%, 46% 32%, 60% 10%, 74% 42%, 89% 12%, 100% 28%, 94% 67%, 10% 67%);
+  opacity: 0; transform: rotateX(-17deg) translateZ(2px);
+  transition: opacity .25s ease;
+}
+.pk3d-model.ripping .pk3d-lip { opacity: 1; }
+.pk3d-model.rising .pk3d-lip { opacity: 0; }
 
 /* Destello que rasga la línea superior */
 .pk3d-seam {
