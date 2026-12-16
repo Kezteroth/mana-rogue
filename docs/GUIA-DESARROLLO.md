@@ -247,11 +247,11 @@ node tools/validar.cjs --fichas-estrictas      # debe terminar con código 0
 
 **No comprueba** que las tres versiones coincidan. Eso es manual: ver la sección 10.
 
-### Una sola expedición (v0.2.97)
+### Una sola expedición (v0.2.98)
 
 Por decisión de David, en el juego solo existe una expedición: la antigua «Expedición Rush», con mazo de tierras aparte, que ahora se llama solo **«Expedición»**.
 - `UI.actions.newRun` (y su alias `newRunRush`) siempre la crea con `Run.create(k, seed, { rush: true, … })`. En la interfaz no hay forma de empezar una clásica.
-- El motor y `Run` conservan el modo clásico (`rush: false`) por dos motivos: para que las expediciones clásicas guardadas antes se puedan terminar (su ranura dice «modo clásico (antiguo)») y porque muchas pruebas antiguas lo usan. No lo borres sin migrar esas partidas.
+- Al cargar o importar un guardado, la interfaz retira únicamente las expediciones sin `run.rush === true`. Se conservan el modo actual, Duelo libre y el salón de la fama. El motor clásico queda como herramienta interna para simulaciones y pruebas de reglas, no como modalidad seleccionable o reanudable.
 - En los textos visibles no se escribe «Rush». En el código, `rush` sigue siendo el nombre interno del modo (`run.rush`, `s.rush`, `landLib`, `playRushLand`…).
 
 ### Simular expediciones (Rush por defecto, v0.2.92)

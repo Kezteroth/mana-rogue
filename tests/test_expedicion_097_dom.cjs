@@ -1,6 +1,6 @@
 /* Mana Rogue v0.2.97 — una sola expedición.
  * La antigua «Expedición Rush» se llama ahora solo «Expedición» y es la única que se puede empezar.
- * Las expediciones clásicas guardadas antes siguen apareciendo en sus ranuras y se pueden terminar.
+ * Desde v0.2.98 los guardados clásicos se retiran al cargar; el modo actual sigue siendo reanudable.
  * DOM simulado (linkedom) con los módulos reales de interfaz. */
 'use strict';
 const assert = require('node:assert/strict'), fs = require('fs'), path = require('path'), vm = require('vm');
@@ -62,16 +62,73 @@ test('El enlace antiguo newRunRush lleva a lo mismo', () => {
   assert.equal(App.run.rush, true);
 });
 
-test('Una expedición clásica guardada antes se ve y se puede continuar', () => {
-  resetSaves(); UI.home();
-  App.slot = 2; App.run = Run.create('doom', 9701); App.duel = null; App.practice = null;
-  assert.ok(!App.run.rush, 'partida clásica de prueba');
-  assert.ok(App.save(), 'se guarda');
-  App.run = null; App.slot = null;
+const prefix = 'mana-rogue-expediciones-v2:';
+const oldBook = 'mana-rogue-expediciones-v1';
+const oldSlot = 'mana-rogue-v3';
+const saveRun = (rush, seed) => ({ contentVersion: M.CONTENT_VERSION, run: Run.create('doom', seed, { rush }), practice: null, duel: null });
+const savePractice = { contentVersion: M.CONTENT_VERSION, run: null, practice: { starter: 'doom' }, duel: null };
+const hall = [{ id: 'victoria-de-prueba' }];
+const slotKey = i => prefix + 'slot:' + i;
+const seedStorage = (key, value) => saved.set(key, JSON.stringify(value));
+const stored = key => JSON.parse(saved.get(key) || 'null');
+function reloadBook() {
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'assets/js/ui-run.js'), 'utf8'), context);
+  return M.App;
+}
+test('La actualización quita solo lo clásico de las ranuras y rectifica la última ranura', () => {
+  saved.clear();
+  const keep = saveRun(true, 9801);
+  seedStorage(slotKey(0), saveRun(false, 9800));
+  seedStorage(slotKey(1), keep);
+  seedStorage(prefix + 'practice', savePractice);
+  seedStorage(prefix + 'meta', { version: 2, lastSlot: 0, hall });
+  const app = reloadBook();
+  assert.equal(app.load(0), null);
+  assert.deepEqual(JSON.parse(JSON.stringify(app.load())), keep);
+  assert.deepEqual(stored(slotKey(1)), keep);
+  assert.deepEqual(stored(prefix + 'practice'), savePractice);
+  assert.deepEqual(stored(prefix + 'meta'), { version: 2, lastSlot: null, hall });
+  assert.equal(stored(slotKey(0)), null);
+  assert.ok(!saved.has(prefix + 'journal'));
   UI.actions.savedRuns();
-  assert.match(text('#app'), /modo clásico/, 'se distingue en su ranura');
-  UI.actions.resume(2);
-  assert.ok(App.run && !App.run.rush, 'se reanuda tal cual');
+  assert.equal(document.querySelector('[data-a="resume:0"]'), null);
+  assert.ok(document.querySelector('[data-a="resume:1"]'));
+  assert.ok(document.querySelector('[data-a="slotNew:0"]'));
+});
+test('Un libro antiguo importado conserva Rush, duelo libre e historial', () => {
+  saved.clear();
+  const unmarked = saveRun(false, 9802);
+  delete unmarked.run.rush;
+  const current = saveRun(true, 9803);
+  seedStorage(oldBook, { slots: [current, unmarked, null], lastSlot: 1, practice: savePractice, hall });
+  const app = reloadBook();
+  assert.equal(app.load(1), null);
+  assert.deepEqual(JSON.parse(JSON.stringify(app.load(0))), current);
+  assert.deepEqual(stored(prefix + 'practice'), savePractice);
+  assert.deepEqual(stored(prefix + 'meta').hall, hall);
+  assert.ok(!saved.has(oldBook));
+});
+test('La clave más antigua tampoco puede restaurar una expedición clásica', () => {
+  saved.clear(); seedStorage(oldSlot, saveRun(false, 9804));
+  const app = reloadBook();
+  assert.equal(app.load(0), null);
+  assert.ok(!saved.has(oldSlot));
+  assert.equal(stored(slotKey(0)), null);
+});
+test('El diario pendiente no vuelve a introducir la expedición clásica', () => {
+  saved.clear();
+  seedStorage(prefix + 'meta', { version: 2, lastSlot: null, hall });
+  seedStorage(prefix + 'journal', [['slot:0', JSON.stringify(saveRun(false, 9805))]]);
+  const app = reloadBook();
+  assert.equal(app.load(0), null);
+  assert.equal(stored(slotKey(0)), null);
+  assert.ok(!saved.has(prefix + 'journal'));
+});
+test('El selector de Pantlaza explica las tierras separadas en vez de ilimitadas', () => {
+  UI.actions.newRun();
+  UI.actions.starter('pantlaza', 0);
+  assert.match(text('#overlay'), /mazo aparte/);
+  assert.doesNotMatch(text('#overlay'), /ilimitadas/);
 });
 
 test('«Cómo se juega» explica el mazo de tierras aparte sin hablar de «Rush»', () => {

@@ -109,7 +109,7 @@
     const when = r.data.date ? new Date(r.data.date).toLocaleString() : '—';
     UI.modal(`<div class="eyebrow">Copia de seguridad</div><h2>¿Importar esta partida?</h2>
       <p>Copia de la versión ${esc(r.data.version || '?')} · ${esc(when)}.</p>
-      <p><b>Reemplaza todas las partidas y ajustes de este navegador.</b> No se puede deshacer (exporta antes la actual si la quieres conservar).</p>
+      <p><b>Reemplaza todas las partidas y ajustes de este navegador.</b> No se puede deshacer (exporta antes la actual si la quieres conservar). Las expediciones clásicas de la copia no se restaurarán.</p>
       <div class="menu"><button class="btn red" data-a="webBackupApply">Importar y reiniciar</button><button class="btn" data-a="webBackup">Cancelar</button></div>`);
     UI.actions.webBackupApply = () => applySave(r.keys);
   }

@@ -10,6 +10,7 @@
   const slots = ['slot:0', 'slot:1', 'slot:2'];
   const keys = [...slots, PRACTICE, META];
   const validSave = d => d && d.contentVersion === MR.CONTENT_VERSION && (d.run ? d.run.v === 2 : !!d.practice);
+  const isClassicSave = d => !!d?.run && d.run.rush !== true;
   const isSlot = n => Number.isInteger(n) && n >= 0 && n < 3;
   const freshBook = () => ({ slots: [null, null, null], lastSlot: null, practice: null, hall: [] });
   const validBook = b => b && Array.isArray(b.slots) && b.slots.length === 3 && Array.isArray(b.hall);
@@ -58,10 +59,23 @@
         savedBook = { slots: slots.map(key => parse(raw.get(key))), practice: parse(raw.get(PRACTICE)), lastSlot: meta.lastSlot, hall: meta.hall };
         split = true;
         try { finishJournal(); } catch (e) { /* El diario permite reanudar incluso tras una escritura parcial. */ }
+        pruneClassicSlots();
         return;
       }
     } catch (e) { /* Probar los formatos antiguos. */ }
     savedBook = readLegacy();
+    pruneClassicSlots();
+  }
+
+  // El modo anterior no se reabre, ni siquiera al importar una copia y recargar.
+  // No se tocan las expediciones actuales, el duelo libre ni el salón.
+  function pruneClassicSlots() {
+    const affected = slots.filter((key, i) => isClassicSave(savedBook.slots[i]));
+    if (!affected.length) return;
+    const book = { ...savedBook, slots: savedBook.slots.map(d => isClassicSave(d) ? null : d) };
+    if (!isSlot(book.lastSlot) || !book.slots[book.lastSlot]) book.lastSlot = null;
+    // Si no se puede guardar, tampoco se ofrece el modo clásico en esta sesión.
+    if (!writeBook(book, [...affected, META])) savedBook = book;
   }
 
   function readBook() {
@@ -263,9 +277,8 @@
     if (App.practice && !App.duel) { App.clear(); return UI.home(); }
     UI.go();
   };
-  let pendingRush = true; let pendingProfileId = null, pendingRandomStarter = false;
-  function slotScreen(create, rush) {
-    if (create) pendingRush = !!rush;
+  let pendingProfileId = null, pendingRandomStarter = false;
+  function slotScreen(create) {
     const { slots } = readBook();
     const cFlag = create ? 1 : 0;
     const head = create ? 'Nueva expedición' : 'Expediciones guardadas';
@@ -275,14 +288,13 @@
         if (!d) return `<button class="btn slot-card" data-a="slotNew:${i}"><div><b>${title}</b><small>Libre · Iniciar expedición</small></div><span aria-hidden="true">＋</span></button>`;
         const run = d.run, hKey = !d.dinosaurRoster26 && !run.dinosaurRoster26 && run.starter === 'pantlaza' ? 'ghalta' : run.starter, hero = (MR.resolveStarter ? MR.resolveStarter(hKey, run.profileId) : null) || STARTERS[hKey];
         // v0.2.97: solo hay un tipo de expedición (la antigua Rush). Las clásicas guardadas antes se pueden terminar.
-        const tag = run.rush ? '' : ' · modo clásico (antiguo)';
-        return `<div class="slot-row"><button class="btn slot-card" data-a="resume:${i}"><div><b>${title} · ${esc(hero?.name || run.starter)}${tag}</b><small>Acto ${run.map.act + 1} · ${run.stats.wins} victorias · ${run.hearts} alientos</small></div><span aria-hidden="true">›</span></button><button type="button" class="btn danger slot-del-btn" data-a="confirmDeleteSlot:${i}:${cFlag}" aria-label="Borrar partida ranura ${i + 1}">🗑️ Borrar</button></div>`;
+        return `<div class="slot-row"><button class="btn slot-card" data-a="resume:${i}"><div><b>${title} · ${esc(hero?.name || run.starter)}</b><small>Acto ${run.map.act + 1} · ${run.stats.wins} victorias · ${run.hearts} alientos</small></div><span aria-hidden="true">›</span></button><button type="button" class="btn danger slot-del-btn" data-a="confirmDeleteSlot:${i}:${cFlag}" aria-label="Borrar partida ranura ${i + 1}">🗑️ Borrar</button></div>`;
       }).join('')}</div>${create && slots.every(Boolean) ? '<p class="lead">Las tres ranuras están ocupadas. Puedes continuar cualquiera de ellas o borrar una ranura.</p>' : ''}</main>`);
   }
   // v0.2.97: la expedición clásica ya no se puede empezar; «Nueva expedición» es la antigua Rush.
-  UI.actions.newRun = () => slotScreen(true, true);
+  UI.actions.newRun = () => slotScreen(true);
   UI.actions.newRunRush = UI.actions.newRun;   // alias para enlaces o pruebas antiguas
-  UI.actions.savedRuns = () => slotScreen(false, false);
+  UI.actions.savedRuns = () => slotScreen(false);
   UI.actions.confirmDeleteSlot = (slot, createFlag) => {
     const label = slot === 'practice' ? 'el duelo libre guardado' : `la partida de la Ranura ${(+slot) + 1}`;
     UI.modal(`<div class="eyebrow">Gestión de guardados</div><h2>¿Borrar partida guardada?</h2>
@@ -298,13 +310,13 @@
       UI.closeModal();
       sfx.play('tap');
       UI.toast('Partida guardada eliminada.');
-      if ($('.expedition-page')) slotScreen(!!+createFlag, pendingRush);
+      if ($('.expedition-page')) slotScreen(!!+createFlag);
       else UI.home();
     }
   };
   UI.actions.slotNew = slot => {
     const i = +slot;
-    if (!isSlot(i) || readBook().slots[i]) return slotScreen(true, pendingRush);
+    if (!isSlot(i) || readBook().slots[i]) return slotScreen(true);
     App.slot = i;
     pickStarter(false);
   };
@@ -364,12 +376,13 @@
     </button>` : '';
     const packDesc = useGuaranteed
       ? `Garantiza <b>${esc(sigCard.name)}</b> en el primer sobre de 1 carta, abres 2 sobres ${esc(pk.name)} y 1 sobre monocolor de tu color. Después armas tu mazo.`
-      : `Recibes una carta ${pk.slots ? 'mítica' : 'destacada'} al azar de este sobre, abres 2 sobres ${esc(pk.name)} y 1 sobre monocolor de tu color. Después armas tu mazo: solo la carta destacada viene seleccionada y las tierras básicas son ilimitadas.`;
+      : `Recibes una carta ${pk.slots ? 'mítica' : 'destacada'} al azar de este sobre, abres 2 sobres ${esc(pk.name)} y 1 sobre monocolor de tu color. Después armas tu mazo: solo la carta destacada viene seleccionada.`;
+    const landDesc = +practice ? 'Las tierras básicas van en un mazo aparte.' : 'Las tierras básicas van en un mazo aparte (10 al inicio, hasta 15 al llegar a 30 cartas).';
     UI.modal(`<div class="avatar big ${UI.elClass(s)}">${UI.face(s)}</div><div class="eyebrow">${esc(s.profileTitle || s.sub)}</div><h2>${esc(s.name)} · ${esc(s.path)}</h2><p>${esc(s.pitch)}</p>
       ${profPickerHtml}
       ${passiveHtml}
       ${RELICS[s.relic] ? `<div class="p-relic"><span>${UI.relicIcon(RELICS[s.relic])}</span><div><b>${esc(RELICS[s.relic].name)}</b><br>${esc(RELICS[s.relic].tx)}</div></div>` : ''}
-      ${+practice ? (() => { const ids = expand(s.deck || s.tiers[0]), lands = Run.practiceLands(s, ids, k); return `<h4>Mazo del duelo libre · ${ids.length} cartas${lands ? ` + ${lands.length} tierras aparte` : ''}</h4><p class="mute">Formato Rush: cada turno puedes jugar la tierra superior de tu mazo de tierras.</p><ul class="decklist">${deckList(ids)}</ul>`; })() : `<h4>Inicio de la expedición</h4>${randomToggleHtml}<div class="p-relic" data-a="packInfo:${s.pack}"><span class="starter-pack-icon">${UI.face(pk)}</span><div><b>${esc(pk.name)}</b><br>${packDesc} Toca para ver el sobre.</div></div>`}
+      ${+practice ? (() => { const ids = expand(s.deck || s.tiers[0]), lands = Run.practiceLands(s, ids, k); return `<h4>Mazo del duelo libre · ${ids.length} cartas${lands ? ` + ${lands.length} tierras aparte` : ''}</h4><p class="mute">Formato Rush: cada turno puedes jugar la tierra superior de tu mazo de tierras.</p><ul class="decklist">${deckList(ids)}</ul>`; })() : `<h4>Inicio de la expedición</h4>${randomToggleHtml}<div class="p-relic" data-a="packInfo:${s.pack}"><span class="starter-pack-icon">${UI.face(pk)}</span><div><b>${esc(pk.name)}</b><br>${packDesc} ${landDesc} Toca para ver el sobre.</div></div>`}
       <button class="btn gold big" data-a="begin:${k}:${practice}">${+practice ? 'Jugar duelo' : 'Comenzar expedición'}</button>`);
   }
   UI.actions.starter = (k, practice) => {
@@ -399,7 +412,7 @@
     } else {
       const { slots } = readBook();
       if (!isSlot(App.slot) || slots[App.slot]) return slotScreen(true);
-      App.practice = null; App.duel = null; App.run = Run.create(k, seed, { rush: true, profileId: chosenProfile, randomStarterPack: randomStart }); pendingRush = true;
+      App.practice = null; App.duel = null; App.run = Run.create(k, seed, { rush: true, profileId: chosenProfile, randomStarterPack: randomStart });
     }
     App.save(); UI.go();
   };

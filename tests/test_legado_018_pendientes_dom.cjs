@@ -58,7 +58,7 @@ async function test(name,fn){tests++;try{await fn();console.log('PASS L018 '+nam
   assert.equal(g.P(1).hand.length,before+1);assert(document.querySelector('#overlay').hidden);
  });
  await test('Una partida 0.2.17 se reanuda desde App y conserva expedición, mazo, oro y alientos',async()=>{
-  const run=M.Run.create('doom',123);M.Run.useClassicDeck(run);run.gold=321;run.hearts=2;run.stats.encounters=3;
+  const run=M.Run.create('doom',123,{rush:true});M.Run.useClassicDeck(run);run.gold=321;run.hearts=2;run.stats.encounters=3;
   run.reveal=[];run.firstDeck=false;
   const node=run.map.nodes.find(n=>n.row===0);node.enemyTier=0;run.node=node.id;run.state='duel';
   const {g}=thermoPending(),deck=M.Run.deckIds(run).slice(),hand=g.P(0).hand.map(c=>c.uid);
